@@ -12,7 +12,7 @@ import { textAutoHeight } from './typography';
 export type PageBox = { w: number; h: number; safe: number };
 
 /** What the anchors need of an element: its kind, its place and its anchors. A line has no place of its own. */
-export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string; size?: unknown; lh?: number | string; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: boolean };
+export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string; size?: unknown; lh?: number | string; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: unknown };
 
 export type CornerShape = 'round' | 'scoop' | 'bevel' | 'notch' | 'squircle';
 export type SvgPath = { d: string; fill?: string; rule?: 'nonzero' | 'evenodd' };

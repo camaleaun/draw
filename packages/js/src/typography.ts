@@ -71,7 +71,7 @@ export function letterSpacingPt( value: TextLength | undefined, size: number ): 
 
 const round8 = ( n: number ) => Math.round( n * 1e8 ) / 1e8;
 
-type TextLike = { type?: string; size?: unknown; lh?: TextLength; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: boolean; h?: number; layout?: { v?: { mode?: string; size?: string } } };
+type TextLike = { type?: string; size?: unknown; lh?: TextLength; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: unknown; h?: number; layout?: { v?: { mode?: string; size?: string } } };
 
 /** A line of a text: the font size times the line height, in points (14 pt and 1.2 when none is said). */
 export function textLineBox( size?: unknown, lh?: TextLength ): number {
