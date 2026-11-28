@@ -103,4 +103,84 @@ final class Text {
 
 		return $p[0] * ( Page::UNITS[ $p[1] ] ?? 1 );
 	}
+
+	/**
+	 * A line of a text: the font size times the line height, in points (14 pt and 1.2 when none is said).
+	 *
+	 * @param mixed $size Size (a number of points, or a length with its unit).
+	 * @param mixed $lh   Line height.
+	 * @return float
+	 */
+	public static function line_box( $size = null, $lh = null ) {
+		$points = self::font_size( $size );
+
+		return round( $points * self::line_height( $lh, $points ), 8 );
+	}
+
+	/**
+	 * The lines a text says: one, and one more for each line break in its words (a field is one line, and a text that shrinks to fit is always one).
+	 *
+	 * @param array<string, mixed> $el Text element.
+	 * @return int
+	 */
+	private static function lines( array $el ) {
+		if ( ! empty( $el['fit'] ) ) {
+			return 1;
+		}
+		$words = '';
+		if ( isset( $el['runs'] ) && is_array( $el['runs'] ) ) {
+			foreach ( $el['runs'] as $run ) {
+				$words .= is_array( $run ) && isset( $run['text'] ) && is_string( $run['text'] ) ? $run['text'] : '';
+			}
+		} elseif ( isset( $el['text'] ) && is_string( $el['text'] ) ) {
+			$words = $el['text'];
+		}
+
+		return 1 + substr_count( $words, "\n" );
+	}
+
+	/**
+	 * The height of a text that says none: its lines times its line box. Lines the width wraps are not counted, and nothing is cut off.
+	 *
+	 * @param array<string, mixed> $el Text element.
+	 * @return float
+	 */
+	public static function auto_height( array $el ) {
+		return round( self::lines( $el ) * self::line_box( $el['size'] ?? null, $el['lh'] ?? null ), 8 );
+	}
+
+	/**
+	 * Whether a text is as tall as its lines: it has no height, or no size on the vertical axis of its layout (not stretched).
+	 *
+	 * @param array<string, mixed> $el Element.
+	 * @return bool
+	 */
+	public static function is_auto_height( array $el ) {
+		if ( 'text' !== ( $el['type'] ?? '' ) ) {
+			return false;
+		}
+		if ( isset( $el['layout']['v'] ) && is_array( $el['layout']['v'] ) ) {
+			$v = $el['layout']['v'];
+
+			return 'stretch' !== ( $v['mode'] ?? 'start' ) && ! isset( $v['size'] );
+		}
+
+		return ! isset( $el['h'] );
+	}
+
+	/**
+	 * The alignment of a text: its own, else its page's (`textAlign`), else left.
+	 *
+	 * @param array<string, mixed> $el   Element.
+	 * @param array<string, mixed> $page Page.
+	 * @return string
+	 */
+	public static function align( array $el, array $page ) {
+		$ok = array( 'left', 'center', 'right' );
+		if ( isset( $el['align'] ) && in_array( $el['align'], $ok, true ) ) {
+			return $el['align'];
+		}
+
+		return isset( $page['textAlign'] ) && in_array( $page['textAlign'], $ok, true ) ? $page['textAlign'] : 'left';
+	}
 }

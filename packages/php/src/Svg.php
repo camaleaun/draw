@@ -213,7 +213,13 @@ final class Svg {
 			return empty( $c['hidden'] );
 		} ) );
 		$boxes = Flow::boxes( $group, array_map( static function ( $i ) use ( $children ) {
-			return $children[ $i ];
+			$child = $children[ $i ];
+			// A text that says no height is as tall as its lines.
+			if ( 'text' === ( $child['type'] ?? '' ) && empty( $child['h'] ) ) {
+				$child['h'] = Text::auto_height( $child );
+			}
+
+			return $child;
 		}, $shown ) );
 		foreach ( $shown as $at => $i ) {
 			$children[ $i ] = array_merge( $children[ $i ], $boxes[ $at ] );

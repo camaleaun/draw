@@ -6,11 +6,13 @@
 
 export type Box = { x: number; y: number; w: number; h: number };
 
+import { textAutoHeight } from './typography';
+
 /** What the anchors need of the page: its size and its safe margin, in points. */
 export type PageBox = { w: number; h: number; safe: number };
 
 /** What the anchors need of an element: its kind, its place and its anchors. A line has no place of its own. */
-export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string };
+export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string; size?: unknown; lh?: number | string; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: boolean };
 
 export type CornerShape = 'round' | 'scoop' | 'bevel' | 'notch' | 'squircle';
 export type SvgPath = { d: string; fill?: string; rule?: 'nonzero' | 'evenodd' };
@@ -122,13 +124,16 @@ function resolveAxis( axis: Axis, origin: number, total: number, forced?: number
 export function resolve< T extends Placeable >( el: T, page: PageBox, parent?: Box ): T {
 	const layout = ( el as { layout?: Layout } ).layout;
 	if ( ! layout || el.type === 'line' ) {
-		return el;
+		// A text that says no height is as tall as its lines.
+		return ! layout && el.type === 'text' && el.h === undefined ? { ...el, h: textAutoHeight( el ) } : el;
 	}
 	const r = refBox( page, layout.ref, parent );
 	// A drawing (svg) that says no size on an axis is as big as its viewBox (a unit of it is a point): the size is not written, only the anchors.
 	const own = ( axis: Axis, size?: number ) => ( el.type === 'svg' && axis.mode !== 'stretch' && axis.size === undefined && size ? size : undefined );
 	let [ x, w ] = resolveAxis( layout.h, r.x, r.w, own( layout.h, el.vw ) );
-	let [ y, h ] = resolveAxis( layout.v, r.y, r.h, own( layout.v, el.vh ) );
+	// A text that says no size on the vertical axis is as tall as its lines (Auto): its anchors say where, not how tall.
+	const ownV = el.type === 'text' && layout.v.mode !== 'stretch' && layout.v.size === undefined ? textAutoHeight( el ) : own( layout.v, el.vh );
+	let [ y, h ] = resolveAxis( layout.v, r.y, r.h, ownV );
 	const ratio = lockedRatio( el );
 	const side = ratio ? lockedSide( layout ) : null;
 	if ( ratio && side === 'w' ) {
@@ -205,9 +210,17 @@ export function placed< T extends Placeable >( stored: T, b: Box, page: PageBox,
 		return stored;
 	}
 	if ( ! layout ) {
+		// A text with no height that is only moved or made wider keeps none: it is as tall as its lines.
+		if ( stored.type === 'text' && stored.h === undefined && Math.abs( b.h - textAutoHeight( stored ) ) < 0.005 ) {
+			return { ...stored, x: b.x, y: b.y, w: b.w };
+		}
 		return { ...stored, x: b.x, y: b.y, w: b.w, h: b.h };
 	}
 	const next = layoutFrom( layout, b, page, parent );
+	// An Auto text (no size on its vertical axis) keeps it so when its height is still its lines'.
+	if ( stored.type === 'text' && layout.v.size === undefined && layout.v.mode !== 'stretch' && Math.abs( b.h - textAutoHeight( stored ) ) < 0.005 ) {
+		delete next.v.size;
+	}
 	// A drawing that says no size on an axis keeps it so when it is only moved: the size it has is still its viewBox's.
 	if ( stored.type === 'svg' ) {
 		( [ [ 'h', 'w', stored.vw ], [ 'v', 'h', stored.vh ] ] as const ).forEach( ( [ axis, side, own ] ) => {
@@ -605,7 +618,7 @@ export function flowBoxes( group: FlowGroup, items: FlowItem[] ): Box[] {
 export function placeChildren< T extends Placeable & { hidden?: boolean; grow?: number } >( group: FlowGroup, children: T[] ): T[] {
 	if ( group.arrange === 'row' || group.arrange === 'stack' || group.arrange === 'grid' ) {
 		const shown = children.filter( ( el ) => ! el.hidden );
-		const boxes = flowBoxes( group, shown.map( ( el ) => ( { w: el.w || 0, h: el.h || 0, grow: el.grow } ) ) );
+		const boxes = flowBoxes( group, shown.map( ( el ) => ( { w: el.w || 0, h: el.h || ( el.type === 'text' ? textAutoHeight( el ) : 0 ), grow: el.grow } ) ) );
 		return children.map( ( el ) => {
 			const at = shown.indexOf( el );
 			return at < 0 ? el : { ...el, ...boxes[ at ] };

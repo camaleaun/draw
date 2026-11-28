@@ -67,3 +67,43 @@ export function letterSpacingPt( value: TextLength | undefined, size: number ): 
 	}
 	return p.unit === 'em' ? p.n * size : p.n * ( UNITS[ p.unit ] || 1 );
 }
+
+
+const round8 = ( n: number ) => Math.round( n * 1e8 ) / 1e8;
+
+type TextLike = { type?: string; size?: unknown; lh?: TextLength; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: boolean; h?: number; layout?: { v?: { mode?: string; size?: string } } };
+
+/** A line of a text: the font size times the line height, in points (14 pt and 1.2 when none is said). */
+export function textLineBox( size?: unknown, lh?: TextLength ): number {
+	const s = fontSizePt( size );
+	return round8( s * lineHeightFactor( lh, s ) );
+}
+
+/** The lines a text says: one, and one more for each line break in its words (a field is one line, and a text that shrinks to fit is always one). */
+function textLines( el: TextLike ): number {
+	if ( el.fit ) {
+		return 1;
+	}
+	const words = Array.isArray( el.runs ) ? el.runs.map( ( run ) => run.text ?? '' ).join( '' ) : typeof el.text === 'string' ? el.text : '';
+	return 1 + ( words.match( /\n/g ) || [] ).length;
+}
+
+/** The height of a text that says none: its lines times its line box. Lines the width wraps are not counted, and nothing is cut off. */
+export function textAutoHeight( el: TextLike ): number {
+	return round8( textLines( el ) * textLineBox( el.size, el.lh ) );
+}
+
+/** Whether a text is as tall as its lines: it has no height, or no size on the vertical axis of its layout (not stretched). */
+export function isAutoHeight( el: TextLike ): boolean {
+	if ( el.type !== 'text' ) {
+		return false;
+	}
+	const v = el.layout?.v;
+	return el.layout && v ? v.mode !== 'stretch' && v.size === undefined : el.h === undefined;
+}
+
+/** The alignment of a text: its own, else its page's (`textAlign`), else left. */
+export function textAlignOf( el: { align?: unknown }, page: { textAlign?: unknown } ): 'left' | 'center' | 'right' {
+	const ok = ( a: unknown ): a is 'left' | 'center' | 'right' => a === 'left' || a === 'center' || a === 'right';
+	return ok( el.align ) ? el.align : ok( page.textAlign ) ? page.textAlign : 'left';
+}

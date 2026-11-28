@@ -118,3 +118,9 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 | verification `code`, `hint` | `{ typography: { fontSize, fontWeight, lineHeight }, color: { text } }` |
 
 The page, the colors and the palette of the root are unchanged. `elementsToMarkup()` and `elementsFromMarkup()` (and `Design::elements_to_markup()` / `elements_from_markup()`) write and read some elements with no root block.
+
+### The height of a text and the alignment of a page (0.29)
+
+A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / `Text::auto_height()` (decision 0004). A height (`height`, or the size of the vertical axis of its layout) makes it Fixed, and
+`stretch` makes it Fill; what files wrote before has a height, so it is Fixed. The page says the alignment its texts take when they say none: `page.textAlign` (`left`, `center` or `right`), read by
+`textAlignOf()` / `Text::align()`.

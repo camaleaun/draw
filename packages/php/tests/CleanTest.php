@@ -464,4 +464,21 @@ final class CleanTest extends TestCase {
 		$this->assertSame( 36.0, Text::font_size( '0.5in' ) );
 		$this->assertSame( 10.0, Text::font_size( '2em', 10 ) );
 	}
+
+	/**
+	 * The page keeps the alignment its texts take (left, center or right); anything else is dropped, and a text with no height stays with none.
+	 */
+	public function test_the_page_keeps_the_alignment_its_texts_take() {
+		$design = static function ( $align ) {
+			return array(
+				'page'     => array( 'width' => '297mm', 'height' => '210mm', 'textAlign' => $align ),
+				'elements' => array( array( 'id' => 'a', 'type' => 'text', 'x' => 0, 'y' => 0, 'w' => 100, 'runs' => array( array( 'text' => 'Hi' ) ) ) ),
+			);
+		};
+		$this->assertSame( 'center', $this->clean()->design( $design( 'center' ) )['page']['textAlign'] );
+		$this->assertSame( 'right', $this->clean()->design( $design( 'right' ) )['page']['textAlign'] );
+		$this->assertArrayNotHasKey( 'textAlign', $this->clean()->design( $design( 'justify' ) )['page'] );
+		$this->assertArrayNotHasKey( 'textAlign', $this->clean()->design( $design( null ) )['page'] );
+		$this->assertArrayNotHasKey( 'h', $this->clean()->design( $design( 'left' ) )['elements'][0], 'No height is Auto: it stays so.' );
+	}
 }

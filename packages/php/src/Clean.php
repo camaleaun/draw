@@ -657,6 +657,10 @@ final class Clean {
 				'bleed' => $this->clean_number( $page['bleed'] ?? 0, 0, 500 ) ?? 0,
 			),
 		);
+		// The alignment the texts of the page take when they say none.
+		if ( in_array( $page['textAlign'] ?? '', array( 'left', 'center', 'right' ), true ) ) {
+			$out['page']['textAlign'] = $page['textAlign'];
+		}
 		// The unit of a margin (anything but millimeters) is kept: Page::stored() writes the length in it.
 		foreach ( array( 'safe', 'bleed' ) as $key ) {
 			if ( in_array( $page[ $key . 'Unit' ] ?? '', array( 'pt', 'px', 'cm', 'in' ), true ) ) {
