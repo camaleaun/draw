@@ -229,3 +229,14 @@ test( 'a font size is points, or a length with its unit (px, pt, mm, cm, in): fo
 	assert.equal( fontSizePt( 0 ), 14 );
 	assert.equal( fontSizePt( '-3mm' ), 14 );
 } );
+
+test( 'a block with no position (a file that writes x and y) is at the corner: x and y are numbers, never undefined', () => {
+	for ( const type of [ 'rect', 'svg', 'image', 'signature' ] ) {
+		const r = resolve( { type, w: 100, h: 40 }, page );
+		assert.deepEqual( [ r.x, r.y ], [ 0, 0 ], type );
+	}
+	// A line says its own points; it has no x and y.
+	assert.equal( resolve( { type: 'line', x1: 0, y1: 0, x2: 10, y2: 0 }, page ).x, undefined );
+	// What says its position keeps it.
+	assert.deepEqual( [ resolve( { type: 'rect', x: 7, y: 9, w: 1, h: 1 }, page ).x, resolve( { type: 'rect', x: 7, y: 9, w: 1, h: 1 }, page ).y ], [ 7, 9 ] );
+} );

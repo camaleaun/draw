@@ -124,8 +124,10 @@ function resolveAxis( axis: Axis, origin: number, total: number, forced?: number
 export function resolve< T extends Placeable >( el: T, page: PageBox, parent?: Box ): T {
 	const layout = ( el as { layout?: Layout } ).layout;
 	if ( ! layout || el.type === 'line' ) {
+		// A block that says no position (a file that writes x and y, which a block no longer reads) is at the corner: drawn, never NaN.
+		const placedAt = el.type === 'line' || ( Number.isFinite( el.x ) && Number.isFinite( el.y ) ) ? el : { ...el, x: Number.isFinite( el.x ) ? el.x : 0, y: Number.isFinite( el.y ) ? el.y : 0 };
 		// A text that says no height is as tall as its lines.
-		return ! layout && el.type === 'text' && el.h === undefined ? { ...el, h: textAutoHeight( el ) } : el;
+		return ! layout && placedAt.type === 'text' && placedAt.h === undefined ? { ...placedAt, h: textAutoHeight( placedAt ) } : placedAt;
 	}
 	const r = refBox( page, layout.ref, parent );
 	// A drawing (svg) that says no size on an axis is as big as its viewBox (a unit of it is a point): the size is not written, only the anchors.
