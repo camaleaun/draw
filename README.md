@@ -39,3 +39,14 @@ import { fromMarkup, toMarkup, parseLen, resizeBox, snap } from '@camaleaun/draw
 
 See [the block markup](docs/block-markup.md) and the [decisions](docs/decisions/).
 
+## Run the Draw plugin on a local WordPress
+
+The plugin in `plugins/draw` runs both packages: the PHP one draws the blocks on the front end, the TypeScript one is the editor bundle. To see that
+both work from what is in this repository:
+
+    bin/install-local.sh ~/path/to/wp-content/plugins "wp"      # builds, copies the plugin and the PHP package in lib/, activates it
+    node bin/smoke-local.mjs http://localhost:8888               # the editor registers the blocks, writes the file's names, and the PHP draws it
+
+Run it again after a change in `packages/`. (A PHP runtime that caches compiled files, as WordPress Studio's does, may need the site restarted to
+see the new files.)
+
