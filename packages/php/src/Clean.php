@@ -336,7 +336,7 @@ final class Clean {
 				$out[ $key ] = $this->clean_color( $element[ $key ], $with_variable );
 			}
 		};
-		// A line height or a letter spacing: a number (what files wrote before units) in its range, or a length with a unit (Text): % of the font size up to `$percent`,
+		// A line height or a letter spacing: a number in its range, or a length with a unit (Text): % of the font size up to `$percent`,
 		// lh as a multiplier up to `$max`, any other unit up to `$other` points.
 		$length = function ( $key, $min, $max, $percent, $other ) use ( $element, &$out ) {
 			$given = $element[ $key ] ?? null;
@@ -705,7 +705,7 @@ final class Clean {
 				}
 				$item = array( 'color' => $this->clean_color( $swatch['color'], false ) );
 				if ( '' !== $this->clean_key( $swatch['slug'] ?? '', 40 ) ) {
-					$item = array( 'slug' => $swatch['slug'] ) + $item; // Older designs name a swatch only by its color.
+					$item = array( 'slug' => $swatch['slug'] ) + $item; // A swatch may be named only by its color.
 				}
 				if ( isset( $swatch['name'] ) && '' !== $this->clean_text( $swatch['name'], 80 ) ) {
 					$item['name'] = $this->clean_text( $swatch['name'], 80 );

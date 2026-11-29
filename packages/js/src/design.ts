@@ -150,5 +150,5 @@ export function elementsFromMarkup( markup: string, options?: Options ): Attrs[]
 	return ours.length ? withIds( ours.map( ( block ) => element( block, o ) ) ) : null;
 }
 
-/** Whether a text is block markup of a certificate (and not the JSON an earlier version saved). */
+/** Whether a text is block markup of a certificate. */
 export const isMarkup = ( text: unknown ): boolean => typeof text === 'string' && new RegExp( `^\\s*<!--\\s+wp:${ ROOT.replace( '/', '\\/' ) }[\\s>/]` ).test( text );

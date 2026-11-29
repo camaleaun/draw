@@ -60,7 +60,7 @@ types in the `names` option (`array( 'signature' => 'Signature', 'image:logo' =>
 A length an element is anchored by (`layout`: `start`, `end`, `size`) is written in the unit it was written in (`pt`, `px`, `mm`, `cm`, `in` or `%`): moving or resizing
 an element on the canvas changes the number, not the unit (two decimals, three in inches). `px` is the point (`UNITS.px` is 1), the same as in the page's lengths.
 
-A text's `size` is a number of points (what files wrote before units) or a length with its unit (`"12.5pt"`, `"4.4mm"`, `"16px"`, `"0.5in"`, `"1cm"`; a text with no unit is
+A text's `size` is a number of points or a length with its unit (`"12.5pt"`, `"4.4mm"`, `"16px"`, `"0.5in"`, `"1cm"`; a text with no unit is
 points), kept as it was written up to eight decimals: the unit is in the length, as a margin's, a line height's and a letter spacing's are. `fontSizePt()` (TypeScript) and
 `Text::font_size()` (PHP) give the points; an `em` is not a unit of a size, and a length outside 1 to 1000 points is dropped. (0.24.4 wrote `sizeUnit` beside the number; 0.25.0 does not.)
 

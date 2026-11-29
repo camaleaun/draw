@@ -54,7 +54,7 @@ final class Page {
 	}
 
 	/**
-	 * The page of a stored design as numbers in points; a design that has no `width` (an earlier version, or already in points) is
+	 * The page of a stored design as numbers in points; a design that has no `width` (already in points) is
 	 * given back as it is. Safe to run again.
 	 *
 	 * @param array<string, mixed> $design Design.
@@ -68,7 +68,7 @@ final class Page {
 		$out            = array_diff_key( $page, array_flip( array( 'width', 'height', 'backgroundColor', 'safe', 'bleed' ) ) );
 		$width          = self::length( $page['width'] );
 		$height         = self::length( $page['height'] ?? '' );
-		// To the hundredth of a point, as it was kept before units: 297mm is 841.89105 with the factor of a mm, and that much over the width of the
+		// To the hundredth of a point, as the editor keeps it: 297mm is 841.89105 with the factor of a mm, and that much over the width of the
 		// sheet is a page more in the PDF.
 		$out['w']       = $width > 0 ? round( $width, 2 ) : 841.89;
 		$out['h']       = $height > 0 ? round( $height, 2 ) : 595.28;

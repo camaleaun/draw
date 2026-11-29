@@ -180,7 +180,7 @@ final class Design {
 	}
 
 	/**
-	 * Whether a text is block markup of a certificate (and not the JSON an earlier version saved).
+	 * Whether a text is block markup of a certificate.
 	 *
 	 * @param string $text Text.
 	 * @return bool

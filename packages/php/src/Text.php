@@ -2,7 +2,7 @@
 /**
  * The line height and the letter spacing of a text, which may have a unit: the same as `typography.ts` of the TypeScript package.
  *
- * A number is what files wrote before units: the line height a multiplier of the font size (1.2), the letter spacing points. A text is a length with its unit: `em` (the font size: 1.4em is 1.4, 0.05em is 5%), `lh` (a
+ * A number is the line height a multiplier of the font size (1.2), the letter spacing points. A text is a length with its unit: `em` (the font size: 1.4em is 1.4, 0.05em is 5%), `lh` (a
  * multiplier, the line height's own), `%` (of the font size), px, pt, mm, cm, in; with no unit a letter spacing is a percentage and a line height a multiplier.
  *
  * @package Camaleaun\Draw
