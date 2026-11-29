@@ -1,0 +1,81 @@
+{
+	"design": {
+		"page": { "w": 841.89, "h": 595.28, "bg": "$background", "safe": 0 },
+		"colors": {},
+		"elements": [
+			{ "id": "a", "type": "rect", "x": 1, "y": 2, "w": 10, "h": 10, "fill": "#ffffff" },
+			{ "id": "g", "type": "group", "x": 0, "y": 0, "w": 100, "h": 100, "children": [
+				{ "id": "g1", "type": "rect", "x": 0, "y": 0, "w": 5, "h": 5 },
+				{ "id": "g2", "type": "rect", "x": 5, "y": 5, "w": 5, "h": 5 }
+			] },
+			{ "id": "t", "type": "text", "x": 0, "y": 50, "w": 100, "runs": [ { "text": "Hi" } ] }
+		]
+	},
+	"cases": [
+		{
+			"name": "set merges attributes, and null takes one away",
+			"ops": [ { "op": "set", "id": "a", "attrs": { "x": 5, "fill": null, "stroke": "#000000" } } ],
+			"ids": [ "a", "g", "g1", "g2", "t" ],
+			"check": { "a": { "id": "a", "type": "rect", "x": 5, "y": 2, "w": 10, "h": 10, "stroke": "#000000" } }
+		},
+		{
+			"name": "set reaches an element inside a group",
+			"ops": [ { "op": "set", "id": "g2", "attrs": { "w": 9 } } ],
+			"check": { "g2": { "id": "g2", "type": "rect", "x": 5, "y": 5, "w": 9, "h": 5 } }
+		},
+		{
+			"name": "an element is inserted at an index of the page, or of a group",
+			"ops": [
+				{ "op": "insert", "index": 1, "element": { "id": "n", "type": "ellipse", "x": 0, "y": 0, "w": 4, "h": 4 } },
+				{ "op": "insert", "parent": "g", "element": { "id": "n2", "type": "rect", "x": 1, "y": 1, "w": 2, "h": 2 } }
+			],
+			"order": [ "a", "n", "g", "t" ],
+			"children": { "g": [ "g1", "g2", "n2" ] }
+		},
+		{
+			"name": "an element is removed, with what it holds",
+			"ops": [ { "op": "remove", "id": "g" } ],
+			"order": [ "a", "t" ],
+			"gone": [ "g", "g1", "g2" ]
+		},
+		{
+			"name": "an element is moved into a group, and out of it, at an index",
+			"ops": [
+				{ "op": "move", "id": "a", "parent": "g", "index": 0 },
+				{ "op": "move", "id": "g2", "parent": null, "index": 0 }
+			],
+			"order": [ "g2", "g", "t" ],
+			"children": { "g": [ "a", "g1" ] }
+		},
+		{
+			"name": "an id that is not there is refused, and nothing is changed (the operation is named)",
+			"ops": [ { "op": "set", "id": "a", "attrs": { "x": 9 } }, { "op": "remove", "id": "nope" } ],
+			"error": { "op": 1, "code": "unknown_id" }
+		},
+		{
+			"name": "an inserted id that is taken is refused",
+			"ops": [ { "op": "insert", "element": { "id": "a", "type": "rect", "x": 0, "y": 0, "w": 1, "h": 1 } } ],
+			"error": { "op": 0, "code": "duplicate_id" }
+		},
+		{
+			"name": "a group cannot go into itself or into what it holds",
+			"ops": [ { "op": "move", "id": "g", "parent": "g1" } ],
+			"error": { "op": 0, "code": "cycle" }
+		},
+		{
+			"name": "only a group holds elements",
+			"ops": [ { "op": "insert", "parent": "a", "element": { "id": "z", "type": "rect", "x": 0, "y": 0, "w": 1, "h": 1 } } ],
+			"error": { "op": 0, "code": "not_a_group" }
+		},
+		{
+			"name": "an operation that is not one is refused; the id and the type of an element are not set",
+			"ops": [ { "op": "paint", "id": "a" } ],
+			"error": { "op": 0, "code": "bad_op" }
+		},
+		{
+			"name": "the id and the type are not changed by set",
+			"ops": [ { "op": "set", "id": "a", "attrs": { "id": "b" } } ],
+			"error": { "op": 0, "code": "bad_op" }
+		}
+	]
+}

@@ -127,3 +127,7 @@ A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / 
 
 The attributes of every block are written with their keys in a fixed order (by code unit, in every map), so the same design gives the same bytes in both languages whatever order it was built in.
 
+### Operations by id (0.32)
+
+`Patch::apply( $design, $ops )` and `applyPatch( design, ops )` change a part of a design by the id of an element, for an agent that does not send the whole design: `set` (`attrs` are merged, `null` takes one away; the `id`, the `type` and the `children` are not set), `insert` (`element`, at an `index` of the page or of the group `parent`), `remove` (with what the element holds) and `move` (to the page or to a group, at an index; not into itself). All or nothing: when an operation cannot be done nothing changes and the error is `{ op, code }` with `op` its place in the list and `code` one of `unknown_id`, `duplicate_id`, `cycle`, `not_a_group`, `bad_op`, `too_many` (200 operations at most). The fixtures are in `packages/fixtures/patch.json`, read by both packages.
+
