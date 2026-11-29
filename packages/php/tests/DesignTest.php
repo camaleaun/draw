@@ -159,7 +159,7 @@ final class DesignTest extends TestCase {
 				),
 			)
 		);
-		foreach ( array( '"inline-start":"9.28pt"', '"block-start":"473.5pt"', '"width":"0pt"', '"height":"57.83pt"', '"width":"0.3pt"', '"aspectRatio":"1.43781068"', '"start":"200pt"', '"size":"0pt"', '"end":"39.61pt"', '"size":"50%"' ) as $part ) {
+		foreach ( array( '"inlineStart":"9.28pt"', '"blockStart":"473.5pt"', '"width":"0pt"', '"height":"57.83pt"', '"width":"0.3pt"', '"aspectRatio":"1.43781068"', '"start":"200pt"', '"size":"0pt"', '"end":"39.61pt"', '"size":"50%"' ) as $part ) {
 			$this->assertStringContainsString( $part, $markup );
 		}
 		$this->assertSame( 0, preg_match( '/\d{9,}|e-\d/', $markup ), 'No long number left.' );
@@ -207,7 +207,7 @@ final class DesignTest extends TestCase {
 		$this->assertTrue( $read( array( 'lock' => array( 'remove' => true ) ) )['locked'] );
 		$this->assertSame( 1.5, $read( array( 'lock' => 1.5 ) )['lock'] );
 		$this->assertSame( 1.5, $read( array( 'style' => array( 'dimensions' => array( 'aspectRatio' => '1.5' ) ) ) )['lock'] );
-		$this->assertSame( 28.3465, $read( array( 'inline-start' => '10mm' ) )['x'] );
+		$this->assertSame( 28.3465, $read( array( 'inlineStart' => '10mm' ) )['x'] );
 		$this->assertSame( 144, $read( array( 'width' => '2in' ) )['w'] );
 		$this->assertSame( 'CertSans', $read( array( 'fontFamily' => 'cert-sans' ), array( 'fonts' => array( 'CertSans' ) ) )['font'] );
 		$this->assertSame( 'IBMPlexSans', $read( array( 'fontFamily' => 'IBMPlexSans' ), array( 'fonts' => array( 'CertSans' ) ) )['font'] );
@@ -479,8 +479,8 @@ final class DesignTest extends TestCase {
 	public function test_the_position_is_written_inline_start_and_block_start() {
 		$design = array( 'page' => array( 'w' => 100, 'h' => 100 ), 'elements' => array( array( 'type' => 'rect', 'id' => 'r', 'x' => 5, 'y' => 6, 'w' => 10, 'h' => 10 ) ) );
 		$markup = Design::to_markup( $design );
-		$this->assertStringContainsString( '"inline-start":"5pt"', $markup );
-		$this->assertStringContainsString( '"block-start":"6pt"', $markup );
+		$this->assertStringContainsString( '"inlineStart":"5pt"', $markup );
+		$this->assertStringContainsString( '"blockStart":"6pt"', $markup );
 		$this->assertDoesNotMatchRegularExpression( '/"[xy]":/', $markup );
 		$back = Design::from_markup( $markup );
 		$this->assertSame( 5, $back['elements'][0]['x'] );

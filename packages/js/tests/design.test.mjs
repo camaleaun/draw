@@ -59,7 +59,7 @@ test( 'the lengths of a file are rounded to eight decimals: no 9.280000000000001
 		x: 9.280000000000001, y: 473.49999999999994, w: 2.842170943040401e-14, h: 57.83000000000004, strokeWidth: 0.30000000000000004, lock: 1.4378106803010937,
 		layout: { h: { mode: 'start', start: '199.99999999999994pt', size: '2.842170943040401e-14pt' }, v: { mode: 'end', end: '39.610000000000014pt', size: '50%' }, ref: 'page' },
 	} );
-	assert.ok( markup.includes( '"inline-start":"9.28pt"' ) && markup.includes( '"block-start":"473.5pt"' ) && markup.includes( '"width":"0pt"' ) && markup.includes( '"height":"57.83pt"' ) );
+	assert.ok( markup.includes( '"inlineStart":"9.28pt"' ) && markup.includes( '"blockStart":"473.5pt"' ) && markup.includes( '"width":"0pt"' ) && markup.includes( '"height":"57.83pt"' ) );
 	assert.ok( markup.includes( '"width":"0.3pt"' ), 'a stroke' );
 	assert.ok( markup.includes( '"aspectRatio":"1.43781068"' ), 'the ratio kept' );
 	assert.ok( markup.includes( '"start":"200pt"' ) && markup.includes( '"size":"0pt"' ) && markup.includes( '"end":"39.61pt"' ) && markup.includes( '"size":"50%"' ), 'what a layout says' );
@@ -99,7 +99,7 @@ test( 'the attributes of a core block, one by one', () => {
 	assert.equal( read( { lock: { remove: true } } ).locked, true );
 	assert.equal( read( { lock: 1.5 } ).lock, 1.5, 'the number is the ratio an element keeps' );
 	assert.equal( read( { style: { dimensions: { aspectRatio: '1.5' } } } ).lock, 1.5 );
-	assert.equal( read( { 'inline-start': '10mm', width: '2in' } ).x, 28.3465 );
+	assert.equal( read( { 'inlineStart': '10mm', width: '2in' } ).x, 28.3465 );
 	assert.equal( read( { width: '2in' } ).w, 144 );
 	assert.equal( read( { fontFamily: 'cert-sans' }, { fonts: [ 'CertSans' ] } ).font, 'CertSans', 'a slug of a font the host has is its name' );
 	assert.equal( read( { fontFamily: 'IBMPlexSans' }, { fonts: [ 'CertSans' ] } ).font, 'IBMPlexSans', 'any other value is the name as written' );
@@ -289,10 +289,10 @@ test( 'a group says no id in a file (nothing points at it), whatever its id look
 	assert.equal( back.elements[ 0 ].children[ 0 ].id, 'group-1-group-1' );
 } );
 
-test( 'the position is written inline-start and block-start, read back as x and y; a plain x or y is no position', () => {
+test( 'the position is written inlineStart and blockStart, read back as x and y; a plain x or y is no position', () => {
 	const design = { page: { w: 100, h: 100 }, elements: [ { type: 'rect', id: 'r', x: 5, y: 6, w: 10, h: 10 } ] };
 	const markup = toMarkup( design );
-	assert.ok( markup.includes( '"inline-start":"5pt"' ) && markup.includes( '"block-start":"6pt"' ) );
+	assert.ok( markup.includes( '"inlineStart":"5pt"' ) && markup.includes( '"blockStart":"6pt"' ) );
 	assert.ok( ! /"[xy]":/.test( markup ), 'no x or y is written' );
 	const back = fromMarkup( markup ).elements[ 0 ];
 	assert.equal( back.x, 5 );

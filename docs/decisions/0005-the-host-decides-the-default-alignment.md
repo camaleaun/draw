@@ -1,4 +1,4 @@
-# 0005 — The host decides the default alignment; the position is inline-start and block-start
+# 0005 — The host decides the default alignment; the position is inlineStart and blockStart
 
 Status: accepted (0.30). It supersedes the alignment half of 0004 (a text aligns as its page).
 
@@ -10,7 +10,7 @@ The page kept a `textAlign` that every text without an alignment inherited. The 
 
 - **The page has no text alignment and no bleed.** `Clean` keeps neither; a file that says them loses them.
 - **The alignment of a text is its own, else the default the host gives, else left:** `textAlignOf( el, fallback = 'left' )` and `Text::align( $el, $default = 'left' )`. A text that says `left` is left.
-- **The position is written `inline-start` and `block-start`** (the logical names, which follow the writing direction), read back as `x` and `y` of the model. A plain `x` or `y` in a file is no position. The coordinates of a line (`x1 y1 x2 y2`) are SVG's and stay.
+- **The position is written `inlineStart` and `blockStart`** (the logical names, which follow the writing direction), read back as `x` and `y` of the model. A plain `x` or `y` in a file is no position. The coordinates of a line (`x1 y1 x2 y2`) are SVG's and stay.
 - **The attributes of every block are written with their keys in a fixed order**, so two designs with the same values give the same bytes, in TypeScript and in PHP.
 
 ## Consequences
