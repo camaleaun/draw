@@ -3,8 +3,7 @@
 		"w": 841.89,
 		"h": 595.28,
 		"bg": "$background",
-		"safe": 28.35,
-		"bleed": 0
+		"safe": 28.35
 	},
 	"colors": {
 		"background": {

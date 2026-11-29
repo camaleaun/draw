@@ -1,8 +1,8 @@
 <?php
 /**
  * The page of a design: kept with units (width and height in the unit that makes them round — 297mm by 210mm for an A4, 11in by 8.5in for a letter —,
- * safe and bleed in mm, as CSS says them) and worked on in
- * points (w, h, bg, safe, bleed), which is what editors and renderers use. A px is a point here.
+ * safe in mm, as CSS says them) and worked on in
+ * points (w, h, bg, safe), which is what editors and renderers use. A px is a point here.
  *
  * @package Camaleaun\Draw
  */
@@ -65,7 +65,7 @@ final class Page {
 		if ( ! is_array( $page ) || ! isset( $page['width'] ) ) {
 			return $design;
 		}
-		$out            = array_diff_key( $page, array_flip( array( 'width', 'height', 'backgroundColor', 'safe', 'bleed' ) ) );
+		$out            = array_diff_key( $page, array_flip( array( 'width', 'height', 'backgroundColor', 'safe', 'bleed' ) ) ); // A `bleed` of a file is dropped: there is none.
 		$width          = self::length( $page['width'] );
 		$height         = self::length( $page['height'] ?? '' );
 		// To the hundredth of a point, as the editor keeps it: 297mm is 841.89105 with the factor of a mm, and that much over the width of the
@@ -74,13 +74,10 @@ final class Page {
 		$out['h']       = $height > 0 ? round( $height, 2 ) : 595.28;
 		$out['bg']      = $page['backgroundColor'] ?? '$background';
 		$out['safe']    = self::length( $page['safe'] ?? 0 );
-		$out['bleed']   = self::length( $page['bleed'] ?? 0 );
-		// The unit a margin was written in (anything but millimeters, the one that is not said) is kept beside its number, as the editors' model does.
-		foreach ( array( 'safe', 'bleed' ) as $key ) {
-			$unit = self::unit_of( $page[ $key ] ?? '' );
-			if ( '' !== $unit && 'mm' !== $unit ) {
-				$out[ $key . 'Unit' ] = $unit;
-			}
+		// The unit the margin was written in (anything but millimeters, the one that is not said) is kept beside its number, as the editors' model does.
+		$unit = self::unit_of( $page['safe'] ?? '' );
+		if ( '' !== $unit && 'mm' !== $unit ) {
+			$out['safeUnit'] = $unit;
 		}
 		$design['page'] = $out;
 
@@ -127,9 +124,9 @@ final class Page {
 	}
 
 	/**
-	 * A page in points as it is kept: lengths with their unit, and no safe margin and no bleed when there is none.
+	 * A page in points as it is kept: lengths with their unit, and no safe margin when there is none.
 	 *
-	 * @param array<string, mixed> $page Page (w, h, bg, safe, bleed).
+	 * @param array<string, mixed> $page Page (w, h, bg, safe).
 	 * @return array<string, mixed>
 	 */
 	public static function stored( array $page ) {
@@ -142,14 +139,12 @@ final class Page {
 			'height'          => $size[1],
 			'backgroundColor' => $page['bg'] ?? '$background',
 		);
-		// No safe margin and no bleed when there is none; written in the unit it was in (millimeters when none is said).
-		foreach ( array( 'safe', 'bleed' ) as $key ) {
-			if ( (float) ( $page[ $key ] ?? 0 ) > 0 ) {
-				$out[ $key ] = self::keep_in( (float) $page[ $key ], (string) ( $page[ $key . 'Unit' ] ?? 'mm' ) );
-			}
+		// No safe margin when there is none; written in the unit it was in (millimeters when none is said).
+		if ( (float) ( $page['safe'] ?? 0 ) > 0 ) {
+			$out['safe'] = self::keep_in( (float) $page['safe'], (string) ( $page['safeUnit'] ?? 'mm' ) );
 		}
 
-		return $out + array_diff_key( $page, array_flip( array( 'w', 'h', 'bg', 'safe', 'bleed', 'safeUnit', 'bleedUnit' ) ) );
+		return $out + array_diff_key( $page, array_flip( array( 'w', 'h', 'bg', 'bleed', 'safe', 'safeUnit', 'bleedUnit' ) ) );
 	}
 
 	/**

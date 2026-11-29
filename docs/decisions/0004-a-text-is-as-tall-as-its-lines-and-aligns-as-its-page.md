@@ -1,6 +1,6 @@
 # 0004 — A text is as tall as its lines, and aligns as its page
 
-Status: accepted (0.29).
+Status: accepted (0.29). The alignment half is superseded by 0005.
 
 ## Context
 

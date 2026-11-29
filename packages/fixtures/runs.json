@@ -27,7 +27,7 @@
 		{ "text": "**a*", "runs": [ { "text": "**a*" } ] },
 		{ "text": "*italic* text", "runs": [ { "text": "italic", "i": true }, { "text": " text" } ] },
 		{ "text": "****x****", "runs": [ { "text": "****x****" } ] },
-		{ "text": "{name} and {unknown}", "runs": [ { "field": "name" }, { "text": " and {unknown}" } ] },
+		{ "text": "{name} and {unknown}", "runs": [ { "text": "{name} and {unknown}" } ] },
 		{ "text": "[unknown] and [[unknown]]", "runs": [ { "text": "[unknown] and [[unknown]]" } ] },
 		{ "text": "[name] is text", "runs": [ { "text": "[name] is text" } ] },
 		{ "text": "[[[name]]]", "runs": [ { "text": "[" }, { "field": "name" }, { "text": "]" } ] },

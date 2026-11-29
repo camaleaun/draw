@@ -169,18 +169,18 @@ final class Text {
 	}
 
 	/**
-	 * The alignment of a text: its own, else its page's (`textAlign`), else left.
+	 * The alignment of a text: its own, else the host's default (what the host says a text with none takes), else left.
 	 *
-	 * @param array<string, mixed> $el   Element.
-	 * @param array<string, mixed> $page Page.
+	 * @param array<string, mixed> $el      Element.
+	 * @param string               $default The host's default alignment.
 	 * @return string
 	 */
-	public static function align( array $el, array $page ) {
+	public static function align( array $el, $default = 'left' ) {
 		$ok = array( 'left', 'center', 'right' );
 		if ( isset( $el['align'] ) && in_array( $el['align'], $ok, true ) ) {
 			return $el['align'];
 		}
 
-		return isset( $page['textAlign'] ) && in_array( $page['textAlign'], $ok, true ) ? $page['textAlign'] : 'left';
+		return in_array( $default, $ok, true ) ? $default : 'left';
 	}
 }

@@ -55,9 +55,9 @@ test( 'in a stack an Auto text takes its own height', () => {
 } );
 
 test( 'the alignment of a text is its own, else the page\'s, else left', () => {
-	assert.equal( textAlignOf( {}, {} ), 'left' );
-	assert.equal( textAlignOf( {}, { textAlign: 'center' } ), 'center' );
-	assert.equal( textAlignOf( { align: 'right' }, { textAlign: 'center' } ), 'right' );
-	assert.equal( textAlignOf( { align: 'left' }, { textAlign: 'center' } ), 'left', 'left said is left' );
-	assert.equal( textAlignOf( {}, { textAlign: 'justify' } ), 'left', 'what is not an alignment is left' );
+	assert.equal( textAlignOf( {} ), 'left' );
+	assert.equal( textAlignOf( {}, 'center' ), 'center' );
+	assert.equal( textAlignOf( { align: 'right' }, 'center' ), 'right' );
+	assert.equal( textAlignOf( { align: 'left' }, 'center' ), 'left', 'left said is left' );
+	assert.equal( textAlignOf( {}, 'justify' ), 'left', 'what is not an alignment is left' );
 } );

@@ -174,8 +174,8 @@ add_action(
 					'parent'          => array( 'draw/frame', 'draw/group' ), // A shape is only drawn inside a frame (or a group in one).
 					'uses_context'    => array( 'draw/colors' ),
 					'attributes'      => array(
-						'x'       => array( 'type' => 'number' ),
-						'y'       => array( 'type' => 'number' ),
+						'inline-start' => array( 'type' => 'number' ),
+						'block-start'  => array( 'type' => 'number' ),
 						'width'   => array( 'type' => 'number' ),
 						'height'  => array( 'type' => 'number' ),
 						'viewBox' => array( 'type' => 'string' ),

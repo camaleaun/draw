@@ -98,7 +98,12 @@ function familyFrom( value: unknown, fonts?: string[] ): unknown {
 
 /** The attributes of a block read as the names the file used before; what is not in the new form passes through. */
 export function fromCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
-	const out: Attrs = { ...attrs };
+	// The position is written `inline-start` and `block-start` (the logical names, which follow the writing direction); a plain `x` or `y` is no position.
+	const out: Attrs = Object.fromEntries(
+		Object.entries( attrs )
+			.filter( ( [ key ] ) => key !== 'x' && key !== 'y' )
+			.map( ( [ key, value ] ) => [ key === 'inline-start' ? 'x' : key === 'block-start' ? 'y' : key, value ] )
+	);
 	const set = ( key: string, value: unknown ) => {
 		if ( value !== undefined ) {
 			out[ key ] = value;
@@ -339,7 +344,7 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
 				metadata.blockVisibility = false;
 			}
 		} else if ( [ 'x', 'y', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'qr', 'minFontSize' ].includes( key ) ) {
-			out[ key ] = pt( value );
+			out[ key === 'x' ? 'inline-start' : key === 'y' ? 'block-start' : key ] = pt( value );
 		} else if ( key === 'min' ) {
 			out.minFontSize = pt( value );
 		} else if ( key === 'layout' && isObject( value ) ) {

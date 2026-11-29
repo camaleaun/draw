@@ -37,7 +37,7 @@ def attrs(el):
         elif key == 'lock':
             style(out, 'dimensions', 'aspectRatio', num(value))
         elif key in ('x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2'):
-            out[{'w': 'width', 'h': 'height'}.get(key, key)] = pt(value)
+            out[{'w': 'width', 'h': 'height', 'x': 'inline-start', 'y': 'block-start'}.get(key, key)] = pt(value)
         elif key == 'layout':
             out['layout'] = {{'h': 'horizontal', 'v': 'vertical', 'ref': 'reference'}.get(k, k): v for k, v in value.items()}
         elif key == 'font':

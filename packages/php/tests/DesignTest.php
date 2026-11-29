@@ -57,39 +57,6 @@ final class DesignTest extends TestCase {
 		$this->assertSame( json_encode( $this->canon( $design ) ), json_encode( $this->canon( Design::from_markup( $markup ) ) ) );
 	}
 
-	public function written_before() {
-		$out = array();
-		foreach ( glob( __DIR__ . '/../../../tests/golden/markup/*.old.html' ) as $file ) {
-			$out[ basename( $file ) ] = array( $file );
-		}
-		return $out;
-	}
-
-	/**
-	 * The markup 0.25 wrote, kept in files: every later version reads it back to the same design.
-	 *
-	 * @dataProvider written_before
-	 */
-	public function test_the_markup_0_25_wrote_is_read_back_to_its_design( $file ) {
-		$design = json_decode( file_get_contents( str_replace( array( '/markup/', '.old.html' ), array( '/', '.json' ), $file ) ), true );
-		$unnamed = static function ( $sheet ) {
-			foreach ( $sheet['elements'] ?? array() as $i => $element ) {
-				if ( isset( $element['name'] ) && Names::default_name( $element ) === $element['name'] ) {
-					unset( $sheet['elements'][ $i ]['name'] );
-				}
-			}
-
-			return $sheet;
-		};
-		$design = $unnamed( $design );
-		if ( isset( $design['back'] ) ) {
-			$design['back'] = $unnamed( $design['back'] );
-		}
-		$markup = file_get_contents( $file );
-		$this->assertTrue( Design::is_markup( $markup ) );
-		$this->assertSame( json_encode( $this->canon( $design ) ), json_encode( $this->canon( Design::from_markup( $markup ) ) ) );
-	}
-
 	public function written_with_core_attributes() {
 		$out = array();
 		foreach ( glob( __DIR__ . '/../../../tests/golden/markup/*.new.html' ) as $file ) {
@@ -192,7 +159,7 @@ final class DesignTest extends TestCase {
 				),
 			)
 		);
-		foreach ( array( '"x":"9.28pt"', '"y":"473.5pt"', '"width":"0pt"', '"height":"57.83pt"', '"width":"0.3pt"', '"aspectRatio":"1.43781068"', '"start":"200pt"', '"size":"0pt"', '"end":"39.61pt"', '"size":"50%"' ) as $part ) {
+		foreach ( array( '"inline-start":"9.28pt"', '"block-start":"473.5pt"', '"width":"0pt"', '"height":"57.83pt"', '"width":"0.3pt"', '"aspectRatio":"1.43781068"', '"start":"200pt"', '"size":"0pt"', '"end":"39.61pt"', '"size":"50%"' ) as $part ) {
 			$this->assertStringContainsString( $part, $markup );
 		}
 		$this->assertSame( 0, preg_match( '/\d{9,}|e-\d/', $markup ), 'No long number left.' );
@@ -240,7 +207,7 @@ final class DesignTest extends TestCase {
 		$this->assertTrue( $read( array( 'lock' => array( 'remove' => true ) ) )['locked'] );
 		$this->assertSame( 1.5, $read( array( 'lock' => 1.5 ) )['lock'] );
 		$this->assertSame( 1.5, $read( array( 'style' => array( 'dimensions' => array( 'aspectRatio' => '1.5' ) ) ) )['lock'] );
-		$this->assertSame( 28.3465, $read( array( 'x' => '10mm' ) )['x'] );
+		$this->assertSame( 28.3465, $read( array( 'inline-start' => '10mm' ) )['x'] );
 		$this->assertSame( 144, $read( array( 'width' => '2in' ) )['w'] );
 		$this->assertSame( 'CertSans', $read( array( 'fontFamily' => 'cert-sans' ), array( 'fonts' => array( 'CertSans' ) ) )['font'] );
 		$this->assertSame( 'IBMPlexSans', $read( array( 'fontFamily' => 'IBMPlexSans' ), array( 'fonts' => array( 'CertSans' ) ) )['font'] );
@@ -332,14 +299,14 @@ final class DesignTest extends TestCase {
 
 	public function test_a_type_that_is_not_known_keeps_its_place() {
 		$design = array( 'page' => array( 'w' => 1, 'h' => 1 ), 'elements' => array( array( 'type' => 'future', 'id' => 'f', 'x' => 1 ) ) );
-		$this->assertSame( $design, Design::from_markup( Design::to_markup( $design ) ) );
+		$this->assertEquals( $design, Design::from_markup( Design::to_markup( $design ) ) );
 	}
 
 	public function test_the_characters_that_could_end_a_comment_are_escaped() {
 		$design = array( 'page' => array( 'w' => 1, 'h' => 1 ), 'elements' => array( array( 'type' => 'text', 'id' => 't', 'runs' => array( array( 'text' => '--> <script>alert(1)</script> & "q"' ) ) ) ) );
 		$markup = Design::to_markup( $design );
 		$this->assertStringNotContainsString( '<script', $markup );
-		$this->assertSame( $design, Design::from_markup( $markup ) );
+		$this->assertEquals( $design, Design::from_markup( $markup ) );
 	}
 
 	public function test_a_text_is_written_as_text_and_read_as_runs_in_every_language() {
@@ -357,15 +324,7 @@ final class DesignTest extends TestCase {
 		$markup = Design::to_markup( $design );
 		$this->assertStringContainsString( '"text":"Held in **[[location]]**"', $markup );
 		$this->assertStringContainsString( '"textVariants":[{"pt_BR":"Em *[[location]]*"}]', $markup );
-		$this->assertSame( $design, Design::from_markup( $markup ) );
-	}
-
-	public function test_a_text_of_an_earlier_file_is_read() {
-		$old = '<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text {"id":"t","runs":[{"text":"a"},{"field":"name","bold":true}],"variants":{"pt_BR":[{"text":"b","bold":true,"i":true}]}} /--><!-- wp:draw/text {"id":"u","text":"{name} and **bold**"} /--><!-- /wp:events-certificates/certificate -->';
-		$design = Design::from_markup( $old );
-		$this->assertSame( array( array( 'text' => 'a' ), array( 'field' => 'name', 'b' => true ) ), $design['elements'][0]['runs'] );
-		$this->assertSame( array( 'pt_BR' => array( array( 'text' => 'b', 'b' => true, 'i' => true ) ) ), $design['elements'][0]['variants'] );
-		$this->assertSame( array( array( 'field' => 'name' ), array( 'text' => ' and ' ), array( 'text' => 'bold', 'b' => true ) ), $design['elements'][1]['runs'] );
+		$this->assertEquals( $design, Design::from_markup( $markup ) );
 	}
 
 	public function test_only_the_fields_the_host_says_are_fields() {
@@ -386,7 +345,7 @@ final class DesignTest extends TestCase {
 		$markup  = Design::to_markup( $design, $options );
 		$this->assertStringContainsString( 'wp:a/date-of-emission {"anchor":"d","text":"[[issued_date]]"}', $markup );
 		$this->assertStringContainsString( '"slot":"other"', $markup, 'Another slot stays an attribute of the text.' );
-		$this->assertSame( $design, Design::from_markup( $markup, $options ) );
+		$this->assertEquals( $design, Design::from_markup( $markup, $options ) );
 	}
 
 	public function test_markup_that_is_not_balanced_or_too_deep_is_refused() {
@@ -435,10 +394,11 @@ final class DesignTest extends TestCase {
 		);
 		$markup = Design::to_markup( $design );
 
-		$this->assertStringContainsString( '"width":"30pt","height":"20pt"', $markup );
-		$this->assertStringContainsString( '"layout":{"horizontal":{"mode":"stretch"},"vertical":{"mode":"start"},"reference":"safe"}', $markup );
+		$this->assertStringContainsString( '"height":"20pt"', $markup );
+		$this->assertStringContainsString( '"width":"30pt"', $markup );
+		$this->assertStringContainsString( '"layout":{"horizontal":{"mode":"stretch"},"reference":"safe","vertical":{"mode":"start"}}', $markup );
 		$this->assertStringContainsString( '"viewBox":"0 0 24 24"', $markup );
-		$this->assertStringContainsString( '"typography":{"lineHeight":"1.2","letterSpacing":"0.5pt"}', $markup );
+		$this->assertStringContainsString( '"typography":{"letterSpacing":"0.5pt","lineHeight":"1.2"}', $markup );
 		$this->assertStringContainsString( '"text":"**a***[[name]]*"', $markup, 'A text is written as text.' );
 		$this->assertStringNotContainsString( '"runs"', $markup );
 		$this->assertStringContainsString( '"x1":"0pt"', $markup, 'The coordinates of a line are lengths with their unit.' );
@@ -498,7 +458,7 @@ final class DesignTest extends TestCase {
 		);
 		$markup = Design::to_markup( $design );
 		$this->assertStringContainsString( '<!-- wp:draw/group ', $markup );
-		$this->assertStringContainsString( '<!-- wp:draw/rect {"width":"5pt","height":"5pt"} /-->', $markup );
+		$this->assertStringContainsString( '<!-- wp:draw/rect {"height":"5pt","width":"5pt"} /-->', $markup );
 		$this->assertStringNotContainsString( '"children"', $markup );
 		$back = Design::from_markup( $markup );
 		$this->assertSame( 'group', $back['elements'][1]['type'] );
@@ -514,5 +474,26 @@ final class DesignTest extends TestCase {
 		$walk( $back['elements'] );
 		$this->assertSame( count( $ids ), count( array_unique( $ids ) ), implode( ',', $ids ) );
 		$this->assertEquals( $back, Design::from_markup( Design::to_markup( $back ) ) );
+	}
+
+	public function test_the_position_is_written_inline_start_and_block_start() {
+		$design = array( 'page' => array( 'w' => 100, 'h' => 100 ), 'elements' => array( array( 'type' => 'rect', 'id' => 'r', 'x' => 5, 'y' => 6, 'w' => 10, 'h' => 10 ) ) );
+		$markup = Design::to_markup( $design );
+		$this->assertStringContainsString( '"inline-start":"5pt"', $markup );
+		$this->assertStringContainsString( '"block-start":"6pt"', $markup );
+		$this->assertDoesNotMatchRegularExpression( '/"[xy]":/', $markup );
+		$back = Design::from_markup( $markup );
+		$this->assertSame( 5, $back['elements'][0]['x'] );
+		$this->assertSame( 6, $back['elements'][0]['y'] );
+		// A plain x or y in a file is no position.
+		$plain = Design::elements_from_markup( '<!-- wp:draw/rect {"x":"5pt","y":"6pt","width":"10pt","height":"10pt"} /-->' );
+		$this->assertArrayNotHasKey( 'x', $plain[0] );
+		$this->assertArrayNotHasKey( 'y', $plain[0] );
+	}
+
+	public function test_the_same_design_built_in_another_order_gives_the_same_bytes() {
+		$a = array( 'page' => array( 'w' => 100, 'h' => 100 ), 'elements' => array( array( 'type' => 'rect', 'id' => 'r', 'x' => 5, 'y' => 6, 'w' => 10, 'h' => 10, 'fill' => '#fff' ) ) );
+		$b = array( 'elements' => array( array( 'fill' => '#fff', 'h' => 10, 'w' => 10, 'y' => 6, 'x' => 5, 'id' => 'r', 'type' => 'rect' ) ), 'page' => array( 'h' => 100, 'w' => 100 ) );
+		$this->assertSame( Design::to_markup( $a ), Design::to_markup( $b ) );
 	}
 }

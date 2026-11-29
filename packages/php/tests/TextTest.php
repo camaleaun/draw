@@ -42,10 +42,10 @@ final class TextTest extends TestCase {
 	}
 
 	public function test_the_alignment_of_a_text_is_its_own_else_the_pages_else_left() {
-		$this->assertSame( 'left', Text::align( array(), array() ) );
-		$this->assertSame( 'center', Text::align( array(), array( 'textAlign' => 'center' ) ) );
-		$this->assertSame( 'right', Text::align( array( 'align' => 'right' ), array( 'textAlign' => 'center' ) ) );
-		$this->assertSame( 'left', Text::align( array( 'align' => 'left' ), array( 'textAlign' => 'center' ) ) );
-		$this->assertSame( 'left', Text::align( array(), array( 'textAlign' => 'justify' ) ) );
+		$this->assertSame( 'left', Text::align( array() ) );
+		$this->assertSame( 'center', Text::align( array(), 'center' ) );
+		$this->assertSame( 'right', Text::align( array( 'align' => 'right' ), 'center' ) );
+		$this->assertSame( 'left', Text::align( array( 'align' => 'left' ), 'center' ), 'Left said is left.' );
+		$this->assertSame( 'left', Text::align( array(), 'justify' ), 'What is not an alignment is left.' );
 	}
 }

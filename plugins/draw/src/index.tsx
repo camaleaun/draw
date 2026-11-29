@@ -11,7 +11,7 @@ import { DrawCanvas } from '@camaleaun/draw-editor';
 import { parseLen } from '@camaleaun/draw';
 
 const SHAPES = [ 'draw/rect', 'draw/ellipse', 'draw/line', 'draw/path', 'draw/image', 'draw/text', 'draw/svg', 'draw/group' ];
-const NUMBERS = [ 'x', 'y', 'width', 'height' ];
+const NUMBERS = [ 'inline-start', 'block-start', 'width', 'height' ];
 
 function field( props: any, key: string, label: string ) {
 	return (
@@ -52,8 +52,8 @@ SHAPES.forEach( ( name ) => {
 			<div { ...useBlockProps( { className: 'draw-shape' } ) }>
 				<InspectorControls>
 					<PanelBody title={ __( 'Place and color', 'draw' ) }>
-						{ field( props, 'x', 'x' ) }
-						{ field( props, 'y', 'y' ) }
+						{ field( props, 'inline-start', __( 'Inline start', 'draw' ) ) }
+						{ field( props, 'block-start', __( 'Block start', 'draw' ) ) }
 						{ field( props, 'width', __( 'Width', 'draw' ) ) }
 						{ field( props, 'height', __( 'Height', 'draw' ) ) }
 						{ field( props, 'fill', __( 'Fill', 'draw' ) ) }

@@ -210,7 +210,14 @@ final class Core {
 	 * @return array<string, mixed>
 	 */
 	public static function from_core( array $attrs, $type = '', $fonts = null ) {
-		$out        = $attrs;
+		// The position is written `inline-start` and `block-start` (the logical names, which follow the writing direction); a plain `x` or `y` is no position.
+		$out = array();
+		foreach ( $attrs as $key => $value ) {
+			if ( 'x' === $key || 'y' === $key ) {
+				continue;
+			}
+			$out[ 'inline-start' === $key ? 'x' : ( 'block-start' === $key ? 'y' : $key ) ] = $value;
+		}
 		$style      = self::is_map( $out['style'] ?? null ) ? $out['style'] : array();
 		unset( $out['style'] );
 		$typography = self::is_map( $style['typography'] ?? null ) ? $style['typography'] : array();
@@ -538,7 +545,7 @@ final class Core {
 					$metadata['blockVisibility'] = false;
 				}
 			} elseif ( in_array( $key, $lengths, true ) ) {
-				$out[ $key ] = self::pt( $value );
+				$out[ 'x' === $key ? 'inline-start' : ( 'y' === $key ? 'block-start' : $key ) ] = self::pt( $value );
 			} elseif ( 'min' === $key ) {
 				$out['minFontSize'] = self::pt( $value );
 			} elseif ( 'layout' === $key && is_array( $value ) ) {

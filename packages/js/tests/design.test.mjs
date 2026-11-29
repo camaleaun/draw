@@ -20,15 +20,6 @@ for ( const file of readdirSync( golden ).filter( ( name ) => name.endsWith( '.j
 }
 
 // The markup as 0.25 wrote it, kept in files: every later version reads it back to the same design (the formats that came after are read with the same readers).
-for ( const file of readdirSync( path.join( golden, 'markup' ) ).filter( ( name ) => name.endsWith( '.old.html' ) ) ) {
-	test( `the markup 0.25 wrote is read back to its design: ${ file }`, () => {
-		const design = JSON.parse( readFileSync( path.join( golden, file.replace( '.old.html', '.json' ) ), 'utf8' ) );
-		const markup = readFileSync( path.join( golden, 'markup', file ), 'utf8' );
-		assert.ok( isMarkup( markup ) );
-		assert.deepEqual( canon( fromMarkup( markup ) ), canon( unnamed( design ) ) );
-	} );
-}
-
 // The format of 0.27 (the attributes a core block says: style.typography, fontFamily, lock, units on every length). The fixture is made by tests/tools/make-new-fixture.py from the
 // table of docs/block-markup.md, not by the package: 0.26 reads it, 0.27 writes it.
 for ( const file of readdirSync( path.join( golden, 'markup' ) ).filter( ( name ) => name.endsWith( '.new.html' ) ) ) {
@@ -68,7 +59,7 @@ test( 'the lengths of a file are rounded to eight decimals: no 9.280000000000001
 		x: 9.280000000000001, y: 473.49999999999994, w: 2.842170943040401e-14, h: 57.83000000000004, strokeWidth: 0.30000000000000004, lock: 1.4378106803010937,
 		layout: { h: { mode: 'start', start: '199.99999999999994pt', size: '2.842170943040401e-14pt' }, v: { mode: 'end', end: '39.610000000000014pt', size: '50%' }, ref: 'page' },
 	} );
-	assert.ok( markup.includes( '"x":"9.28pt"' ) && markup.includes( '"y":"473.5pt"' ) && markup.includes( '"width":"0pt"' ) && markup.includes( '"height":"57.83pt"' ) );
+	assert.ok( markup.includes( '"inline-start":"9.28pt"' ) && markup.includes( '"block-start":"473.5pt"' ) && markup.includes( '"width":"0pt"' ) && markup.includes( '"height":"57.83pt"' ) );
 	assert.ok( markup.includes( '"width":"0.3pt"' ), 'a stroke' );
 	assert.ok( markup.includes( '"aspectRatio":"1.43781068"' ), 'the ratio kept' );
 	assert.ok( markup.includes( '"start":"200pt"' ) && markup.includes( '"size":"0pt"' ) && markup.includes( '"end":"39.61pt"' ) && markup.includes( '"size":"50%"' ), 'what a layout says' );
@@ -108,7 +99,7 @@ test( 'the attributes of a core block, one by one', () => {
 	assert.equal( read( { lock: { remove: true } } ).locked, true );
 	assert.equal( read( { lock: 1.5 } ).lock, 1.5, 'the number is the ratio an element keeps' );
 	assert.equal( read( { style: { dimensions: { aspectRatio: '1.5' } } } ).lock, 1.5 );
-	assert.equal( read( { x: '10mm', width: '2in' } ).x, 28.3465 );
+	assert.equal( read( { 'inline-start': '10mm', width: '2in' } ).x, 28.3465 );
 	assert.equal( read( { width: '2in' } ).w, 144 );
 	assert.equal( read( { fontFamily: 'cert-sans' }, { fonts: [ 'CertSans' ] } ).font, 'CertSans', 'a slug of a font the host has is its name' );
 	assert.equal( read( { fontFamily: 'IBMPlexSans' }, { fonts: [ 'CertSans' ] } ).font, 'IBMPlexSans', 'any other value is the name as written' );
@@ -209,10 +200,10 @@ test( 'an element is written with the names of a block, and read back with the m
 		],
 	};
 	const markup = toMarkup( design );
-	assert.ok( markup.includes( '"width":"30pt","height":"20pt"' ) );
-	assert.ok( markup.includes( '"layout":{"horizontal":{"mode":"stretch"},"vertical":{"mode":"start"},"reference":"safe"}' ) );
+	assert.ok( markup.includes( '"height":"20pt"' ) && markup.includes( '"width":"30pt"' ) );
+	assert.ok( markup.includes( '"layout":{"horizontal":{"mode":"stretch"},"reference":"safe","vertical":{"mode":"start"}}' ) );
 	assert.ok( markup.includes( '"viewBox":"0 0 24 24"' ) );
-	assert.ok( markup.includes( '"typography":{"lineHeight":"1.2","letterSpacing":"0.5pt"}' ) );
+	assert.ok( markup.includes( '"typography":{"letterSpacing":"0.5pt","lineHeight":"1.2"}' ) );
 	assert.ok( markup.includes( '"text":"**a***[[name]]*"' ) && ! markup.includes( '"runs"' ), 'A text is written as text.' );
 	assert.ok( markup.includes( '"x1":"0pt"' ), 'the coordinates of a line are lengths with their unit' );
 	assert.ok( markup.includes( '"anchor":"title"' ), 'an id that means something is the anchor' );
@@ -244,7 +235,7 @@ test( 'a group keeps what is in it as inner blocks, down to the last level, and 
 	};
 	const markup = toMarkup( design );
 	assert.match( markup, /<!-- wp:draw\/group /, 'the group is a block' );
-	assert.match( markup, /<!-- wp:draw\/rect \{"width":"5pt","height":"5pt"\} \/-->/, 'its children are inner blocks' );
+	assert.match( markup, /<!-- wp:draw\/rect \{"height":"5pt","width":"5pt"\} \/-->/, 'its children are inner blocks' );
 	assert.ok( ! markup.includes( '"children"' ), 'children is not an attribute' );
 	const back = fromMarkup( markup );
 	const group = back.elements[ 1 ];
@@ -264,14 +255,6 @@ test( 'a text is written as text and read as runs, in every language', () => {
 	const markup = toMarkup( design );
 	assert.ok( markup.includes( '"text":"Held in **[[location]]**"' ) && markup.includes( '"textVariants":[{"pt_BR":"Em *[[location]]*"}]' ) );
 	assert.deepEqual( fromMarkup( markup ), design );
-} );
-
-test( 'a text of an earlier file is read', () => {
-	const old = '<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text {"id":"t","runs":[{"text":"a"},{"field":"name","bold":true}],"variants":{"pt_BR":[{"text":"b","bold":true,"i":true}]}} /--><!-- wp:draw/text {"id":"u","text":"{name} and **bold**"} /--><!-- /wp:events-certificates/certificate -->';
-	const design = fromMarkup( old );
-	assert.deepEqual( design.elements[ 0 ].runs, [ { text: 'a' }, { field: 'name', b: true } ] );
-	assert.deepEqual( design.elements[ 0 ].variants, { pt_BR: [ { text: 'b', b: true, i: true } ] } );
-	assert.deepEqual( design.elements[ 1 ].runs, [ { field: 'name' }, { text: ' and ' }, { text: 'bold', b: true } ] );
 } );
 
 test( 'only the fields the host says are fields', () => {
@@ -304,4 +287,23 @@ test( 'a group says no id in a file (nothing points at it), whatever its id look
 	const back = fromMarkup( markup );
 	assert.equal( back.elements[ 0 ].id, 'group-1', 'made again by position' );
 	assert.equal( back.elements[ 0 ].children[ 0 ].id, 'group-1-group-1' );
+} );
+
+test( 'the position is written inline-start and block-start, read back as x and y; a plain x or y is no position', () => {
+	const design = { page: { w: 100, h: 100 }, elements: [ { type: 'rect', id: 'r', x: 5, y: 6, w: 10, h: 10 } ] };
+	const markup = toMarkup( design );
+	assert.ok( markup.includes( '"inline-start":"5pt"' ) && markup.includes( '"block-start":"6pt"' ) );
+	assert.ok( ! /"[xy]":/.test( markup ), 'no x or y is written' );
+	const back = fromMarkup( markup ).elements[ 0 ];
+	assert.equal( back.x, 5 );
+	assert.equal( back.y, 6 );
+	const el = elementsFromMarkup( '<!-- wp:draw/rect {"x":"5pt","y":"6pt","width":"10pt","height":"10pt"} /-->' )?.[ 0 ];
+	assert.equal( el?.x, undefined );
+	assert.equal( el?.y, undefined );
+} );
+
+test( 'the same design written with its keys in another order gives the same bytes', () => {
+	const a = { page: { w: 100, h: 100 }, elements: [ { type: 'rect', id: 'r', x: 5, y: 6, w: 10, h: 10, fill: '#fff' } ] };
+	const b = { elements: [ { fill: '#fff', h: 10, w: 10, y: 6, x: 5, id: 'r', type: 'rect' } ], page: { h: 100, w: 100 } };
+	assert.equal( toMarkup( a ), toMarkup( b ) );
 } );

@@ -91,7 +91,7 @@ final class CleanTest extends TestCase {
 			return array( 'id' => $id, 'type' => 'image', 'x' => 0, 'y' => 0, 'w' => 10, 'h' => 10, 'src' => $src ); // phpcs:ignore
 		};
 		$design = array(
-			'page'     => array( 'w' => 841.89, 'h' => 595.28, 'bg' => 'url(javascript:alert(1))', 'safe' => 28, 'bleed' => 0 ),
+			'page'     => array( 'w' => 841.89, 'h' => 595.28, 'bg' => 'url(javascript:alert(1))', 'safe' => 28 ),
 			'colors'   => array( 'text' => array( 'name' => '<b>Text</b>', 'light' => '#1B1F2E' ), 'evil' => array( 'name' => 'x', 'light' => 'red;background:url(//evil)' ) ),
 			'onload'   => 'alert(1)',
 			'elements' => array(
@@ -144,7 +144,7 @@ final class CleanTest extends TestCase {
 	}
 
 	public function test_the_page_is_kept_with_units() {
-		$old   = array( 'version' => 1, 'page' => array( 'w' => 841.89, 'h' => 595.28, 'bg' => '$background', 'safe' => 28.35, 'bleed' => 0 ), 'elements' => array() ); // phpcs:ignore
+		$old   = array( 'version' => 1, 'page' => array( 'w' => 841.89, 'h' => 595.28, 'bg' => '$background', 'safe' => 28.35 ), 'elements' => array() ); // phpcs:ignore
 		$clean = $this->clean()->design( $old );
 		$this->assertSame( array( 'width' => '297mm', 'height' => '210mm', 'backgroundColor' => '$background', 'safe' => '10mm' ), $clean['page'] ); // phpcs:ignore
 		$this->assertArrayNotHasKey( 'version', $clean );
@@ -153,7 +153,7 @@ final class CleanTest extends TestCase {
 		$earlier = $this->clean()->design( array( 'page' => array( 'width' => '841.89px', 'height' => '595.28px' ), 'elements' => array() ) );
 		$this->assertSame( '297mm', $earlier['page']['width'] );
 		// No safe margin written when there is none, and it is read as 0.
-		$none = $this->clean()->design( array( 'page' => array( 'w' => 841.89, 'h' => 595.28, 'bg' => '$background', 'safe' => 0, 'bleed' => 0 ), 'elements' => array() ) );
+		$none = $this->clean()->design( array( 'page' => array( 'w' => 841.89, 'h' => 595.28, 'bg' => '$background', 'safe' => 0 ), 'elements' => array() ) );
 		$this->assertSame( array( 'width' => '297mm', 'height' => '210mm', 'backgroundColor' => '$background' ), $none['page'] ); // phpcs:ignore
 		$this->assertSame( 0.0, (float) Page::in_points( $none )['page']['safe'] );
 		// Read back in points to the hundredth: 297mm by 210mm is 841.89 by 595.28.
@@ -405,12 +405,11 @@ final class CleanTest extends TestCase {
 		);
 		foreach ( $cases as $written => $kept ) {
 			$design = array(
-				'page'     => array( 'width' => '297mm', 'height' => '210mm', 'safe' => $written, 'bleed' => $written ),
+				'page'     => array( 'width' => '297mm', 'height' => '210mm', 'safe' => $written ),
 				'elements' => array( array( 'type' => 'rect', 'x' => 0, 'y' => 0, 'w' => 10, 'h' => 10 ) ),
 			);
 			$clean  = $this->clean()->design( $design );
 			$this->assertSame( $kept, $clean['page']['safe'], "safe $written" );
-			$this->assertSame( $kept, $clean['page']['bleed'], "bleed $written" );
 			$this->assertArrayNotHasKey( 'safeUnit', $clean['page'], 'The unit is in the length, not beside it.' );
 		}
 		// What has no unit is in millimeters, as it always was, and none is written for no margin.
@@ -420,7 +419,6 @@ final class CleanTest extends TestCase {
 		$points = Page::in_points( array( 'page' => array( 'width' => '297mm', 'height' => '210mm', 'safe' => '24pt' ) ) )['page'];
 		$this->assertSame( 24.0, (float) $points['safe'] );
 		$this->assertSame( 'pt', $points['safeUnit'] );
-		$this->assertArrayNotHasKey( 'bleedUnit', $points );
 		$this->assertSame( '24pt', Page::stored( $points )['safe'] );
 	}
 
@@ -466,19 +464,17 @@ final class CleanTest extends TestCase {
 	}
 
 	/**
-	 * The page keeps the alignment its texts take (left, center or right); anything else is dropped, and a text with no height stays with none.
+	 * The page has no text alignment of its own (the host decides what a text with none takes); and a text with no height stays with none.
 	 */
-	public function test_the_page_keeps_the_alignment_its_texts_take() {
+	public function test_the_page_keeps_no_text_alignment() {
 		$design = static function ( $align ) {
 			return array(
 				'page'     => array( 'width' => '297mm', 'height' => '210mm', 'textAlign' => $align ),
 				'elements' => array( array( 'id' => 'a', 'type' => 'text', 'x' => 0, 'y' => 0, 'w' => 100, 'runs' => array( array( 'text' => 'Hi' ) ) ) ),
 			);
 		};
-		$this->assertSame( 'center', $this->clean()->design( $design( 'center' ) )['page']['textAlign'] );
-		$this->assertSame( 'right', $this->clean()->design( $design( 'right' ) )['page']['textAlign'] );
-		$this->assertArrayNotHasKey( 'textAlign', $this->clean()->design( $design( 'justify' ) )['page'] );
-		$this->assertArrayNotHasKey( 'textAlign', $this->clean()->design( $design( null ) )['page'] );
+		$this->assertArrayNotHasKey( 'textAlign', $this->clean()->design( $design( 'center' ) )['page'] );
+		$this->assertArrayNotHasKey( 'bleed', $this->clean()->design( array( 'page' => array( 'width' => '297mm', 'height' => '210mm', 'bleed' => '3mm' ), 'elements' => array() ) )['page'], 'There is no bleed.' );
 		$this->assertArrayNotHasKey( 'h', $this->clean()->design( $design( 'left' ) )['elements'][0], 'No height is Auto: it stays so.' );
 	}
 }

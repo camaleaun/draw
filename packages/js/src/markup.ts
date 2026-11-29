@@ -49,12 +49,27 @@ export function parse( markup: string ): Block[] | null {
 	return stack.length === 1 ? root.children : null;
 }
 
+/** A value with the keys of every map in a fixed order (by code unit), so the same design is written with the same bytes whatever order it was built in. */
+const sorted = ( value: unknown ): unknown => {
+	if ( Array.isArray( value ) ) {
+		return value.map( sorted );
+	}
+	if ( value && typeof value === 'object' ) {
+		return Object.fromEntries(
+			Object.keys( value )
+				.sort( ( a, b ) => ( a < b ? -1 : a > b ? 1 : 0 ) )
+				.map( ( key ) => [ key, sorted( ( value as Record< string, unknown > )[ key ] ) ] )
+		);
+	}
+	return value;
+};
+
 const attributes = ( attrs: Record< string, unknown > ): string => {
 	if ( ! Object.keys( attrs ).length ) {
 		return '';
 	}
 	// The characters that could end the comment or be read as markup are escaped, as the block editor does.
-	const json = JSON.stringify( attrs )
+	const json = JSON.stringify( sorted( attrs ) )
 		.replace( /--/g, '\\u002d\\u002d' )
 		.replace( /</g, '\\u003c' )
 		.replace( />/g, '\\u003e' )

@@ -102,8 +102,8 @@ export function isAutoHeight( el: TextLike ): boolean {
 	return el.layout && v ? v.mode !== 'stretch' && v.size === undefined : el.h === undefined;
 }
 
-/** The alignment of a text: its own, else its page's (`textAlign`), else left. */
-export function textAlignOf( el: { align?: unknown }, page: { textAlign?: unknown } ): 'left' | 'center' | 'right' {
+/** The alignment of a text: its own, else the host's default (what the host says a text with none takes), else left. */
+export function textAlignOf( el: { align?: unknown }, fallback: unknown = 'left' ): 'left' | 'center' | 'right' {
 	const ok = ( a: unknown ): a is 'left' | 'center' | 'right' => a === 'left' || a === 'center' || a === 'right';
-	return ok( el.align ) ? el.align : ok( page.textAlign ) ? page.textAlign : 'left';
+	return ok( el.align ) ? el.align : ok( fallback ) ? fallback : 'left';
 }

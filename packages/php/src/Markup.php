@@ -113,10 +113,29 @@ final class Markup {
 		if ( ! $attrs ) {
 			return '';
 		}
-		$json = json_encode( $attrs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR );
+		$json = json_encode( self::sorted( $attrs ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR );
 		$json = str_replace( array( '--', '<', '>', '&', '\\"' ), array( '\\u002d\\u002d', '\\u003c', '\\u003e', '\\u0026', '\\u0022' ), (string) $json );
 
 		return ' ' . $json;
+	}
+
+	/**
+	 * A value with the keys of every map in a fixed order (by code unit), so the same design is written with the same bytes whatever order it
+	 * was built in. Lists keep theirs.
+	 *
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	private static function sorted( $value ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+		$value = array_map( array( __CLASS__, 'sorted' ), $value );
+		if ( array_keys( $value ) !== range( 0, count( $value ) - 1 ) ) {
+			ksort( $value, SORT_STRING );
+		}
+
+		return $value;
 	}
 
 	/**

@@ -48,7 +48,7 @@ array( 'color' ) ) ) )`; what an element has beside those keys is what every ele
 
 An element is written with the names a block says, never abbreviated: `width` and `height` (the model's `w` and `h`), `viewBox` (`vw` and `vh`),
 `lineHeight` and `letterSpacing` (`lh` and `ls`, also in the hint and the code of a verification), `horizontal` and `vertical` in a `layout` (`h` and `v`),
-and the text of a `draw/text` written as text (`runs`, a list of `{ text, b, i }` and `{ field, format, b, i }` in the model). `x` and `y` and the coordinates of a line (`x1 y1 x2 y2`) stay. An `id` that only counts the
+and the text of a `draw/text` written as text (`runs`, a list of `{ text, b, i }` and `{ field, format, b, i }` in the model). `x` and `y` are written `inline-start` and `block-start` (a plain `x` or `y` in a file is no position); the coordinates of a line (`x1 y1 x2 y2`) stay. An `id` that only counts the
 elements (`rect-2`, or the editor's `svg-mwzbwe9c-1`) is not written: it is made again by position (`<type>-<position>`) when the markup is read; an id
 that means something (`title`, `logo`) stays. The name an element has when it is made (`Text`, `Rectangle`, `SVG`…) is not written either: `Names::DEFAULT_NAMES`, and the host's own
 types in the `names` option (`array( 'signature' => 'Signature', 'image:logo' => 'Community logo' )`). The default name is looked up by `type:slot`, then, for a group, by its layout (`group:row`, `group:stack`, `group:grid`: Row, Stack, Grid), then by type (Group): a group's name that is the default of its own layout is not written. `Names::to_attrs()` / `Names::from_attrs()` (PHP) and `toAttrs()` / `fromAttrs()` (TypeScript) do it, inside
@@ -69,9 +69,9 @@ and `Svg::radius()` (PHP). A color may be `currentColor`: the color of the text 
 
 ### The page and its size
 
-The page of a design is kept with lengths with their unit (`width`, `height`, `safe`, `bleed`) and **no version**: the unit says what it is. `width` and
+The page of a design is kept with lengths with their unit (`width`, `height`, `safe`) and **no version**: the unit says what it is. `width` and
 `height` are in the unit that makes both round: `Page::size()` (PHP) and `pageSize()` (TypeScript) give an A4 as `297mm` by `210mm` and a letter as
-`11in` by `8.5in`, and points only when neither unit is round. A page written before (a point as `px`, `841.89px`) is still read.
+`11in` by `8.5in`, and points only when neither unit is round.
 
 
 ## A block for a slot
@@ -87,10 +87,9 @@ The `text` attribute of a `draw/text` (and each language of its `variants`) is w
 Dear [[name]], welcome to **[[event]]**, held in *[[location]]*.
 ```
 
-- `[[key]]` and `[[key:format]]` are fields (a lone `[word]` is text); with the `fields` option only those keys are (the others stay text). `{key}`, what files wrote before, is read as a field too.
+- `[[key]]` and `[[key:format]]` are fields (a lone `[word]` is text); with the `fields` option only those keys are (the others stay text).
 - `**…**` is bold and `*…*` italic, as in markdown (`***…***` is both).
 - A switch with no partner (`5 * 3`) is text; a line break is a line break; a backslash before one of `\ * _ [ ] {` makes it text.
-- A file of before, with `runs` (and `bold` and `italic`), is read the same.
 
 
 ## The attributes of a core block (read since 0.26, written since 0.27)
@@ -100,7 +99,7 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 | Model | Block attribute |
 |---|---|
-| `x`, `y`, `w`, `h`, `x1`…`y2`, `qr` | `x`, `y`, `width`, `height`, `x1`…`y2`, `qr`, each with its unit: `"0pt"`, `"473.5pt"` (read: pt, px, mm, cm, in, or a number of points) |
+| `x`, `y`, `w`, `h`, `x1`…`y2`, `qr` | `inline-start`, `block-start`, `width`, `height`, `x1`…`y2`, `qr`, each with its unit: `"0pt"`, `"473.5pt"` (read: pt, px, mm, cm, in, or a number of points) |
 | `layout.h`, `layout.v`, `layout.ref` | `layout.horizontal`, `layout.vertical`, `layout.reference` |
 | `locked` | `lock: { move, remove }` (read: either one is `locked`) |
 | `lock` (a number: the ratio kept) | `style.dimensions.aspectRatio` |
@@ -119,8 +118,12 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 The page, the colors and the palette of the root are unchanged. `elementsToMarkup()` and `elementsFromMarkup()` (and `Design::elements_to_markup()` / `elements_from_markup()`) write and read some elements with no root block.
 
-### The height of a text and the alignment of a page (0.29)
+### The height of a text and its alignment (0.29, 0.30)
 
 A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / `Text::auto_height()` (decision 0004). A height (`height`, or the size of the vertical axis of its layout) makes it Fixed, and
-`stretch` makes it Fill; what files wrote before has a height, so it is Fixed. The page says the alignment its texts take when they say none: `page.textAlign` (`left`, `center` or `right`), read by
-`textAlignOf()` / `Text::align()`.
+`stretch` makes it Fill. The alignment a text takes when it says none is the host's: `textAlignOf( el, fallback )` / `Text::align( $el, $default )` take it as the second argument (decision 0005); the page keeps none.
+
+### Key order
+
+The attributes of every block are written with their keys in a fixed order (by code unit, in every map), so the same design gives the same bytes in both languages whatever order it was built in.
+

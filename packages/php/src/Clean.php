@@ -654,18 +654,11 @@ final class Clean {
 				'h'     => $this->clean_number( $page['h'] ?? 595.28, 10, 5000 ) ?? 595.28,
 				'bg'    => '',
 				'safe'  => $this->clean_number( $page['safe'] ?? 0, 0, 500 ) ?? 0,
-				'bleed' => $this->clean_number( $page['bleed'] ?? 0, 0, 500 ) ?? 0,
 			),
 		);
-		// The alignment the texts of the page take when they say none.
-		if ( in_array( $page['textAlign'] ?? '', array( 'left', 'center', 'right' ), true ) ) {
-			$out['page']['textAlign'] = $page['textAlign'];
-		}
-		// The unit of a margin (anything but millimeters) is kept: Page::stored() writes the length in it.
-		foreach ( array( 'safe', 'bleed' ) as $key ) {
-			if ( in_array( $page[ $key . 'Unit' ] ?? '', array( 'pt', 'px', 'cm', 'in' ), true ) ) {
-				$out['page'][ $key . 'Unit' ] = $page[ $key . 'Unit' ];
-			}
+		// The unit of the margin (anything but millimeters) is kept: Page::stored() writes the length in it.
+		if ( in_array( $page['safeUnit'] ?? '', array( 'pt', 'px', 'cm', 'in' ), true ) ) {
+			$out['page']['safeUnit'] = $page['safeUnit'];
 		}
 		if ( is_array( $page['bg'] ?? null ) ) {
 			$out['page']['bg'] = array();

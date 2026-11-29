@@ -3,7 +3,7 @@
  * The text of an element as it is written: `Dear [[name]], welcome to **[[event]]**.` The same as `runs.ts` of the JavaScript package (the two read the
  * same fixtures: `packages/fixtures/runs.json`).
  *
- *   - `[[key]]` or `[[key:format]]` is a field (only a key the host says is a field, when it says; `{key}`, what files wrote before, is read as one too);
+ *   - `[[key]]` or `[[key:format]]` is a field (only a key the host says is a field, when it says);
  *   - `**…**` is bold and `*…*` italic, as in markdown (`***…***` is both);
  *   - a switch with no partner is text (`5 * 3`), a line break is a line break;
  *   - `\` before one of `\ * _ [ ] {` makes it text.
@@ -103,21 +103,20 @@ final class Runs {
 					}
 				}
 				$i = $n;
-			} elseif ( ( '[' === $c && '[' === ( $chars[ $i + 1 ] ?? '' ) ) || '{' === $c ) {
-				// [[key]] or [[key:format]] (and the {key} of before).
-				$double = '[' === $c;
+			} elseif ( '[' === $c && '[' === ( $chars[ $i + 1 ] ?? '' ) ) {
+				// [[key]] or [[key:format]].
 				$end    = -1;
-				for ( $n = $i + ( $double ? 2 : 1 ); $n < $count && $end < 0; $n++ ) {
-					if ( $chars[ $n ] === ( $double ? ']' : '}' ) && ( ! $double || ( $chars[ $n + 1 ] ?? '' ) === ']' ) ) {
+				for ( $n = $i + 2; $n < $count && $end < 0; $n++ ) {
+					if ( $chars[ $n ] === ']' && ( $chars[ $n + 1 ] ?? '' ) === ']' ) {
 						$end = $n;
 					}
 				}
-				$start = $i + ( $double ? 2 : 1 );
+				$start = $i + 2;
 				$body  = $end > $i ? implode( '', array_slice( $chars, $start, $end - $start ) ) : '';
 				$parts = explode( ':', $body );
 				$key   = $parts[0];
 				$fmt   = $parts[1] ?? null;
-				if ( $end > $i && count( $parts ) <= 2 && self::known( $key, $fields ) && ( null === $fmt || ( $double && 1 === preg_match( self::KEY, $fmt ) ) ) ) {
+				if ( $end > $i && count( $parts ) <= 2 && self::known( $key, $fields ) && ( null === $fmt || 1 === preg_match( self::KEY, $fmt ) ) ) {
 					$token = array(
 						'kind'  => 'field',
 						'field' => $key,
@@ -126,7 +125,7 @@ final class Runs {
 						$token['format'] = $fmt;
 					}
 					$out[] = $token;
-					$i     = $end + ( $double ? 1 : 0 );
+					$i     = $end + 1;
 				} else {
 					$push( $c );
 				}
