@@ -5,14 +5,14 @@
 | `draw/frame` | The drawing: `width`, `height` (lengths) and `colors` (variable → color) | the shapes |
 | `draw/rect` `draw/ellipse` `draw/line` `draw/path` `draw/image` `draw/text` | a shape, with `x y w h` in points and its own attributes (`fill`, `stroke`, `text`, `src`…) | — |
 | `draw/svg` | a group drawn as a nested SVG (`vw`, `vh`, and `w`, `h` when it prefers a size) | `draw/svg-path` (or the block the host says: `blocks: { 'svg-path': 'events-certificates/certificate-path' }`) |
-| `draw/group` | a box like `draw/rect` (`fill`, `stroke`, `strokeWidth`, `radius`, `corner`) that holds other shapes; they are placed from its top-left corner, and clipped to it only when `clip` is `true` | the shapes (any, but `-qr`, `-verification` and a signature; up to 3 groups deep, 300 elements in all) |
+| `draw/group` | a box like `draw/rect` (`fill`, `stroke`, `strokeWidth`, `radius`, `corner`: one shape for all the corners, or one for each, `{ topLeft, topRight, bottomRight, bottomLeft }`, 0015) that holds other shapes; they are placed from its top-left corner, and clipped to it only when `clip` is `true` | the shapes (any, but `-qr`, `-verification` and a signature; up to 3 groups deep, 300 elements in all) |
 | `draw/svg-path` | one filled path: `d`, `fill`, `rule` (written in that order; a stroke, or any other attribute, is not drawn and not written) | — |
 | `events-certificates/certificate` | the root of a certificate (page, colors, palette, sample…) | the shapes, `-qr`, `-verification`, `-back` |
 
 A shape can only be inside a frame, or a group in one (the editor enforces it, and the plugin draws nothing for a shape that is not in one).
 
 **A group can be a row, a stack or a grid**, as the core's Group variations are (in the same order: Group, Row, Stack, Grid): `arrange` is `row`, `stack` or `grid` (the Group, the free one, has none), with `gap` and
-`padding` in points, `justify` (`start`, `center`, `end`, `between`: along the row or the stack) and `align` (`start`, `center`, `end`, `stretch`: across it). A grid has `columns` (1 to 24)
+`padding` in points (one number for the four sides, or `{ top, right, bottom, left }` with the sides that are said: 0013), `justify` (`start`, `center`, `end`, `between`: along the row or the stack) and `align` (`start`, `center`, `end`, `stretch`: across it). A grid has `columns` (1 to 24)
 columns of one width. What is in it is placed one after the other from the padding, whatever its `x` and `y`; an element with `grow` (a number) shares the room that is left with the others
 that grow in a row or a stack, and what is hidden takes no room. The group keeps its own size. A group shows what goes out of its box unless it has `"clip":true`.
 `Flow::boxes()` (PHP) and `flowBoxes()` (TypeScript) are the same.
@@ -64,7 +64,7 @@ A text's `size` is a number of points or a length with its unit (`"12.5px"`, `"4
 points), kept as it was written up to eight decimals: the unit is in the length, as a margin's, a line height's and a letter spacing's are. `fontSizePt()` (TypeScript) and
 `Text::font_size()` (PHP) give the points; an `em` is not a unit of a size, and a length outside 1 to 1000 points is dropped. (0.24.4 wrote `sizeUnit` beside the number; 0.25.0 does not.)
 
-A rectangle's corner `radius` is a number (points) or a percentage of the shorter side (`"25%"`, 0 to 50%; 50% makes a pill or a circle): `radiusPt()` (TypeScript)
+A rectangle's corner `radius` is a number (points), a percentage of the shorter side (`"25%"`, 0 to 50%; 50% makes a pill or a circle) or a length in `rem` (`"1.5rem"`, 16 points each: 0014): `radiusPt()` (TypeScript)
 and `Svg::radius()` (PHP). A color may be `currentColor`: the color of the text around it, which the host defines (the certificate's text color).
 
 ### The page and its size
@@ -115,7 +115,7 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 | `color`, `fit`, `min` | `style.color.text`, `fitText`, `minFontSize` |
 | `fill`, `stroke`, `strokeWidth`, `dash`, `radius` | `style.color.background`, `style.border.color`, `.width`, `.style`, `.radius` (one length, or `{ topLeft, topRight, bottomRight, bottomLeft }`) |
 | group `arrange`, `justify`, `align`, `columns` | `arrange: { type: "flex", orientation, justifyContent, verticalAlignment }` or `{ type: "grid", columnCount }` (the main axis of a row is horizontal, of a stack vertical) |
-| `gap`, `padding` | `style.spacing.blockGap`, `style.spacing.padding` |
+| `gap`, `padding` | `style.spacing.blockGap`, `style.spacing.padding` (one length, or `{ top, right, bottom, left }`: the sides that are not 0) |
 | image `src`, `attachment`, `fit`, `ratio` | `url`, `id`, `scale`, `aspectRatio` |
 | verification `code`, `hint` | `{ typography: { fontSize, fontWeight, lineHeight }, color: { text } }` |
 
