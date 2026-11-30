@@ -630,8 +630,19 @@ export function resizeBox( origin: Box, handle: string, dx: number, dy: number, 
 
 /** How a group places what is in it: free (each element by its own place and anchors), in a row, in a stack, or in a grid (as the core's Group variations). */
 export type Arrange = 'free' | 'row' | 'stack' | 'grid';
-export type FlowGroup = { w: number; h: number; arrange?: Arrange; gap?: number; padding?: number; justify?: 'start' | 'center' | 'end' | 'between'; align?: 'start' | 'center' | 'end' | 'stretch'; columns?: number };
+export type FlowGroup = { w: number; h: number; arrange?: Arrange; gap?: number; padding?: Padding; justify?: 'start' | 'center' | 'end' | 'between'; align?: 'start' | 'center' | 'end' | 'stretch'; columns?: number };
 export type FlowItem = { w: number; h: number; grow?: number };
+/** The padding of a group: one length for the four sides, or the sides that are said (what is not said is 0), as the core's `style.spacing.padding`. */
+export type Padding = number | { top?: number; right?: number; bottom?: number; left?: number };
+/** The four sides of a padding, each 0 or more. The same as Flow::sides() in PHP. */
+export function paddingSides( padding: Padding | undefined ): { top: number; right: number; bottom: number; left: number } {
+	const side = ( n: unknown ) => ( typeof n === 'number' && Number.isFinite( n ) ? Math.max( 0, n ) : 0 );
+	if ( padding && typeof padding === 'object' ) {
+		return { top: side( padding.top ), right: side( padding.right ), bottom: side( padding.bottom ), left: side( padding.left ) };
+	}
+	const n = side( padding );
+	return { top: n, right: n, bottom: n, left: n };
+}
 
 /**
  * The boxes (x, y, w, h from the group's corner) of what is in a row, a stack or a grid.
@@ -642,24 +653,26 @@ export type FlowItem = { w: number; h: number; grow?: number };
  * itself; a row of the grid is as high as its highest element. The group keeps its size.
  */
 export function flowBoxes( group: FlowGroup, items: FlowItem[] ): Box[] {
-	const pad = Math.max( 0, group.padding || 0 );
+	const pad = paddingSides( group.padding );
 	const gap = Math.max( 0, group.gap || 0 );
 	if ( group.arrange === 'grid' ) {
 		const columns = Math.max( 1, Math.floor( group.columns || 2 ) );
-		const cell = Math.max( 0, ( group.w - pad * 2 - gap * ( columns - 1 ) ) / columns );
+		const cell = Math.max( 0, ( group.w - pad.left - pad.right - gap * ( columns - 1 ) ) / columns );
 		const out: Box[] = [];
-		let y = pad;
+		let y = pad.top;
 		for ( let start = 0; start < items.length; start += columns ) {
 			const row = items.slice( start, start + columns );
 			const high = Math.max( 0, ...row.map( ( it ) => it.h ) );
-			row.forEach( ( it, i ) => out.push( { x: pad + i * ( cell + gap ), y, w: cell, h: group.align === 'stretch' ? high : it.h } ) );
+			row.forEach( ( it, i ) => out.push( { x: pad.left + i * ( cell + gap ), y, w: cell, h: group.align === 'stretch' ? high : it.h } ) );
 			y += high + gap;
 		}
 		return out;
 	}
 	const row = group.arrange !== 'stack';
-	const main = Math.max( 0, ( row ? group.w : group.h ) - pad * 2 );
-	const cross = Math.max( 0, ( row ? group.h : group.w ) - pad * 2 );
+	// The padding at the start and at the end of the main axis (left and right of a row, top and bottom of a stack) and of the cross axis.
+	const [ mainStart, mainEnd, crossStart, crossEnd ] = row ? [ pad.left, pad.right, pad.top, pad.bottom ] : [ pad.top, pad.bottom, pad.left, pad.right ];
+	const main = Math.max( 0, ( row ? group.w : group.h ) - mainStart - mainEnd );
+	const cross = Math.max( 0, ( row ? group.h : group.w ) - crossStart - crossEnd );
 	const along = ( it: FlowItem ) => ( row ? it.w : it.h );
 	const across = ( it: FlowItem ) => ( row ? it.h : it.w );
 	const sum = items.reduce( ( n, it ) => n + along( it ), 0 ) + gap * Math.max( 0, items.length - 1 );
@@ -673,8 +686,8 @@ export function flowBoxes( group: FlowGroup, items: FlowItem[] ): Box[] {
 		const length = along( it ) + ( room ? ( room * Math.max( 0, it.grow || 0 ) ) / grows : 0 );
 		const thick = group.align === 'stretch' ? cross : across( it );
 		const place = group.align === 'center' ? ( cross - thick ) / 2 : group.align === 'end' ? cross - thick : 0;
-		const m = pad + at;
-		const c = pad + place;
+		const m = mainStart + at;
+		const c = crossStart + place;
 		at += length + gap + between;
 		return row ? { x: m, y: c, w: length, h: thick } : { x: c, y: m, w: thick, h: length };
 	} );

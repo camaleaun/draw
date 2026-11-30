@@ -492,7 +492,21 @@ final class Clean {
 					if ( in_array( $element['arrange'] ?? '', array( 'row', 'stack', 'grid' ), true ) ) {
 						$out['arrange'] = $element['arrange'];
 						$number( 'gap', 0, 5000 );
-						$number( 'padding', 0, 5000 );
+						if ( is_array( $element['padding'] ?? null ) ) {
+							// A padding of four sides: the sides that are numbers, 0 to 5000, in the order top, right, bottom, left.
+							$sides = array();
+							foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+								$n = $this->clean_number( $element['padding'][ $side ] ?? null, 0, 5000 );
+								if ( null !== $n ) {
+									$sides[ $side ] = $n;
+								}
+							}
+							if ( $sides ) {
+								$out['padding'] = $sides;
+							}
+						} else {
+							$number( 'padding', 0, 5000 );
+						}
 						if ( 'grid' === $element['arrange'] ) {
 							$number( 'columns', 1, 24 );
 						}

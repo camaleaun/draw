@@ -27,15 +27,15 @@ final class Flow {
 	 */
 	public static function boxes( array $group, array $items ) {
 		$items   = array_values( $items );
-		$pad     = max( 0.0, (float) ( $group['padding'] ?? 0 ) );
+		$pad     = self::sides( $group['padding'] ?? 0 );
 		$gap     = max( 0.0, (float) ( $group['gap'] ?? 0 ) );
 		$justify = (string) ( $group['justify'] ?? 'start' );
 		$align   = (string) ( $group['align'] ?? 'start' );
 		if ( 'grid' === ( $group['arrange'] ?? '' ) ) {
 			$columns = max( 1, (int) floor( (float) ( $group['columns'] ?? 2 ) ) );
-			$cell    = max( 0.0, ( (float) ( $group['w'] ?? 0 ) - $pad * 2 - $gap * ( $columns - 1 ) ) / $columns );
+			$cell    = max( 0.0, ( (float) ( $group['w'] ?? 0 ) - $pad['left'] - $pad['right'] - $gap * ( $columns - 1 ) ) / $columns );
 			$out     = array();
-			$y       = $pad;
+			$y       = $pad['top'];
 			foreach ( array_chunk( $items, $columns ) as $row ) {
 				$high = 0.0;
 				foreach ( $row as $it ) {
@@ -43,7 +43,7 @@ final class Flow {
 				}
 				foreach ( $row as $i => $it ) {
 					$out[] = array(
-						'x' => $pad + $i * ( $cell + $gap ),
+						'x' => $pad['left'] + $i * ( $cell + $gap ),
 						'y' => $y,
 						'w' => $cell,
 						'h' => 'stretch' === $align ? $high : (float) ( $it['h'] ?? 0 ),
@@ -55,8 +55,13 @@ final class Flow {
 			return $out;
 		}
 		$row    = 'stack' !== ( $group['arrange'] ?? 'row' );
-		$main   = max( 0.0, (float) ( $row ? ( $group['w'] ?? 0 ) : ( $group['h'] ?? 0 ) ) - $pad * 2 );
-		$cross  = max( 0.0, (float) ( $row ? ( $group['h'] ?? 0 ) : ( $group['w'] ?? 0 ) ) - $pad * 2 );
+		// The padding at the start and at the end of the main axis (left and right of a row, top and bottom of a stack) and of the cross axis.
+		$main_start  = $row ? $pad['left'] : $pad['top'];
+		$main_end    = $row ? $pad['right'] : $pad['bottom'];
+		$cross_start = $row ? $pad['top'] : $pad['left'];
+		$cross_end   = $row ? $pad['bottom'] : $pad['right'];
+		$main   = max( 0.0, (float) ( $row ? ( $group['w'] ?? 0 ) : ( $group['h'] ?? 0 ) ) - $main_start - $main_end );
+		$cross  = max( 0.0, (float) ( $row ? ( $group['h'] ?? 0 ) : ( $group['w'] ?? 0 ) ) - $cross_start - $cross_end );
 		$along  = static function ( $it ) use ( $row ) {
 			return (float) ( $row ? ( $it['w'] ?? 0 ) : ( $it['h'] ?? 0 ) );
 		};
@@ -79,8 +84,8 @@ final class Flow {
 			$length = $along( $it ) + ( $room ? $room * max( 0.0, (float) ( $it['grow'] ?? 0 ) ) / $grows : 0.0 );
 			$thick  = 'stretch' === $align ? $cross : $across( $it );
 			$place  = 'center' === $align ? ( $cross - $thick ) / 2 : ( 'end' === $align ? $cross - $thick : 0.0 );
-			$m      = $pad + $at;
-			$c      = $pad + $place;
+			$m      = $main_start + $at;
+			$c      = $cross_start + $place;
 			$at    += $length + $gap + $between;
 			$out[]  = $row
 				? array( 'x' => $m, 'y' => $c, 'w' => $length, 'h' => $thick ) // phpcs:ignore Universal.Arrays.MultipleStatementAlignment
@@ -88,5 +93,28 @@ final class Flow {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * The four sides of a padding (one length for all, or the sides that are said; what is not said is 0), each 0 or more. The same as paddingSides() in JavaScript.
+	 *
+	 * @param mixed $padding Number, or array with top, right, bottom and left.
+	 * @return array{top: float, right: float, bottom: float, left: float}
+	 */
+	public static function sides( $padding ) {
+		$side = static function ( $n ) {
+			return is_numeric( $n ) ? max( 0.0, (float) $n ) : 0.0;
+		};
+		if ( is_array( $padding ) ) {
+			return array(
+				'top'    => $side( $padding['top'] ?? 0 ),
+				'right'  => $side( $padding['right'] ?? 0 ),
+				'bottom' => $side( $padding['bottom'] ?? 0 ),
+				'left'   => $side( $padding['left'] ?? 0 ),
+			);
+		}
+		$n = $side( $padding );
+
+		return array( 'top' => $n, 'right' => $n, 'bottom' => $n, 'left' => $n ); // phpcs:ignore Universal.Arrays.MultipleStatementAlignment
 	}
 }

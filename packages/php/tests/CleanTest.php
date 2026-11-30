@@ -217,6 +217,17 @@ final class CleanTest extends TestCase {
 		$this->assertSame( '#00000000', $rect['stroke'] );
 	}
 
+	public function test_the_padding_of_a_group_is_a_number_or_an_object_with_its_sides() {
+		$padding = function ( $value ) {
+			return $this->clean()->element( $this->group( 'g', array(), array( 'arrange' => 'stack', 'padding' => $value ) ) )['padding'] ?? null;
+		};
+		$this->assertSame( 12, $padding( 12 ) );
+		$this->assertSame( array( 'top' => 0, 'right' => 4, 'left' => 4 ), $padding( array( 'left' => 4, 'right' => 4, 'top' => 0, 'bottom' => 'x', 'middle' => 9 ) ), 'The sides that are said and are numbers, in the order top, right, bottom, left; what is not a side or not a number is left out.' );
+		$this->assertSame( 5000, $padding( array( 'top' => 9000, 'left' => 1 ) )['top'], 'A side is 0 to 5000.' );
+		$this->assertSame( 0, $padding( array( 'left' => -5, 'top' => 1 ) )['left'] );
+		$this->assertNull( $padding( array( 'middle' => 1 ) ), 'An object with no side says nothing.' );
+	}
+
 	public function test_a_corner_radius_may_be_a_length_in_rem() {
 		$design = array(
 			'page'     => array( 'width' => '100mm', 'height' => '100mm' ),

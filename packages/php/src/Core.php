@@ -99,6 +99,56 @@ final class Core {
 	}
 
 	/**
+	 * The padding of a group as the model keeps it: a number when the four sides are the same, an array with the sides that are said otherwise.
+	 *
+	 * @param mixed $value One length, or an array with top, right, bottom and left.
+	 * @return mixed
+	 */
+	private static function padding_from( $value ) {
+		if ( ! self::is_map( $value ) ) {
+			return self::length_pt( $value );
+		}
+		$sides = array();
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			if ( isset( $value[ $side ] ) ) {
+				$sides[ $side ] = self::length_pt( $value[ $side ] );
+			}
+		}
+		if ( 4 === count( $sides ) && 1 === count( array_unique( $sides, SORT_REGULAR ) ) ) {
+			return reset( $sides );
+		}
+
+		return $sides;
+	}
+
+	/**
+	 * The padding as the file says it: one length when the four sides are the same, the sides that are not 0 otherwise.
+	 *
+	 * @param mixed $value Number, or array with top, right, bottom and left.
+	 * @return mixed
+	 */
+	private static function padding_to( $value ) {
+		if ( ! is_array( $value ) ) {
+			return self::pt( $value );
+		}
+		$sides = array();
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			$sides[ $side ] = isset( $value[ $side ] ) && is_numeric( $value[ $side ] ) ? $value[ $side ] + 0 : 0;
+		}
+		if ( 1 === count( array_unique( $sides, SORT_REGULAR ) ) ) {
+			return self::pt( reset( $sides ) );
+		}
+		$out = array();
+		foreach ( $sides as $side => $n ) {
+			if ( 0 !== $n && 0.0 !== (float) $n ) {
+				$out[ $side ] = self::pt( $n );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
 	 * The radius of a border: one length for all corners, or an object by corner, as the list of four the model keeps.
 	 *
 	 * @param mixed $value Value.
@@ -365,7 +415,7 @@ final class Core {
 			$out['gap'] = self::length_pt( $spacing['blockGap'] );
 		}
 		if ( isset( $spacing['padding'] ) ) {
-			$out['padding'] = self::length_pt( $spacing['padding'] );
+			$out['padding'] = self::padding_from( $spacing['padding'] );
 		}
 		foreach ( array( 'code', 'hint' ) as $key ) {
 			if ( isset( $out[ $key ] ) ) {
@@ -667,7 +717,7 @@ final class Core {
 			} elseif ( 'gap' === $key ) {
 				$spacing['blockGap'] = self::pt( $value );
 			} elseif ( 'padding' === $key ) {
-				$spacing['padding'] = self::pt( $value );
+				$spacing['padding'] = self::padding_to( $value );
 			} elseif ( 'src' === $key && 'image' === $type ) {
 				$out['url'] = $value;
 			} elseif ( 'ratio' === $key && 'image' === $type ) {

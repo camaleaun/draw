@@ -35,6 +35,31 @@ const numeric = ( value: unknown ): unknown => ( typeof value === 'string' && /^
 /** The letter spacing: points as a number ("2pt"), a percentage or em as written. */
 const spacingFrom = ( value: unknown ): unknown => sizeFrom( value );
 
+/**
+ * The padding of a group: one length for the four sides, or an object with the sides that are said (as the core's `style.spacing.padding`), as the model keeps it:
+ * a number when the four sides are the same, an object with the sides that are said otherwise.
+ */
+function paddingFrom( value: unknown ): unknown {
+	if ( ! isObject( value ) ) {
+		return lengthPt( value );
+	}
+	const sides = Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].filter( ( side ) => value[ side ] !== undefined ).map( ( side ) => [ side, lengthPt( value[ side ] ) ] ) );
+	const all = [ 'top', 'right', 'bottom', 'left' ].map( ( side ) => sides[ side ] );
+	return all.every( ( n ) => n !== undefined && n === all[ 0 ] ) ? all[ 0 ] : sides;
+}
+
+/** The padding as the file says it: one length when the four sides are the same, the sides that are not 0 otherwise. */
+function paddingTo( value: unknown ): unknown {
+	if ( ! isObject( value ) ) {
+		return pt( value );
+	}
+	const sides = [ 'top', 'right', 'bottom', 'left' ].map( ( side ) => ( typeof value[ side ] === 'number' ? ( value[ side ] as number ) : 0 ) );
+	if ( sides.every( ( n ) => n === sides[ 0 ] ) ) {
+		return pt( sides[ 0 ] );
+	}
+	return Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].map( ( side, i ) => [ side, sides[ i ] ] ).filter( ( [ , n ] ) => n !== 0 ).map( ( [ side, n ] ) => [ side, pt( n ) ] ) );
+}
+
 /** The radius of a border: one length for all corners, or an object by corner, as the list of four the model keeps. */
 function radiusFrom( value: unknown ): unknown {
 	if ( isObject( value ) ) {
@@ -278,7 +303,7 @@ export function fromCore( blockAttrs: Attrs, type: string, fonts?: string[] ): A
 		out.gap = lengthPt( spacing.blockGap );
 	}
 	if ( spacing.padding !== undefined ) {
-		out.padding = lengthPt( spacing.padding );
+		out.padding = paddingFrom( spacing.padding );
 	}
 	for ( const key of [ 'code', 'hint' ] ) {
 		if ( out[ key ] !== undefined ) {
@@ -482,7 +507,7 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 		} else if ( key === 'gap' ) {
 			spacing.blockGap = pt( value );
 		} else if ( key === 'padding' ) {
-			spacing.padding = pt( value );
+			spacing.padding = paddingTo( value );
 		} else if ( key === 'src' && type === 'image' ) {
 			out.url = value;
 		} else if ( key === 'ratio' && type === 'image' ) {

@@ -1,0 +1,47 @@
+{
+	"$comment": "The padding of a row, a stack or a grid has four sides, as the core writes it: one length when all four are the same, or an object with the sides that are not 0. Read, written and laid out the same in PHP and JavaScript.",
+	"markup": [
+		{
+			"name": "four equal sides are one length",
+			"element": { "type": "group", "x": 0, "y": 0, "w": 100, "h": 50, "arrange": "row", "padding": 12 },
+			"attrs": { "arrange": { "type": "flex", "orientation": "horizontal" }, "inline": { "start": "0px", "width": "100px" }, "block": { "start": "0px", "height": "50px" }, "style": { "spacing": { "padding": "12px" } } }
+		},
+		{
+			"name": "sides that differ are an object with the sides that are not 0 (the reference post: right and left 4px)",
+			"element": { "type": "group", "x": 0, "y": 0, "w": 128, "h": 164, "arrange": "stack", "justify": "end", "padding": { "right": 4, "left": 4 } },
+			"attrs": { "arrange": { "type": "flex", "orientation": "vertical", "verticalAlignment": "bottom" }, "inline": { "start": "0px", "width": "128px" }, "block": { "start": "0px", "height": "164px" }, "style": { "spacing": { "padding": { "right": "4px", "left": "4px" } } } }
+		},
+		{
+			"name": "an object of four equal sides is one length",
+			"element": { "type": "group", "x": 0, "y": 0, "w": 100, "h": 50, "arrange": "row", "padding": { "top": 6, "right": 6, "bottom": 6, "left": 6 } },
+			"attrs": { "arrange": { "type": "flex", "orientation": "horizontal" }, "inline": { "start": "0px", "width": "100px" }, "block": { "start": "0px", "height": "50px" }, "style": { "spacing": { "padding": "6px" } } },
+			"model": { "type": "group", "x": 0, "y": 0, "w": 100, "h": 50, "arrange": "row", "padding": 6 }
+		}
+	],
+	"flow": [
+		{
+			"name": "the reference stack: items justified to the bottom, padding right and left 4",
+			"group": { "w": 128, "h": 164, "arrange": "stack", "justify": "end", "padding": { "right": 4, "left": 4 } },
+			"items": [ { "w": 120, "h": 120 } ],
+			"boxes": [ { "x": 4, "y": 44, "w": 120, "h": 120 } ]
+		},
+		{
+			"name": "a row with a different padding on each side, centered across",
+			"group": { "w": 200, "h": 100, "arrange": "row", "gap": 10, "align": "center", "padding": { "top": 10, "left": 20 } },
+			"items": [ { "w": 50, "h": 30 }, { "w": 50, "h": 30 } ],
+			"boxes": [ { "x": 20, "y": 40, "w": 50, "h": 30 }, { "x": 80, "y": 40, "w": 50, "h": 30 } ]
+		},
+		{
+			"name": "a grid with padding left 10, right 20 and top 5",
+			"group": { "w": 100, "h": 100, "arrange": "grid", "columns": 2, "gap": 10, "padding": { "top": 5, "right": 20, "left": 10 } },
+			"items": [ { "w": 1, "h": 20 }, { "w": 1, "h": 10 }, { "w": 1, "h": 15 } ],
+			"boxes": [ { "x": 10, "y": 5, "w": 30, "h": 20 }, { "x": 50, "y": 5, "w": 30, "h": 10 }, { "x": 10, "y": 35, "w": 30, "h": 15 } ]
+		},
+		{
+			"name": "a padding of one number is the same on the four sides",
+			"group": { "w": 100, "h": 60, "arrange": "row", "padding": 10 },
+			"items": [ { "w": 30, "h": 20 } ],
+			"boxes": [ { "x": 10, "y": 10, "w": 30, "h": 20 } ]
+		}
+	]
+}
