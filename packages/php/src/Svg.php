@@ -11,6 +11,51 @@ namespace Camaleaun\Draw;
 final class Svg {
 
 	/**
+	 * A color with its opacity as an opaque color and one alpha (the same as paint() in JavaScript): the alpha of the color (#rrggbbaa, #rgba, rgba() or rgb(r g b / a)) times the opacity, from 0 to 1 and rounded to 4 decimals.
+	 * `none`, `transparent` and an opacity of 0 are `none`; any other color (a name, currentColor) is kept as it is.
+	 *
+	 * @param string       $color   Color.
+	 * @param float|string $opacity Opacity.
+	 * @return array{color: string, opacity: float}
+	 */
+	public static function paint( $color, $opacity ) {
+		$op   = min( 1.0, max( 0.0, is_numeric( $opacity ) ? (float) $opacity : 1.0 ) );
+		$text = trim( (string) $color );
+		if ( 0.0 === $op || '' === $text || 1 === preg_match( '/^(none|transparent)$/i', $text ) ) {
+			return array(
+				'color'   => 'none',
+				'opacity' => 1.0,
+			);
+		}
+		$rgb   = $text;
+		$alpha = 1.0;
+		if ( 1 === preg_match( '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $text, $hex ) ) {
+			$digits = $hex[1];
+			if ( strlen( $digits ) <= 4 ) {
+				$digits = (string) preg_replace( '/./', '$0$0', $digits );
+			}
+			$rgb   = '#' . substr( $digits, 0, 6 );
+			$alpha = 8 === strlen( $digits ) ? hexdec( substr( $digits, 6 ) ) / 255 : 1.0;
+		} elseif ( 1 === preg_match( '/^rgba?\(\s*([^)]*)\)$/i', $text, $fn ) ) {
+			$parts = preg_split( '~\s*[,/]\s*|\s+~', $fn[1], -1, PREG_SPLIT_NO_EMPTY );
+			$parts = false === $parts ? array() : $parts;
+			if ( count( $parts ) >= 3 && 3 === count( array_filter( array_slice( $parts, 0, 3 ), static function ( $p ) {
+				return 1 === preg_match( '/^-?\d*\.?\d+%?$/', $p );
+			} ) ) ) {
+				$rgb = 'rgb(' . implode( ',', array_slice( $parts, 0, 3 ) ) . ')';
+				if ( isset( $parts[3] ) && 1 === preg_match( '/^(\d*\.?\d+)(%)?$/', $parts[3], $given ) ) {
+					$alpha = min( 1.0, (float) $given[1] / ( ! empty( $given[2] ) ? 100 : 1 ) );
+				}
+			}
+		}
+
+		return array(
+			'color'   => $rgb,
+			'opacity' => round( $alpha * $op, 4 ),
+		);
+	}
+
+	/**
 	 * A corner radius in points: a number is points, "25%" is that share of the shorter side (0 to 50%: 50% makes a pill or a circle); anything else is 0.
 	 * The same as radiusPt() of the TypeScript package.
 	 *

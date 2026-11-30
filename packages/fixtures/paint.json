@@ -1,0 +1,20 @@
+{
+	"cases": [
+		{ "color": "#3858E926", "opacity": 0.2, "paint": { "color": "#3858E9", "opacity": 0.0298 } },
+		{ "color": "#3858e926", "opacity": 1, "paint": { "color": "#3858e9", "opacity": 0.149 } },
+		{ "color": "#f008", "opacity": 0.5, "paint": { "color": "#ff0000", "opacity": 0.2667 } },
+		{ "color": "#fff", "opacity": 0.5, "paint": { "color": "#ffffff", "opacity": 0.5 } },
+		{ "color": "#3858e9", "opacity": 1, "paint": { "color": "#3858e9", "opacity": 1 } },
+		{ "color": "#3858e9", "opacity": 0.2, "paint": { "color": "#3858e9", "opacity": 0.2 } },
+		{ "color": "rgba(56,88,233,0.149)", "opacity": 0.2, "paint": { "color": "rgb(56,88,233)", "opacity": 0.0298 } },
+		{ "color": "rgb(56 88 233 / 50%)", "opacity": 0.5, "paint": { "color": "rgb(56,88,233)", "opacity": 0.25 } },
+		{ "color": "rgb(1,2,3)", "opacity": 0.5, "paint": { "color": "rgb(1,2,3)", "opacity": 0.5 } },
+		{ "color": "none", "opacity": 0.5, "paint": { "color": "none", "opacity": 1 } },
+		{ "color": "transparent", "opacity": 0.5, "paint": { "color": "none", "opacity": 1 } },
+		{ "color": "#3858e9", "opacity": 0, "paint": { "color": "none", "opacity": 1 } },
+		{ "color": "red", "opacity": 0.5, "paint": { "color": "red", "opacity": 0.5 } },
+		{ "color": "currentColor", "opacity": 0.25, "paint": { "color": "currentColor", "opacity": 0.25 } },
+		{ "color": "#3858e9", "opacity": 3, "paint": { "color": "#3858e9", "opacity": 1 } },
+		{ "color": "#3858e9", "opacity": -1, "paint": { "color": "none", "opacity": 1 } }
+	]
+}

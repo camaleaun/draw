@@ -758,3 +758,37 @@ export function placeChildren< T extends Placeable & { hidden?: unknown; grow?: 
 	return children.map( ( el ) => resolve( el, inner, { x: 0, y: 0, w: group.w, h: group.h } ) );
 }
 
+/**
+ * A color with its opacity as an opaque color and one alpha: the alpha of the color (`#rrggbbaa`, `#rgba`, `rgba()` or `rgb(r g b / a)`) times the opacity, from 0 to 1 and rounded to 4 decimals. The color is returned
+ * with no alpha (`rgb(r,g,b)` for the functional forms; a hex keeps its digits), so a renderer that replaces the alpha instead of multiplying it (php-svg-lib in a PDF) is given one number. `none`, `transparent` and
+ * an opacity of 0 are `none`; any other color (a name, `currentColor`) is kept as it is. The same as Svg::paint() in PHP.
+ */
+export function paint( color: string, opacity: number ): { color: string; opacity: number } {
+	const op = Math.min( 1, Math.max( 0, Number.isFinite( opacity ) ? opacity : 1 ) );
+	const text = ( color || '' ).trim();
+	if ( op === 0 || text === '' || /^(none|transparent)$/i.test( text ) ) {
+		return { color: 'none', opacity: 1 };
+	}
+	let rgb = text;
+	let alpha = 1;
+	const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec( text );
+	if ( hex ) {
+		let digits = hex[ 1 ];
+		if ( digits.length <= 4 ) {
+			digits = digits.replace( /./g, ( c ) => c + c );
+		}
+		rgb = '#' + digits.slice( 0, 6 );
+		alpha = digits.length === 8 ? parseInt( digits.slice( 6 ), 16 ) / 255 : 1;
+	} else {
+		const fn = /^rgba?\(\s*([^)]*)\)$/i.exec( text );
+		const parts = fn ? fn[ 1 ].split( /\s*[,/]\s*|\s+/ ).filter( Boolean ) : [];
+		if ( parts.length >= 3 && parts.slice( 0, 3 ).every( ( p ) => /^-?\d*\.?\d+%?$/.test( p ) ) ) {
+			rgb = `rgb(${ parts.slice( 0, 3 ).join( ',' ) })`;
+			const given = parts[ 3 ] === undefined ? null : /^(\d*\.?\d+)(%)?$/.exec( parts[ 3 ] );
+			if ( given ) {
+				alpha = Math.min( 1, Number( given[ 1 ] ) / ( given[ 2 ] ? 100 : 1 ) );
+			}
+		}
+	}
+	return { color: rgb, opacity: Math.round( alpha * op * 1e4 ) / 1e4 };
+}
