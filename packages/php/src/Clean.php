@@ -229,14 +229,16 @@ final class Clean {
 	 * @return array{vw: int|float, vh: int|float, paths: array<int, array<string, string>>}
 	 */
 	private function clean_drawing( array $element ) {
-		$vw      = $this->clean_number( $element['vw'] ?? 100, 1, Paths::MAX_VIEWBOX );
-		$vh      = $this->clean_number( $element['vh'] ?? 100, 1, Paths::MAX_VIEWBOX );
-		$vw      = null === $vw ? 100 : $vw;
-		$vh      = null === $vh ? 100 : $vh;
+		// A viewBox that is not said stays so when the svg says its size (the size is the viewBox); with neither it is 100 by 100.
+		$sized   = isset( $element['w'], $element['h'] );
+		$vw      = $this->clean_number( $element['vw'] ?? ( $sized ? null : 100 ), 1, Paths::MAX_VIEWBOX );
+		$vh      = $this->clean_number( $element['vh'] ?? ( $sized ? null : 100 ), 1, Paths::MAX_VIEWBOX );
+		$vw      = null === $vw && ! $sized ? 100 : $vw;
+		$vh      = null === $vh && ! $sized ? 100 : $vh;
 		$drawing = Paths::drawing(
 			array(
-				'vw'    => $vw,
-				'vh'    => $vh,
+				'vw'    => $vw ?? ( $element['w'] ?? 100 ),
+				'vh'    => $vh ?? ( $element['h'] ?? 100 ),
 				'paths' => is_array( $element['paths'] ?? null ) ? $element['paths'] : array(),
 			),
 			self::SVG_PATH_DATA
@@ -511,8 +513,12 @@ final class Clean {
 						$out[ $origin ] = $value;
 					}
 				}
-				$out['vw']    = $drawing['vw'];
-				$out['vh']    = $drawing['vh'];
+				if ( null !== $drawing['vw'] ) {
+					$out['vw'] = $drawing['vw'];
+				}
+				if ( null !== $drawing['vh'] ) {
+					$out['vh'] = $drawing['vh'];
+				}
 				$out['paths'] = $drawing['paths'];
 				if ( isset( $element['title'] ) ) {
 					$out['title'] = $this->clean_text( $element['title'], 200 );

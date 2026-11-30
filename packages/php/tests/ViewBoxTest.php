@@ -29,4 +29,15 @@ final class ViewBoxTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * An svg that says a size and no viewBox is drawn with the size as its viewBox (a unit of it is a point), and a viewBox that is not said is not written; with neither it is 100 by 100.
+	 */
+	public function test_an_svg_with_no_viewbox_is_drawn_at_its_size() {
+		$sized = array( 'id' => 's', 'type' => 'svg', 'x' => 0, 'y' => 0, 'w' => 48, 'h' => 30, 'paths' => array( array( 'd' => 'M0 0L10 10Z' ) ) );
+		$this->assertArrayNotHasKey( 'viewBox', Names::to_attrs( $sized ) );
+		$this->assertStringContainsString( 'viewBox="0 0 48 30"', \Camaleaun\Draw\Svg::element( $sized, array() ) );
+		$none = array( 'id' => 's', 'type' => 'svg', 'x' => 0, 'y' => 0, 'paths' => array( array( 'd' => 'M0 0L10 10Z' ) ) );
+		$this->assertStringContainsString( 'viewBox="0 0 100 100"', \Camaleaun\Draw\Svg::element( $none, array() ) );
+	}
 }

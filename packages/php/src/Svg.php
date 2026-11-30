@@ -160,8 +160,9 @@ final class Svg {
 				$inside = sprintf( '<svg x="%s" y="%s" width="%s" height="%s" viewBox="0 0 %s %s" overflow="hidden"><path d="%s"%s/></svg>', self::n( $x ), self::n( $y ), self::n( $w ), self::n( $h ), self::n( $vw ), self::n( $vh ), self::e( $d ), $attrs );
 				break;
 			case 'svg':
-				$vw    = max( 1.0, (float) ( $el['vw'] ?? 100 ) );
-				$vh    = max( 1.0, (float) ( $el['vh'] ?? 100 ) );
+				// No viewBox: the size is the viewBox (a unit of it is a point); with neither, 100 by 100.
+				$vw    = max( 1.0, (float) ( $el['vw'] ?? $el['w'] ?? 100 ) );
+				$vh    = max( 1.0, (float) ( $el['vh'] ?? $el['h'] ?? 100 ) );
 				$paths = '';
 				foreach ( (array) ( $el['paths'] ?? array() ) as $path ) {
 					if ( is_array( $path ) && Paths::is_data( $path['d'] ?? '' ) ) {

@@ -132,9 +132,9 @@ export function resolve< T extends Placeable >( el: T, page: PageBox, parent?: B
 	const r = refBox( page, layout.ref, parent );
 	// A drawing (svg) that says no size on an axis is as big as its viewBox (a unit of it is a point): the size is not written, only the anchors.
 	const own = ( axis: Axis, size?: number ) => ( el.type === 'svg' && axis.mode !== 'stretch' && axis.size === undefined && size ? size : undefined );
-	let [ x, w ] = resolveAxis( layout.h, r.x, r.w, own( layout.h, el.vw ) );
+	let [ x, w ] = resolveAxis( layout.h, r.x, r.w, own( layout.h, el.vw ?? 100 ) );
 	// A text that says no size on the vertical axis is as tall as its lines (Auto): its anchors say where, not how tall.
-	const ownV = el.type === 'text' && layout.v.mode !== 'stretch' && layout.v.size === undefined ? textAutoHeight( el ) : own( layout.v, el.vh );
+	const ownV = el.type === 'text' && layout.v.mode !== 'stretch' && layout.v.size === undefined ? textAutoHeight( el ) : own( layout.v, el.vh ?? 100 );
 	let [ y, h ] = resolveAxis( layout.v, r.y, r.h, ownV );
 	const ratio = lockedRatio( el );
 	const side = ratio ? lockedSide( layout ) : null;
