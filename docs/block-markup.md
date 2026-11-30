@@ -120,11 +120,11 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 The page, the colors and the palette of the root are unchanged. `elementsToMarkup()` and `elementsFromMarkup()` (and `Design::elements_to_markup()` / `elements_from_markup()`) write and read some elements with no root block.
 
-### The size a pasted SVG says (0.40.4)
+### The size a pasted SVG says (0.40.6)
 
-The `width` and `height` of the code of an SVG (a number, or a length in px, pt, mm, cm or in, converted with `UNITS`; both or none) are kept as the size it is shown at, also when they are the viewBox itself:
-`shownSize()` (TypeScript; the code is read in the browser) gives the numbers the drawing keeps, and `Paths::drawing()` (PHP) keeps them. A percentage, em, rem, vw or `auto` has no size of its own, and a code with no
-width and height has none: the viewBox decides.
+Each side of the code of an SVG says its own size, and a host that puts it on a block keeps what was meant (`sizeLengths()`): `width="30mm"` is `30mm` (shown with its unit), `width="117"` is `117px`, `width="100%"` is a
+Fill, and a side that says none, `auto`, a length that is not one (`2em`) or 0 says none: that side is as big as the viewBox (auto). Width 100% with no height is a Fill with an auto height. A drawing that is
+**stored** (a signature, a picture) keeps one size in points, both sides or none (`shownSize()`, `Paths::drawing()`): mm, cm, in and pt are converted with `UNITS`, and it is kept also when it is the viewBox itself.
 
 ### The axes of a block (0.40)
 

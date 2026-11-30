@@ -357,10 +357,29 @@ export function shownSize( width: string | null, height: string | null, vw: numb
 }
 
 /**
+ * What each side of an SVG's code says, as the length it is: `width="30mm"` is "30mm", `width="117"` is "117px", `width="100%"` is "100%" (a Fill). A side that says none, `auto`, a length
+ * that is not one (`2em`) or 0 says none: that side is as big as the viewBox. Each side is its own (a width 100% with no height is a Fill with an auto height), and the unit is kept: it is
+ * shown as it was written, and `shownSize()` is the same in points for a drawing that is stored.
+ */
+export function sizeLengths( width: string | null, height: string | null ): { width?: string; height?: string } {
+	const side = ( value: string | null ): string | undefined => {
+		const given = /^\s*(\d*\.?\d+)\s*(px|pt|mm|cm|in|%)?\s*$/i.exec( value || '' );
+		if ( ! given || ! ( Number( given[ 1 ] ) > 0 ) ) {
+			return undefined;
+		}
+		const number = String( Math.round( Number( given[ 1 ] ) * 1e8 ) / 1e8 );
+		return number + ( given[ 2 ] || 'px' ).toLowerCase();
+	};
+	const w = side( width );
+	const h = side( height );
+	return { ...( w ? { width: w } : {} ), ...( h ? { height: h } : {} ) };
+}
+
+/**
  * Reads SVG code into fields; returns the viewBox size and the paths, or null. A path that is too long (`options.pathData`, `SVG_LIMITS.pathData` by default), that is
  * not path data, or that is past the 50th, is left out: `skipped` says how many, so a drawing that lost some does not look whole.
  */
-export function sanitizeSvg( code: string, options: { pathData?: number } = {} ): { vx?: number; vy?: number; vw: number; vh: number; w?: number; h?: number; paths: SvgPath[]; skipped?: number } | null {
+export function sanitizeSvg( code: string, options: { pathData?: number } = {} ): { vx?: number; vy?: number; vw: number; vh: number; w?: number; h?: number; width?: string; height?: string; paths: SvgPath[]; skipped?: number } | null {
 	const text = code.trim();
 	if ( ! svgCodeAllowed( text ) ) {
 		return null;
@@ -410,7 +429,7 @@ export function sanitizeSvg( code: string, options: { pathData?: number } = {} )
 	// The origin of the viewBox, when it is not 0 0.
 	const vx = box.length === 4 && Number.isFinite( box[ 0 ] ) && Math.abs( box[ 0 ] ) <= SVG_LIMITS.viewBox ? box[ 0 ] : 0;
 	const vy = box.length === 4 && Number.isFinite( box[ 1 ] ) && Math.abs( box[ 1 ] ) <= SVG_LIMITS.viewBox ? box[ 1 ] : 0;
-	return { ...( vx ? { vx } : {} ), ...( vy ? { vy } : {} ), vw, vh, ...( shown ?? {} ), paths, ...( skipped ? { skipped } : {} ) };
+	return { ...( vx ? { vx } : {} ), ...( vy ? { vy } : {} ), vw, vh, ...( shown ?? {} ), ...sizeLengths( root.getAttribute( 'width' ), root.getAttribute( 'height' ) ), paths, ...( skipped ? { skipped } : {} ) };
 }
 
 

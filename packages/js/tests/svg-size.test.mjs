@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shownSize } from '../dist/index.js';
+import { shownSize, sizeLengths } from '../dist/index.js';
 
 // sanitizeSvg needs a DOMParser (a browser); the decision about the size the code says is a function of its own.
 test( 'the width and the height of a pasted SVG are kept, also when they are the viewBox itself (decision 0010)', () => {
@@ -27,4 +27,17 @@ test( 'a pasted SVG that says no usable width and height has none: the viewBox d
 	assert.equal( shownSize( 'auto', '10mm', 24, 12 ), null, 'both or none' );
 	assert.equal( shownSize( '0', '10', 24, 12 ), null );
 	assert.equal( shownSize( '99999', '10', 24, 12 ), null, 'too big' );
+} );
+
+// What the code says on each side is what the person meant: a length keeps its unit (it is shown as it was written), a percentage is a Fill, and a side that says none (or `auto`) says none:
+// the viewBox decides that side. Each side is its own: width 100% with no height is a Fill with an auto height.
+test( 'each side of a pasted SVG keeps the length it said, with its unit', () => {
+	assert.deepEqual( sizeLengths( '117', '57' ), { width: '117px', height: '57px' } );
+	assert.deepEqual( sizeLengths( '30mm', '1.5 in' ), { width: '30mm', height: '1.5in' } );
+	assert.deepEqual( sizeLengths( '100%', '100%' ), { width: '100%', height: '100%' } );
+	assert.deepEqual( sizeLengths( '50%', null ), { width: '50%' }, 'a side that says none says none' );
+	assert.deepEqual( sizeLengths( null, '40PX' ), { height: '40px' } );
+	assert.deepEqual( sizeLengths( 'auto', '10pt' ), { height: '10pt' }, 'auto is none' );
+	assert.deepEqual( sizeLengths( '2em', '0' ), {}, 'em has no size of its own, 0 is no size' );
+	assert.deepEqual( sizeLengths( null, null ), {} );
 } );
