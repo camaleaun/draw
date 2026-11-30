@@ -159,12 +159,11 @@ final class DesignTest extends TestCase {
 				),
 			)
 		);
-		foreach ( array( '"start":"9.28px"', '"start":"473.5px"', '"width":"0px"', '"width":"0.3px"', '"aspectRatio":"1.43781068"', '"modeStart":"200px"', '"modeEnd":"39.61px"', '"height":"50%"' ) as $part ) {
+		foreach ( array( '"width":"0px"', '"width":"0.3px"', '"aspectRatio":"1.43781068"', '"modeStart":"200px"', '"modeEnd":"39.61px"', '"height":"50%"' ) as $part ) {
 			$this->assertStringContainsString( $part, $markup );
 		}
 		$this->assertSame( 0, preg_match( '/\d{9,}|e-\d/', $markup ), 'No long number left.' );
 		$back = Design::from_markup( $markup )['elements'][0];
-		$this->assertSame( 9.28, $back['x'] );
 		$this->assertSame( '50%', $back['layout']['v']['size'] );
 		$this->assertSame( '200px', $back['layout']['h']['start'] );
 	}
@@ -384,7 +383,7 @@ final class DesignTest extends TestCase {
 			'page'     => array( 'width' => '100mm', 'height' => '50mm' ),
 			'elements' => array(
 				array(
-					'id' => 'rect-2', 'type' => 'rect', 'x' => 1, 'y' => 2, 'h' => 20,
+					'id' => 'rect-2', 'type' => 'rect',
 					'layout' => array( 'h' => array( 'mode' => 'stretch', 'start' => '0px', 'end' => '0px' ), 'v' => array( 'mode' => 'start', 'start' => '0px', 'size' => '20px' ), 'ref' => 'safe' ),
 				),
 				array( 'id' => 'svg-mwzbwe9c-1', 'type' => 'svg', 'w' => 96, 'h' => 96, 'vw' => 24, 'vh' => 24, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ),
@@ -395,7 +394,7 @@ final class DesignTest extends TestCase {
 		$markup = Design::to_markup( $design );
 
 		$this->assertStringContainsString( '"height":"20px"', $markup );
-		$this->assertStringContainsString( '"inline":{"mode":"stretch","start":"1px"}', $markup );
+		$this->assertStringContainsString( '"inline":{"mode":"stretch"}', $markup );
 		$this->assertStringContainsString( '"reference":"safe"', $markup );
 		$this->assertStringNotContainsString( '"layout"', $markup );
 		$this->assertStringContainsString( '"viewBox":"0 0 24 24"', $markup );

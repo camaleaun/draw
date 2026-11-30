@@ -1,5 +1,5 @@
 {
-	"$comment": "The position, the size and the anchor of a block are one object for each axis (decision 0010): `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, mode, modeStart, modeEnd), with `reference` at the top. What is the default is not written: `mode` start, `modeStart` and `modeEnd` 0px, `reference` page. The `layout` of the model is {h, v, ref}; its size is the width (the height); a block with no anchor keeps its box (start and width). Read and written the same in PHP and TypeScript.",
+	"$comment": "The position, the size and the anchor of a block are one object for each axis (decision 0010): `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, mode, modeStart, modeEnd), with `reference` at the top. What is the default is not written: `mode` start, `modeStart` and `modeEnd` 0px, `reference` page. The `layout` of the model is {h, v, ref}; its size is the width (the height); a block with no anchor keeps its box (start and width); a block with an anchor does not write its box (x, y, w, h: they are what the anchor came to): the place is modeStart/modeEnd and the size is the anchor's. Read and written the same in PHP and TypeScript.",
 	"pairs": [
 		{
 			"name": "a box with no layout",
@@ -35,8 +35,6 @@
 			"element": {
 				"type": "rect",
 				"id": "r",
-				"x": 10,
-				"y": 20,
 				"layout": {
 					"h": {
 						"mode": "center",
@@ -57,12 +55,10 @@
 				"inline": {
 					"mode": "center",
 					"modeStart": "12px",
-					"start": "10px",
 					"width": "100px"
 				},
 				"block": {
-					"height": "40px",
-					"start": "20px"
+					"height": "40px"
 				}
 			}
 		},

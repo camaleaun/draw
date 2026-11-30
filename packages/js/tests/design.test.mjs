@@ -59,13 +59,12 @@ test( 'the lengths of a file are rounded to eight decimals: no 9.280000000000001
 		x: 9.280000000000001, y: 473.49999999999994, w: 2.842170943040401e-14, h: 57.83000000000004, strokeWidth: 0.30000000000000004, lock: 1.4378106803010937,
 		layout: { h: { mode: 'start', start: '199.99999999999994pt', size: '2.842170943040401e-14pt' }, v: { mode: 'end', end: '39.610000000000014pt', size: '50%' }, ref: 'page' },
 	} );
-	assert.ok( markup.includes( '"start":"9.28px"' ) && markup.includes( '"start":"473.5px"' ) && markup.includes( '"width":"0px"' ) );
+	assert.ok( markup.includes( '"width":"0px"' ) );
 	assert.ok( markup.includes( '"width":"0.3px"' ), 'a stroke' );
 	assert.ok( markup.includes( '"aspectRatio":"1.43781068"' ), 'the ratio kept' );
 	assert.ok( markup.includes( '"modeStart":"200px"' ) && markup.includes( '"modeEnd":"39.61px"' ) && markup.includes( '"height":"50%"' ), 'what a layout says' );
 	assert.equal( /\d{9,}|e-\d/.test( markup ), false, 'no long number left: ' + markup );
 	const back = fromMarkup( markup ).elements[ 0 ];
-	assert.equal( back.x, 9.28 );
 	assert.equal( back.layout.v.size, '50%' );
 	assert.equal( back.layout.h.start, '200px' );
 } );
@@ -193,7 +192,7 @@ test( 'an element is written with the names of a block, and read back with the m
 	const design = {
 		page: { width: '100mm', height: '50mm' },
 		elements: [
-			{ id: 'rect-2', type: 'rect', x: 1, y: 2, h: 20, layout: { h: { mode: 'stretch', start: '0px', end: '0px' }, v: { mode: 'start', start: '0px', size: '20px' }, ref: 'safe' } },
+			{ id: 'rect-2', type: 'rect', layout: { h: { mode: 'stretch', start: '0px', end: '0px' }, v: { mode: 'start', start: '0px', size: '20px' }, ref: 'safe' } },
 			{ id: 'svg-mwzbwe9c-1', type: 'svg', w: 96, h: 96, vw: 24, vh: 24, paths: [ { d: 'M0 0L1 1Z' } ] },
 			{ id: 'title', type: 'text', lh: 1.2, ls: 0.5, runs: [ { text: 'a', b: true }, { field: 'name', i: true } ] },
 			{ type: 'line', x1: 0, y1: 0, x2: 5, y2: 5 },
@@ -201,7 +200,7 @@ test( 'an element is written with the names of a block, and read back with the m
 	};
 	const markup = toMarkup( design );
 	assert.ok( markup.includes( '"height":"20px"' ) );
-	assert.ok( markup.includes( '"inline":{"mode":"stretch","start":"1px"}' ) && markup.includes( '"reference":"safe"' ) && ! markup.includes( '"layout"' ) );
+	assert.ok( markup.includes( '"inline":{"mode":"stretch"}' ) && markup.includes( '"reference":"safe"' ) && ! markup.includes( '"layout"' ) );
 	assert.ok( markup.includes( '"viewBox":"0 0 24 24"' ) );
 	assert.ok( markup.includes( '"typography":{"letterSpacing":"0.5px","lineHeight":"1.2"}' ) );
 	assert.ok( markup.includes( '"text":"**a***[[name]]*"' ) && ! markup.includes( '"runs"' ), 'A text is written as text.' );

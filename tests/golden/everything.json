@@ -27,8 +27,6 @@
 			"id": "body",
 			"name": "Body",
 			"type": "text",
-			"x": 0,
-			"y": 0,
 			"locked": {
 				"move": true,
 				"remove": true
@@ -212,10 +210,6 @@
 				{
 					"id": "group-8-text-1",
 					"type": "text",
-					"x": 0,
-					"y": 0,
-					"w": 80,
-					"h": 20,
 					"runs": [
 						{
 							"text": "One"

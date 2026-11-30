@@ -23,7 +23,7 @@ def zero(v):
     return v is None or str(v).strip() in ('0', '0px', '0pt')
 
 def axes(out, box, anchor, t):
-    """The position, the size and the anchor as `inline` and `block` (decision 0010): the defaults are not written, a stretch or the height of a text that is as tall as its lines has no box size."""
+    """The position, the size and the anchor as `inline` and `block` (decision 0010): the defaults are not written, and a block with an anchor does not write its box (start, size): the anchor says them."""
     for name, start, size, key in (('inline', 'x', 'w', 'h'), ('block', 'y', 'h', 'v')):
         axis = {}
         at = (anchor or {}).get(key)
@@ -34,10 +34,9 @@ def axes(out, box, anchor, t):
                 axis['modeStart'] = at['start']
             if not zero(at.get('end')):
                 axis['modeEnd'] = at['end']
-        if start in box:
+        if start in box and not at:
             axis['start'] = box[start]
-        stale = bool(at) and 'size' not in at and (at.get('mode') == 'stretch' or (t == 'text' and name == 'block'))
-        wide = None if stale else (at.get('size') if at and 'size' in at else box.get(size))
+        wide = at.get('size') if anchor else box.get(size)
         if wide is not None:
             axis['width' if name == 'inline' else 'height'] = wide
         if axis:

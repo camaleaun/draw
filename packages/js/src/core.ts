@@ -125,7 +125,8 @@ function axesFrom( attrs: Attrs ): Attrs {
 		if ( axis.start !== undefined ) {
 			out[ start ] = axis.start;
 		}
-		if ( axis[ size ] !== undefined && isLength( axis[ size ] ) ) {
+		// A box says its size; an anchor says it in its layout (`size`), and the box it comes to is worked out, not kept.
+		if ( ! anchored && axis[ size ] !== undefined && isLength( axis[ size ] ) ) {
 			out[ size ] = axis[ size ];
 		}
 		if ( anchored ) {
@@ -483,7 +484,7 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 		}
 	}
 	return {
-		...axesTo( out, type ),
+		...axesTo( out ),
 		...( Object.keys( metadata ).length ? { metadata } : {} ),
 		...( Object.keys( style ).length ? { style } : {} ),
 	};
@@ -493,10 +494,10 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
  * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, …), and `reference`
  * at the top; what is the default (`mode` start, `modeStart` and `modeEnd` 0px, `reference` page) is not written. The size of an anchor is the width (the height): it wins over a box's.
  */
-function axesTo( out: Attrs, type: string ): Attrs {
+function axesTo( out: Attrs ): Attrs {
 	const { inlineStart, blockStart, width, height, layout, ...rest } = out;
 	const anchor = isObject( layout ) ? layout : null;
-	const axisOf = ( start: unknown, size: unknown, from: unknown, vertical: boolean ): { axis: Attrs; size: unknown } => {
+	const axisOf = ( start: unknown, size: unknown, from: unknown ): { axis: Attrs; size: unknown } => {
 		const axis: Attrs = {};
 		const at = isObject( from ) ? from : {};
 		if ( typeof at.mode === 'string' && at.mode !== 'start' ) {
@@ -508,17 +509,17 @@ function axesTo( out: Attrs, type: string ): Attrs {
 		if ( ! isZero( at.end ) ) {
 			axis.modeEnd = at.end;
 		}
-		if ( start !== undefined ) {
+		// An anchor says the place (`modeStart`, `modeEnd`) and the size (`size`, or none: a drawing is as big as its viewBox, a text as tall as its lines): the box that was drawn from it (x, y, w, h)
+		// is what it came to, not what the block says, so it is not written. A block with no anchor says its box.
+		if ( ! isObject( from ) && start !== undefined ) {
 			axis.start = start;
 		}
-		// An anchor says its size (`size`) or has none: a box's width is not written next to a layout that stretches (its start and end say it) nor for the height of a text that is as tall as its lines.
-		const stale = isObject( from ) && at.size === undefined && ( at.mode === 'stretch' || ( type === 'text' && vertical ) );
-		return { axis, size: stale ? undefined : at.size ?? size };
+		return { axis, size: isObject( from ) ? at.size : size };
 	};
 	const result: Attrs = { ...rest };
 	const axes: Array< [ string, unknown, unknown, unknown, string ] > = [ [ 'inline', inlineStart, width, anchor?.horizontal, 'width' ], [ 'block', blockStart, height, anchor?.vertical, 'height' ] ];
 	for ( const [ name, start, size, from, sizeKey ] of axes ) {
-		const { axis, size: wide } = axisOf( start, size, from, name === 'block' );
+		const { axis, size: wide } = axisOf( start, size, from );
 		if ( wide !== undefined ) {
 			axis[ sizeKey ] = wide;
 		}

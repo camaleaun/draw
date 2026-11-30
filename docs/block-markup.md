@@ -124,8 +124,8 @@ The page, the colors and the palette of the root are unchanged. `elementsToMarku
 
 A block says its position, its size and its anchor in two objects, `inline` (`start`, `width`, `mode`, `modeStart`, `modeEnd`) and `block` (`start`, `height`, …), and its `reference` at the top. What is the
 default is **not written**: `mode` `start`, `modeStart` and `modeEnd` `0px`, `reference` `page`. A block has a layout (`layout.h`, `layout.v`, `layout.ref` in the model) when it says an anchor (`mode`,
-`modeStart`, `modeEnd`), a `reference`, or a size that is not a plain length (`100%`); else it is a box (`start` and its size). The size of an anchor is the `width` (the `height`): it wins over a box's, and a
-box size is not written next to a layout that stretches (`start` and `end` say it) nor for the height of a text that is as tall as its lines (Auto). Decision 0010.
+`modeStart`, `modeEnd`), a `reference`, or a size that is not a plain length (`100%`); else it is a box (`start` and its size). The size of an anchor is the `width` (the `height`), or none (a drawing is as big as its viewBox, a text as tall as its lines). A block with an anchor does **not** write its box (`start`, and the
+size of a box): the box is what the anchor came to, and it is worked out when the block is drawn. A block with no anchor says its box. Decision 0010.
 
 ### What a text has when it says none (0.40)
 

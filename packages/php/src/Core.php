@@ -674,7 +674,7 @@ final class Core {
 				$style[ $name ] = $part;
 			}
 		}
-		$out = self::axes_to( $out, $type );
+		$out = self::axes_to( $out );
 		if ( $metadata ) {
 			$out['metadata'] = $metadata;
 		}
@@ -709,11 +709,10 @@ final class Core {
 	 * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, …), and `reference`
 	 * at the top; what is the default (`mode` start, `modeStart` and `modeEnd` 0px, `reference` page) is not written. The size of an anchor is the width (the height): it wins over a box's.
 	 *
-	 * @param array<string, mixed> $out  The attributes in the form `to_core` builds.
-	 * @param string               $type The type of the element.
+	 * @param array<string, mixed> $out The attributes in the form `to_core` builds.
 	 * @return array<string, mixed>
 	 */
-	private static function axes_to( array $out, $type = '' ) {
+	private static function axes_to( array $out ) {
 		$layout = self::is_map( $out['layout'] ?? null ) ? $out['layout'] : null;
 		$result = $out;
 		unset( $result['inlineStart'], $result['blockStart'], $result['width'], $result['height'], $result['layout'] );
@@ -734,12 +733,12 @@ final class Core {
 			if ( ! self::is_zero( $at['end'] ?? null ) ) {
 				$axis['modeEnd'] = $at['end'];
 			}
-			if ( null !== $start ) {
+			// An anchor says the place (`modeStart`, `modeEnd`) and the size (`size`, or none: a drawing is as big as its viewBox, a text as tall as its lines): the box that was drawn from it
+			// (x, y, w, h) is what it came to, not what the block says, so it is not written. A block with no anchor says its box.
+			if ( ! $at && null !== $start ) {
 				$axis['start'] = $start;
 			}
-			// An anchor says its size (`size`) or has none: a box's width is not written next to a layout that stretches nor for the height of a text that is as tall as its lines.
-			$stale = $at && ! isset( $at['size'] ) && ( 'stretch' === ( $at['mode'] ?? '' ) || ( 'text' === $type && 'block' === $name ) );
-			$wide  = $stale ? null : ( $at['size'] ?? $size );
+			$wide = $at ? ( $at['size'] ?? null ) : $size;
 			if ( null !== $wide ) {
 				$axis[ $size_key ] = $wide;
 			}
@@ -783,7 +782,8 @@ final class Core {
 			if ( isset( $axis['start'] ) ) {
 				$out[ $start ] = $axis['start'];
 			}
-			if ( isset( $axis[ $size ] ) && self::is_length( $axis[ $size ] ) ) {
+			// A box says its size; an anchor says it in its layout (`size`), and the box it comes to is worked out, not kept.
+			if ( ! $anchored && isset( $axis[ $size ] ) && self::is_length( $axis[ $size ] ) ) {
 				$out[ $size ] = $axis[ $size ];
 			}
 			if ( $anchored ) {
