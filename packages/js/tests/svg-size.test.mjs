@@ -9,10 +9,22 @@ test( 'the width and the height of a pasted SVG are kept, also when they are the
 	assert.deepEqual( shownSize( ' 96 ', ' 96px ', 24, 24 ), { w: 96, h: 96 } );
 } );
 
+test( 'a width and a height in mm, cm, in or pt are lengths: they are kept in the model\'s unit (a pixel is a point; the same factors as every other length)', () => {
+	assert.deepEqual( shownSize( '30mm', '15mm', 24, 12 ), { w: 85.0395, h: 42.51975 } );
+	assert.deepEqual( shownSize( '1in', '0.5in', 24, 12 ), { w: 72, h: 36 } );
+	assert.deepEqual( shownSize( '2cm', '1cm', 24, 12 ), { w: 56.693, h: 28.3465 } );
+	assert.deepEqual( shownSize( '12pt', '6pt', 24, 12 ), { w: 12, h: 6 } );
+	assert.deepEqual( shownSize( '30MM', '15 mm', 24, 12 ), { w: 85.0395, h: 42.51975 }, 'case and spaces' );
+	assert.equal( shownSize( '30mm', '15', 24, 12 ).w, 85.0395, 'units may differ' );
+	assert.equal( shownSize( '30mm', '15', 24, 12 ).h, 15 );
+} );
+
 test( 'a pasted SVG that says no usable width and height has none: the viewBox decides', () => {
 	assert.equal( shownSize( null, null, 842, 842 ), null );
 	assert.equal( shownSize( '100', null, 24, 12 ), null, 'both or none' );
 	assert.equal( shownSize( '100%', '100%', 24, 12 ), null, 'a percentage is no size' );
+	assert.equal( shownSize( '2em', '1em', 24, 12 ), null, 'em, rem, vw have no size of their own' );
+	assert.equal( shownSize( 'auto', '10mm', 24, 12 ), null, 'both or none' );
 	assert.equal( shownSize( '0', '10', 24, 12 ), null );
 	assert.equal( shownSize( '99999', '10', 24, 12 ), null, 'too big' );
 } );

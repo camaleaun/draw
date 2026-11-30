@@ -342,13 +342,14 @@ export function isFill( value: string ): boolean {
 }
 
 /**
- * The size the code of an SVG says it is shown at: its `width` and `height` attributes, in pixels or with no unit, both or none, when they are a usable size (more than 0 and within the limits).
- * It is kept also when it is the viewBox itself: the person who pasted it gave those numbers. Null when it says none.
+ * The size the code of an SVG says it is shown at: its `width` and `height` attributes, when they are a usable length (more than 0 and within the limits): a number or a length in px, pt, mm, cm or in,
+ * in the model's unit (a pixel is a point, as in every length: `UNITS`). Both or none. It is kept also when it is the viewBox itself: the person who pasted it gave those numbers.
+ * A percentage, em, rem, vw, `auto`... has no size of its own: null, and the viewBox decides.
  */
 export function shownSize( width: string | null, height: string | null, vw: number, vh: number ): { w: number; h: number } | null {
 	const size = ( value: string | null ) => {
-		const given = /^\s*([\d.]+)(px)?\s*$/.exec( value || '' );
-		return given ? Number( given[ 1 ] ) : 0;
+		const given = /^\s*(\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i.exec( value || '' );
+		return given ? Math.round( Number( given[ 1 ] ) * ( UNITS[ ( given[ 2 ] || 'px' ).toLowerCase() ] ?? 1 ) * 1e8 ) / 1e8 : 0;
 	};
 	const w = size( width );
 	const h = size( height );

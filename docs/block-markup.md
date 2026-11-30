@@ -122,8 +122,9 @@ The page, the colors and the palette of the root are unchanged. `elementsToMarku
 
 ### The size a pasted SVG says (0.40.4)
 
-The `width` and `height` of the code of an SVG (pixels or no unit, both or none) are kept as the size it is shown at, also when they are the viewBox itself: `shownSize()` (TypeScript), `Paths::drawing()` (PHP). A code with no
-width and height has none, and the viewBox decides.
+The `width` and `height` of the code of an SVG (a number, or a length in px, pt, mm, cm or in, converted with `UNITS`; both or none) are kept as the size it is shown at, also when they are the viewBox itself:
+`shownSize()` (TypeScript; the code is read in the browser) gives the numbers the drawing keeps, and `Paths::drawing()` (PHP) keeps them. A percentage, em, rem, vw or `auto` has no size of its own, and a code with no
+width and height has none: the viewBox decides.
 
 ### The axes of a block (0.40)
 
