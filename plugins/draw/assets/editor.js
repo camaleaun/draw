@@ -83,6 +83,63 @@
   var import_components = __toESM(require_components(), 1);
   var import_i18n = __toESM(require_i18n(), 1);
 
+  // packages/js/src/typography.ts
+  var PARSE = /^\s*(-?\d*\.?\d+)\s*(lh|em|%|px|pt|mm|cm|in)?\s*$/i;
+  function parseTextLength(value) {
+    const m = typeof value === "string" ? PARSE.exec(value) : null;
+    return m ? { n: Number(m[1]), unit: (m[2] || "").toLowerCase() } : null;
+  }
+  var FONT_SIZE = /^\s*(\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i;
+  function fontSizePt(value, fallback = 14) {
+    if (typeof value === "number") {
+      return value > 0 ? value : fallback;
+    }
+    const m = typeof value === "string" ? FONT_SIZE.exec(value) : null;
+    const n = m ? Number(m[1]) : 0;
+    return m && n > 0 ? Math.round(n * (UNITS[(m[2] || "pt").toLowerCase()] || 1) * 1e8) / 1e8 : fallback;
+  }
+  function lineHeightFactor(value, size, fallback = 1.2) {
+    if (typeof value === "number") {
+      return value > 0 ? value : fallback;
+    }
+    const p = parseTextLength(value);
+    if (!p || p.n <= 0 || size <= 0) {
+      return fallback;
+    }
+    if (p.unit === "%") {
+      return p.n / 100;
+    }
+    if (p.unit === "" || p.unit === "lh" || p.unit === "em") {
+      return p.n;
+    }
+    return p.n * (UNITS[p.unit] || 1) / size;
+  }
+  var round8 = (n) => Math.round(n * 1e8) / 1e8;
+  function textLineBox(size, lh) {
+    const s = fontSizePt(size);
+    return round8(s * lineHeightFactor(lh, s));
+  }
+  function textLines(el) {
+    if (el.fit) {
+      return 1;
+    }
+    const words = Array.isArray(el.runs) ? el.runs.map((run) => {
+      var _a;
+      return (_a = run.text) != null ? _a : "";
+    }).join("") : typeof el.text === "string" ? el.text : "";
+    return 1 + (words.match(/\n/g) || []).length;
+  }
+  function textAutoHeight(el) {
+    return round8(textLines(el) * textLineBox(el.size, el.lh));
+  }
+  function verticalAlignOf(el) {
+    return el.verticalAlign === "center" || el.verticalAlign === "bottom" ? el.verticalAlign : "top";
+  }
+  function textVerticalOffset(el, h) {
+    const factor = { top: 0, center: 0.5, bottom: 1 }[verticalAlignOf(el)];
+    return factor === 0 ? 0 : round8(Math.max(0, h - textAutoHeight(el)) * factor);
+  }
+
   // packages/js/src/geometry.ts
   var UNITS = { pt: 1, px: 1, mm: 2.83465, cm: 28.3465, in: 72 };
   function parseLen(value, total) {
@@ -342,7 +399,7 @@
         const size = Math.max(1, Number(a.size) || 14);
         const align = a.align === "center" ? "middle" : a.align === "right" ? "end" : "start";
         const tx = a.align === "center" ? x + w / 2 : a.align === "right" ? x + w : x;
-        inside = /* @__PURE__ */ (0, import_element.createElement)("text", { x: tx, y: y + size, fontSize: size, textAnchor: align, fill: paint(a.color, colors, "currentColor"), fontWeight: a.weight || void 0 }, String(text));
+        inside = /* @__PURE__ */ (0, import_element.createElement)("text", { x: tx, y: y + size + (a.h ? textVerticalOffset({ ...a, type: "text", runs: Array.isArray(a.runs) ? a.runs : void 0 }, h) : 0), fontSize: size, textAnchor: align, fill: paint(a.color, colors, "currentColor"), fontWeight: a.weight || void 0 }, String(text));
         break;
       }
       default:

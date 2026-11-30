@@ -421,6 +421,9 @@ final class Clean {
 				if ( in_array( $element['align'] ?? '', array( 'left', 'center', 'right' ), true ) ) {
 					$out['align'] = $element['align'];
 				}
+				if ( in_array( $element['verticalAlign'] ?? '', array( 'center', 'bottom' ), true ) ) {
+					$out['verticalAlign'] = $element['verticalAlign'];
+				}
 				$length( 'lh', 0, 10, 1000, 500 );
 				$length( 'ls', -50, 100, 100, 100 );
 				$number( 'min', 1, 1000 );

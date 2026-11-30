@@ -123,6 +123,10 @@ The page, the colors and the palette of the root are unchanged. `elementsToMarku
 A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / `Text::auto_height()` (decision 0004). A height (`height`, or the size of the vertical axis of its layout) makes it Fixed, and
 `stretch` makes it Fill. The alignment a text takes when it says none is the host's: `textAlignOf( el, fallback )` / `Text::align( $el, $default )` take it as the second argument (decision 0005); the page keeps none.
 
+### The vertical position of a text with a height (0.39)
+
+A text with a height (Fixed) may say where its content goes in the box: `verticalAlign` `center` or `bottom` (top, the default, is not written). It is a block attribute of its own (`verticalAlign`), next to `style.typography.textAlign`, which is the horizontal one: together they are the content position of a Cover block. The content moves down by the room the lines leave times 0, 0.5 or 1 (`textVerticalOffset()` / `Text::vertical_offset()`, decision 0009), and never up. A text with no height has no room, so nothing moves.
+
 ### Key order
 
 The attributes of every block are written with their keys in a fixed order (by code unit, in every map), so the same design gives the same bytes in both languages whatever order it was built in.

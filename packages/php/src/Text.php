@@ -169,6 +169,35 @@ final class Text {
 	}
 
 	/**
+	 * The vertical position of the content of a text with a height: top (the default and none), center or bottom.
+	 *
+	 * @param array<string, mixed> $el Element.
+	 * @return string
+	 */
+	public static function vertical_align( array $el ) {
+		$value = $el['verticalAlign'] ?? '';
+
+		return in_array( $value, array( 'center', 'bottom' ), true ) ? $value : 'top';
+	}
+
+	/**
+	 * How far down the content of a text moves in a box `$h` tall: the room the lines leave times 0 (top), 0.5 (center) or 1 (bottom); it never goes up.
+	 *
+	 * @param array<string, mixed> $el Element.
+	 * @param float                $h  Height of the box.
+	 * @return float
+	 */
+	public static function vertical_offset( array $el, $h ) {
+		$factor = array(
+			'top'    => 0,
+			'center' => 0.5,
+			'bottom' => 1,
+		)[ self::vertical_align( $el ) ];
+
+		return 0 === $factor ? 0.0 : round( max( 0.0, $h - self::auto_height( $el ) ) * $factor, 8 );
+	}
+
+	/**
 	 * The alignment of a text: its own, else the host's default (what the host says a text with none takes), else left.
 	 *
 	 * @param array<string, mixed> $el      Element.

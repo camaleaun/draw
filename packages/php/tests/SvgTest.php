@@ -9,6 +9,15 @@ use PHPUnit\Framework\TestCase;
  */
 final class SvgTest extends TestCase {
 
+	public function test_a_text_with_a_height_is_drawn_at_its_vertical_position() {
+		$text = static function ( $vertical ) {
+			return Svg::render( array( array( 'type' => 'text', 'x' => 0, 'y' => 0, 'w' => 100, 'h' => 100, 'size' => 10, 'lh' => 1.5, 'verticalAlign' => $vertical, 'runs' => array( array( 'text' => 'Hi' ) ) ) ), 200, 100, array() ); // phpcs:ignore
+		};
+		$this->assertStringContainsString( 'y="10"', $text( 'top' ) );
+		$this->assertStringContainsString( 'y="52.5"', $text( 'center' ) );
+		$this->assertStringContainsString( 'y="95"', $text( 'bottom' ) );
+	}
+
 	public function test_the_shapes_are_drawn_at_their_place() {
 		$svg = Svg::render(
 			array(

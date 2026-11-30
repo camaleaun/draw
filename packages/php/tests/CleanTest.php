@@ -479,6 +479,22 @@ final class CleanTest extends TestCase {
 	}
 
 	/**
+	 * The vertical position of a text is kept when it is top, center or bottom (and top, the default, is not written).
+	 */
+	public function test_the_vertical_position_of_a_text_is_kept_when_it_is_valid() {
+		$text = static function ( $extra ) {
+			return array(
+				'page'     => array( 'width' => '297mm', 'height' => '210mm' ),
+				'elements' => array( array_merge( array( 'id' => 't', 'type' => 'text', 'x' => 0, 'y' => 0, 'w' => 100, 'h' => 50, 'runs' => array( array( 'text' => 'Hi' ) ) ), $extra ) ),
+			);
+		};
+		$this->assertSame( 'bottom', $this->clean()->design( $text( array( 'verticalAlign' => 'bottom' ) ) )['elements'][0]['verticalAlign'] );
+		$this->assertSame( 'center', $this->clean()->design( $text( array( 'verticalAlign' => 'center' ) ) )['elements'][0]['verticalAlign'] );
+		$this->assertArrayNotHasKey( 'verticalAlign', $this->clean()->design( $text( array( 'verticalAlign' => 'top' ) ) )['elements'][0] );
+		$this->assertArrayNotHasKey( 'verticalAlign', $this->clean()->design( $text( array( 'verticalAlign' => 'middle' ) ) )['elements'][0] );
+	}
+
+	/**
 	 * The origin of the viewBox of an svg is kept when it is not 0 (within the limits), and not written when it is 0.
 	 */
 	public function test_the_origin_of_the_viewbox_is_kept_when_it_is_not_zero() {

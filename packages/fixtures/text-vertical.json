@@ -1,0 +1,17 @@
+{
+	"$comment": "A text with a height has a vertical position of its content: verticalAlign top (none), center or bottom. It is written as an attribute of its own next to style.typography.textAlign, and the content is moved down by (height - the lines) times 0, 0.5 or 1; it never moves up. Read and written the same in PHP and TypeScript.",
+	"markup": [
+		{ "element": { "type": "text", "id": "t", "x": 0, "y": 0, "w": 100, "h": 50, "align": "center", "verticalAlign": "bottom" }, "verticalAlign": "bottom", "textAlign": "center" },
+		{ "element": { "type": "text", "id": "t", "x": 0, "y": 0, "w": 100, "h": 50, "verticalAlign": "center" }, "verticalAlign": "center" },
+		{ "element": { "type": "text", "id": "t", "x": 0, "y": 0, "w": 100, "h": 50 } }
+	],
+	"offset": [
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a" } ], "verticalAlign": "center" }, "h": 100, "offset": 42.5 },
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a" } ], "verticalAlign": "bottom" }, "h": 100, "offset": 85 },
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a\nb" } ], "verticalAlign": "bottom" }, "h": 100, "offset": 70 },
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a" } ], "verticalAlign": "top" }, "h": 100, "offset": 0 },
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a" } ] }, "h": 100, "offset": 0 },
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a\nb\nc" } ], "verticalAlign": "bottom" }, "h": 20, "offset": 0 },
+		{ "element": { "type": "text", "size": 10, "lh": 1.5, "runs": [ { "text": "a" } ], "verticalAlign": "middle" }, "h": 100, "offset": 0 }
+	]
+}

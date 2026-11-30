@@ -2,7 +2,7 @@
  * The shapes of a drawing as SVG for the canvas, from the attributes of their blocks (the same model the PHP renderer draws).
  */
 import { createElement } from '@wordpress/element';
-import { isPathData, rectPath } from '@camaleaun/draw';
+import { isPathData, rectPath, textVerticalOffset } from '@camaleaun/draw';
 
 export type Attrs = Record< string, any >;
 export type ShapeBlock = { clientId: string; name: string; attributes: Attrs; innerBlocks?: ShapeBlock[] };
@@ -69,7 +69,7 @@ export function Shape( { block, colors }: { block: ShapeBlock; colors: Record< s
 			const align = a.align === 'center' ? 'middle' : a.align === 'right' ? 'end' : 'start';
 			const tx = a.align === 'center' ? x + w / 2 : a.align === 'right' ? x + w : x;
 			inside = (
-				<text x={ tx } y={ y + size } fontSize={ size } textAnchor={ align } fill={ paint( a.color, colors, 'currentColor' ) } fontWeight={ a.weight || undefined }>
+				<text x={ tx } y={ y + size + ( a.h ? textVerticalOffset( { ...a, type: 'text', runs: Array.isArray( a.runs ) ? a.runs : undefined }, h ) : 0 ) } fontSize={ size } textAnchor={ align } fill={ paint( a.color, colors, 'currentColor' ) } fontWeight={ a.weight || undefined }>
 					{ String( text ) }
 				</text>
 			);

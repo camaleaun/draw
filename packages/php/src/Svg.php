@@ -190,7 +190,7 @@ final class Svg {
 				$align  = (string) ( $el['align'] ?? 'left' );
 				$anchor = 'center' === $align ? 'middle' : ( 'right' === $align ? 'end' : 'start' );
 				$tx     = 'center' === $align ? $x + $w / 2 : ( 'right' === $align ? $x + $w : $x );
-				$inside = sprintf( '<text x="%s" y="%s" font-size="%s" text-anchor="%s" fill="%s"%s>%s</text>', self::n( $tx ), self::n( $y + $size ), self::n( $size ), $anchor, self::e( self::color( $el['color'] ?? '', $colors, 'currentColor' ) ), isset( $el['weight'] ) ? ' font-weight="' . (int) $el['weight'] . '"' : '', self::e( $text ) );
+				$inside = sprintf( '<text x="%s" y="%s" font-size="%s" text-anchor="%s" fill="%s"%s>%s</text>', self::n( $tx ), self::n( $y + $size + ( isset( $el['h'] ) ? Text::vertical_offset( $el, (float) $h ) : 0.0 ) ), self::n( $size ), $anchor, self::e( self::color( $el['color'] ?? '', $colors, 'currentColor' ) ), isset( $el['weight'] ) ? ' font-weight="' . (int) $el['weight'] . '"' : '', self::e( $text ) );
 				break;
 			default:
 				return '';

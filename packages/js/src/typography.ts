@@ -102,6 +102,17 @@ export function isAutoHeight( el: TextLike ): boolean {
 	return el.layout && v ? v.mode !== 'stretch' && v.size === undefined : el.h === undefined;
 }
 
+/** The vertical position of the content of a text with a height: top (the default and none), center or bottom. */
+export function verticalAlignOf( el: { verticalAlign?: unknown } ): 'top' | 'center' | 'bottom' {
+	return el.verticalAlign === 'center' || el.verticalAlign === 'bottom' ? el.verticalAlign : 'top';
+}
+
+/** How far down the content of a text moves in a box `h` tall: the room the lines leave times 0 (top), 0.5 (center) or 1 (bottom); it never goes up. */
+export function textVerticalOffset( el: TextLike & { verticalAlign?: unknown }, h: number ): number {
+	const factor = { top: 0, center: 0.5, bottom: 1 }[ verticalAlignOf( el ) ];
+	return factor === 0 ? 0 : round8( Math.max( 0, h - textAutoHeight( el ) ) * factor );
+}
+
 /** The alignment of a text: its own, else the host's default (what the host says a text with none takes), else left. */
 export function textAlignOf( el: { align?: unknown }, fallback: unknown = 'left' ): 'left' | 'center' | 'right' {
 	const ok = ( a: unknown ): a is 'left' | 'center' | 'right' => a === 'left' || a === 'center' || a === 'right';

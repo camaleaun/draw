@@ -190,6 +190,7 @@ add_action(
 						'size'        => array( 'type' => 'number' ),
 						'weight'      => array( 'type' => 'number' ),
 						'align'       => array( 'type' => 'string' ),
+						'verticalAlign' => array( 'type' => 'string' ),
 						'text'        => array( 'type' => 'string' ),
 						'runs'        => array( 'type' => 'array' ),
 						'd'           => array( 'type' => 'string' ),
