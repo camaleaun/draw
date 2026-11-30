@@ -1,5 +1,5 @@
 {
-	"$comment": "The position, the size and the anchor of a block are one object for each axis (decision 0010): `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, mode, modeStart, modeEnd), with `reference` at the top. What is the default is not written: `mode` start, `modeStart` and `modeEnd` 0px, `reference` page. The `layout` of the model is {h, v, ref}; its size is the width (the height); a block with no anchor keeps its box (start and width); a block with an anchor does not write its box (x, y, w, h: they are what the anchor came to): the place is modeStart/modeEnd and the size is the anchor's. Read and written the same in PHP and TypeScript.",
+	"$comment": "A block says its position, size and anchor in `inline` and `block` (and `reference`): `start` is always the start edge, from the start of the box it is measured from (the page, its safe margin or the group); `mode` (center, end; start is not written) only says how a tool shows the offset; there is no stretch (a block that fills is 100% wide or high). What is the default is not written. Read and written the same in PHP and JavaScript.",
 	"pairs": [
 		{
 			"name": "a box with no layout",
@@ -31,7 +31,7 @@
 			}
 		},
 		{
-			"name": "an anchor at the center, with the page as the reference (not written)",
+			"name": "an anchor at the center (a label: the start is the edge), with the page as the reference (not written)",
 			"element": {
 				"type": "rect",
 				"id": "r",
@@ -54,7 +54,7 @@
 				"type": "rect",
 				"inline": {
 					"mode": "center",
-					"modeStart": "12px",
+					"start": "12px",
 					"width": "100px"
 				},
 				"block": {
@@ -63,19 +63,19 @@
 			}
 		},
 		{
-			"name": "fill the page and a reference that is not the page",
+			"name": "fills the page (100%), from the end, and a reference that is not the page",
 			"element": {
 				"type": "rect",
 				"id": "r",
 				"layout": {
 					"h": {
-						"mode": "stretch",
+						"mode": "start",
 						"start": "0px",
-						"end": "0px"
+						"size": "100%"
 					},
 					"v": {
 						"mode": "end",
-						"end": "8px",
+						"start": "8px",
 						"size": "10%"
 					},
 					"ref": "safe"
@@ -85,11 +85,11 @@
 				"anchor": "r",
 				"type": "rect",
 				"inline": {
-					"mode": "stretch"
+					"width": "100%"
 				},
 				"block": {
 					"mode": "end",
-					"modeEnd": "8px",
+					"start": "8px",
 					"height": "10%"
 				},
 				"reference": "safe"

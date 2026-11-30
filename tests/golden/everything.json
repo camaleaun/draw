@@ -33,14 +33,14 @@
 			},
 			"layout": {
 				"h": {
-					"mode": "stretch",
+					"mode": "center",
 					"start": "184.2px",
-					"end": "184.19px"
+					"size": "473.5px"
 				},
 				"v": {
-					"mode": "stretch",
+					"mode": "start",
 					"start": "357.39px",
-					"end": "183.89px"
+					"size": "54px"
 				},
 				"ref": "page"
 			},

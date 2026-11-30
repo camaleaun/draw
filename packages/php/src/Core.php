@@ -507,7 +507,7 @@ final class Core {
 	}
 
 	/**
-	 * The lengths of the axes of a layout (`start`, `end`, `size`), rounded.
+	 * The lengths of the axes of a layout (`start`, `size`), rounded.
 	 *
 	 * @param array<string, mixed> $layout Layout.
 	 * @return array<string, mixed>
@@ -515,7 +515,7 @@ final class Core {
 	private static function round_layout( array $layout ) {
 		foreach ( $layout as $key => $axis ) {
 			if ( is_array( $axis ) ) {
-				foreach ( array( 'start', 'end', 'size' ) as $name ) {
+				foreach ( array( 'start', 'size' ) as $name ) {
 					if ( isset( $axis[ $name ] ) ) {
 						$layout[ $key ][ $name ] = self::round_length( $axis[ $name ] );
 					}
@@ -785,8 +785,8 @@ final class Core {
 	}
 
 	/**
-	 * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, …), and `reference`
-	 * at the top; what is the default (`mode` start, `modeStart` and `modeEnd` 0px, `reference` page) is not written. The size of an anchor is the width (the height): it wins over a box's.
+	 * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode) and `block` (start, height, …), and `reference`
+	 * at the top; what is the default (`mode` start, `start` 0px, `reference` page; `start` is always the start edge, the `mode` only a label) is not written. The size of an anchor is the width (the height): it wins over a box's.
 	 *
 	 * @param array<string, mixed> $out The attributes in the form `to_core` builds.
 	 * @return array<string, mixed>
@@ -806,16 +806,11 @@ final class Core {
 			if ( isset( $at['mode'] ) && is_string( $at['mode'] ) && 'start' !== $at['mode'] ) {
 				$axis['mode'] = $at['mode'];
 			}
-			if ( ! self::is_zero( $at['start'] ?? null ) ) {
-				$axis['modeStart'] = $at['start'];
-			}
-			if ( ! self::is_zero( $at['end'] ?? null ) ) {
-				$axis['modeEnd'] = $at['end'];
-			}
-			// An anchor says the place (`modeStart`, `modeEnd`) and the size (`size`, or none: a drawing is as big as its viewBox, a text as tall as its lines): the box that was drawn from it
-			// (x, y, w, h) is what it came to, not what the block says, so it is not written. A block with no anchor says its box.
-			if ( ! $at && null !== $start ) {
-				$axis['start'] = $start;
+			// `start` is always the start edge; `mode` only a label. A box says its start (also 0px); an anchor does not say a start of nothing, and the box that was drawn from it (x, y, w, h)
+			// is what it came to, not what the block says, so it is not written.
+			$edge = $at ? ( $at['start'] ?? null ) : $start;
+			if ( null !== $edge && ( ! $at || ! self::is_zero( $edge ) ) ) {
+				$axis['start'] = $edge;
 			}
 			$wide = $at ? ( $at['size'] ?? null ) : $size;
 			if ( null !== $wide ) {
@@ -834,7 +829,7 @@ final class Core {
 
 	/**
 	 * The position, the size and the anchor of a block read from the two objects it says them in (`inline`, `block`, `reference`), as the keys `from_core` reads below: `inlineStart`,
-	 * `blockStart`, `width`, `height` and a `layout` of `horizontal`, `vertical` and `reference`. A block has a layout when it says an anchor (`mode`, `modeStart`, `modeEnd`), a reference, or a
+	 * `blockStart`, `width`, `height` and a `layout` of `horizontal`, `vertical` and `reference`. A block has a layout when it says an anchor (`mode`, a label), a reference, or a
 	 * size that is not a plain length (`100%`); else it is a box (start and size).
 	 *
 	 * @param array<string, mixed> $attrs Attributes of the block.
@@ -850,15 +845,17 @@ final class Core {
 			array( self::is_map( $attrs['inline'] ?? null ) ? $attrs['inline'] : array(), 'inlineStart', 'width', 'horizontal' ),
 			array( self::is_map( $attrs['block'] ?? null ) ? $attrs['block'] : array(), 'blockStart', 'height', 'vertical' ),
 		);
+		// An anchor: the file says a `mode` (a label of how a tool shows the offset), a reference, or a size that is not a plain length (`100%`).
 		$anchored = isset( $attrs['reference'] );
 		foreach ( $axes as $parts ) {
 			list( $axis, , $size ) = $parts;
-			$anchored = $anchored || isset( $axis['mode'] ) || isset( $axis['modeStart'] ) || isset( $axis['modeEnd'] ) || ( isset( $axis[ $size ] ) && ! self::is_length( $axis[ $size ] ) );
+			$anchored = $anchored || isset( $axis['mode'] ) || ( isset( $axis[ $size ] ) && ! self::is_length( $axis[ $size ] ) );
 		}
 		$layout = array();
 		foreach ( $axes as $parts ) {
 			list( $axis, $start, $size, $name ) = $parts;
-			if ( isset( $axis['start'] ) ) {
+			// A box says its start; an anchor says it in its layout.
+			if ( ! $anchored && isset( $axis['start'] ) ) {
 				$out[ $start ] = $axis['start'];
 			}
 			// A box says its size; an anchor says it in its layout (`size`), and the box it comes to is worked out, not kept.
@@ -866,17 +863,10 @@ final class Core {
 				$out[ $size ] = $axis[ $size ];
 			}
 			if ( $anchored ) {
-				$mode = isset( $axis['mode'] ) && is_string( $axis['mode'] ) ? $axis['mode'] : 'start';
-				$one  = array( 'mode' => $mode );
-				$edges = array(
-					'start'   => array( 'start' ),
-					'center'  => array( 'start' ),
-					'end'     => array( 'end' ),
-					'stretch' => array( 'start', 'end' ),
+				$one = array(
+					'mode'  => isset( $axis['mode'] ) && in_array( $axis['mode'], array( 'center', 'end' ), true ) ? $axis['mode'] : 'start',
+					'start' => $axis['start'] ?? '0px',
 				);
-				foreach ( $edges[ $mode ] ?? array( 'start' ) as $edge ) {
-					$one[ $edge ] = ( 'start' === $edge ? ( $axis['modeStart'] ?? null ) : ( $axis['modeEnd'] ?? null ) ) ?? '0px';
-				}
 				if ( isset( $axis[ $size ] ) ) {
 					$one['size'] = $axis[ $size ];
 				}

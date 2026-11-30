@@ -22,8 +22,9 @@ const CORNER_NAMES = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ] as c
 export const cornerShapeAt = ( shape: CornerShapes | undefined, i: number ): CornerShape => ( typeof shape === 'string' ? shape : shape?.[ CORNER_NAMES[ i ] ] ?? 'round' );
 export type SvgPath = { d: string; fill?: string; rule?: 'nonzero' | 'evenodd' };
 
-export type AxisMode = 'start' | 'center' | 'end' | 'stretch';
-export type Axis = { mode: AxisMode; start?: string; end?: string; size?: string };
+/** `start` is always the distance of the start edge from the start of the box (the file keeps it); the mode (start, center, end) is only how a tool shows the offset: see axisOffset(). There is no stretch: filling is a size of 100%. */
+export type AxisMode = 'start' | 'center' | 'end';
+export type Axis = { mode: AxisMode; start?: string; size?: string };
 /** The box an element is anchored to: the page, its safe margin, or (inside a group) the group's own box, whose corner is 0,0. */
 export type Layout = { h: Axis; v: Axis; ref?: 'page' | 'safe' | 'parent' };
 
@@ -111,18 +112,28 @@ export function refBox( page: PageBox, ref?: 'page' | 'safe' | 'parent', parent?
 
 function resolveAxis( axis: Axis, origin: number, total: number, forced?: number ): [ number, number ] {
 	const start = parseLen( axis.start, total );
-	const end = parseLen( axis.end, total );
 	const size = forced !== undefined ? forced : parseLen( axis.size, total );
-	switch ( axis.mode ) {
-		case 'end':
-			return [ origin + total - end - size, size ];
-		case 'center':
-			return [ origin + ( total - size ) / 2 + start, size ];
-		case 'stretch':
-			return [ origin + start, Math.max( 1, total - start - end ) ];
-		default:
-			return [ origin + start, size ];
-	}
+	return [ origin + start, size ];
+}
+
+/**
+ * The offset a mode shows, in points, from the start edge and the size of the block in a box of `total`: from the start it is the start, from the center the distance of the
+ * block's center from the box's center, from the end the distance of its end edge from the box's end. The file keeps the start; this is for the person (the same as Layout::axis_offset() in PHP).
+ */
+export function axisOffset( axis: Axis, size: number, total: number ): number {
+	const start = parseLen( axis.start, total );
+	return axis.mode === 'center' ? start + size / 2 - total / 2 : axis.mode === 'end' ? total - start - size : start;
+}
+
+/** The axis with the start that gives the block that offset (the other way of axisOffset()), written in the unit the start had (px when it had none). */
+export function axisWithOffset( axis: Axis, offset: number, size: number, total: number ): Axis {
+	const start = axis.mode === 'center' ? offset + ( total - size ) / 2 : axis.mode === 'end' ? total - size - offset : offset;
+	return { ...axis, start: lenLike( axis.start, start, total ) };
+}
+
+/** The axis of a block whose box changes size (its own, or the box it is measured from): the offset of its mode stays, so the start is written again. */
+export function reanchored( axis: Axis, oldSize: number, newSize: number, oldTotal: number, newTotal: number ): Axis {
+	return axisWithOffset( axis, axisOffset( axis, oldSize, oldTotal ), newSize, newTotal );
 }
 
 /** An element with its anchors resolved to x, y, w, h in pt (elements without anchors are returned as they are); `parent` is the box of the group it is in. */
@@ -136,10 +147,10 @@ export function resolve< T extends Placeable >( el: T, page: PageBox, parent?: B
 	}
 	const r = refBox( page, layout.ref, parent );
 	// A drawing (svg) that says no size on an axis is as big as its viewBox (a unit of it is a point): the size is not written, only the anchors.
-	const own = ( axis: Axis, size?: number ) => ( el.type === 'svg' && axis.mode !== 'stretch' && axis.size === undefined && size ? size : undefined );
+	const own = ( axis: Axis, size?: number ) => ( el.type === 'svg' && axis.size === undefined && size ? size : undefined );
 	let [ x, w ] = resolveAxis( layout.h, r.x, r.w, own( layout.h, el.vw ?? 100 ) );
 	// A text that says no size on the vertical axis is as tall as its lines (Auto): its anchors say where, not how tall.
-	const ownV = el.type === 'text' && layout.v.mode !== 'stretch' && layout.v.size === undefined ? textAutoHeight( el ) : own( layout.v, el.vh ?? 100 );
+	const ownV = el.type === 'text' && layout.v.size === undefined ? textAutoHeight( el ) : own( layout.v, el.vh ?? 100 );
 	let [ y, h ] = resolveAxis( layout.v, r.y, r.h, ownV );
 	const ratio = lockedRatio( el );
 	const side = ratio ? lockedSide( layout ) : null;
@@ -161,13 +172,15 @@ export function lockedRatio( el: Placeable ): number | undefined {
 	return lock && lock > 0 ? lock : undefined;
 }
 
+/** A size that is the whole box. */
+const fills = ( axis: Axis ): boolean => /^\s*100(\.0+)?\s*%\s*$/.test( axis.size ?? '' );
+
 /**
- * Which size follows the other when the ratio is kept: the height, unless only
- * the height fills (stretch), then the width. Filling both axes keeps both.
+ * Which size follows the other when the ratio is kept: the height, unless only the height fills (is 100%), then the width. Filling both axes keeps both.
  */
 export function lockedSide( layout: Layout ): 'w' | 'h' | null {
-	const h = layout.h.mode === 'stretch';
-	const v = layout.v.mode === 'stretch';
+	const h = fills( layout.h );
+	const v = fills( layout.v );
 	if ( h && v ) {
 		return null;
 	}
@@ -191,17 +204,7 @@ function lenLike( previous: string | undefined, pt: number, total: number ): str
 }
 
 function axisFrom( axis: Axis, pos: number, size: number, origin: number, total: number ): Axis {
-	const offset = pos - origin;
-	switch ( axis.mode ) {
-		case 'end':
-			return { ...axis, end: lenLike( axis.end, total - offset - size, total ), size: lenLike( axis.size, size, total ) };
-		case 'center':
-			return { ...axis, start: lenLike( axis.start, offset - ( total - size ) / 2, total ), size: lenLike( axis.size, size, total ) };
-		case 'stretch':
-			return { ...axis, start: lenLike( axis.start, offset, total ), end: lenLike( axis.end, total - offset - size, total ) };
-		default:
-			return { ...axis, start: lenLike( axis.start, offset, total ), size: lenLike( axis.size, size, total ) };
-	}
+	return { ...axis, start: lenLike( axis.start, pos - origin, total ), size: lenLike( axis.size, size, total ) };
 }
 
 /** The anchors that put an element at a box (after dragging or resizing on the canvas). */
@@ -225,13 +228,13 @@ export function placed< T extends Placeable >( stored: T, b: Box, page: PageBox,
 	}
 	const next = layoutFrom( layout, b, page, parent );
 	// An Auto text (no size on its vertical axis) keeps it so when its height is still its lines'.
-	if ( stored.type === 'text' && layout.v.size === undefined && layout.v.mode !== 'stretch' && Math.abs( b.h - textAutoHeight( stored ) ) < 0.005 ) {
+	if ( stored.type === 'text' && layout.v.size === undefined && Math.abs( b.h - textAutoHeight( stored ) ) < 0.005 ) {
 		delete next.v.size;
 	}
 	// A drawing that says no size on an axis keeps it so when it is only moved: the size it has is still its viewBox's.
 	if ( stored.type === 'svg' ) {
 		( [ [ 'h', 'w', stored.vw ], [ 'v', 'h', stored.vh ] ] as const ).forEach( ( [ axis, side, own ] ) => {
-			if ( layout[ axis ].size === undefined && layout[ axis ].mode !== 'stretch' && own && Math.abs( b[ side ] - own ) < 0.005 ) {
+			if ( layout[ axis ].size === undefined && own && Math.abs( b[ side ] - own ) < 0.005 ) {
 				delete next[ axis ].size;
 			}
 		} );

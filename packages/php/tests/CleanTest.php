@@ -274,7 +274,7 @@ final class CleanTest extends TestCase {
 						'h'      => 20,
 						'layout' => array(
 							'ref' => 'parent',
-							'h'   => array( 'mode' => 'stretch', 'start' => '5pt', 'end' => '5pt' ),
+							'h'   => array( 'mode' => 'start', 'start' => '5pt', 'size' => '40pt' ),
 							'v'   => array( 'mode' => 'start', 'start' => '5pt', 'size' => '20pt' ),
 						),
 					),

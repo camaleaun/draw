@@ -103,8 +103,8 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 | Model | Block attribute |
 |---|---|
-| `x`, `w`, `layout.h` | `inline`: `start`, `width`, and the anchor: `mode` (start, center, end, stretch), `modeStart`, `modeEnd`; each length with its unit: `"0px"`, `"473.5px"` (read: pt, px, mm, cm, in, or a number of points) |
-| `y`, `h`, `layout.v` | `block`: `start`, `height`, `mode`, `modeStart`, `modeEnd` |
+| `x`, `w`, `layout.h` | `inline`: `start` (the start edge), `width`, and `mode` (start, center, end: a label, 0017); each length with its unit: `"0px"`, `"473.5px"` (read: pt, px, mm, cm, in, or a number of points) |
+| `y`, `h`, `layout.v` | `block`: `start`, `height`, `mode` |
 | `layout.ref` | `reference` (at the top of the block) |
 | `x1`, `y1`, `x2`, `y2`, `qr` | `inline1`, `block1`, `inline2`, `block2`, `qr`, each with its unit |
 | `locked: { move?, remove? }` | `lock: { move, remove }`, only what is true; the model keeps `locked` with the same two keys (nothing when neither is true; a boolean is no lock) |
@@ -138,10 +138,12 @@ Fill, and a side that says none, `auto`, a length that is not one (`2em`) or 0 s
 
 ### The axes of a block (0.40)
 
-A block says its position, its size and its anchor in two objects, `inline` (`start`, `width`, `mode`, `modeStart`, `modeEnd`) and `block` (`start`, `height`, …), and its `reference` at the top. What is the
-default is **not written**: `mode` `start`, `modeStart` and `modeEnd` `0px`, `reference` `page`. A block has a layout (`layout.h`, `layout.v`, `layout.ref` in the model) when it says an anchor (`mode`,
-`modeStart`, `modeEnd`), a `reference`, or a size that is not a plain length (`100%`); else it is a box (`start` and its size). The size of an anchor is the `width` (the `height`), or none (a drawing is as big as its viewBox, a text as tall as its lines). A block with an anchor does **not** write its box (`start`, and the
-size of a box): the box is what the anchor came to, and it is worked out when the block is drawn. A block with no anchor says its box. Decision 0010.
+A block says its position, its size and its anchor in two objects, `inline` (`start`, `width`, `mode`) and `block` (`start`, `height`, `mode`), and its `reference` at the top. `start` is **always the start edge**,
+the distance from the start of the box the block is measured from (the page, its safe margin or the group); `mode` (`start`, `center`, `end`) is only a **label** that tells a tool how to show the offset: from the center it is
+`start + size/2 − total/2`, from the end `total − start − size`, computed by `axisOffset()` and written back by `axisWithOffset()`. There is **no stretch**: a block that fills is `100%` wide or high. What is the default is **not written**:
+`mode` `start`, `start` `0px`, `reference` `page`. A block has a layout (`layout.h`, `layout.v`, `layout.ref` in the model) when it says a `mode`, a `reference`, or a size that is not a plain length (`100%`); else it is a box
+(`start` and its size). The size of an anchor is the `width` (the `height`), or none (a drawing is as big as its viewBox, a text as tall as its lines). A block with a layout does **not** write its box (the x, y, w, h it came to):
+it is worked out when the block is drawn. Decisions 0010 and 0017.
 
 ### What a text has when it says none (0.40)
 

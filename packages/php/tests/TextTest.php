@@ -26,7 +26,7 @@ final class TextTest extends TestCase {
 		$this->assertFalse( Text::is_auto_height( array( 'type' => 'text', 'h' => 20 ) ) );
 		$this->assertTrue( Text::is_auto_height( array( 'type' => 'text', 'layout' => array( 'h' => array( 'mode' => 'start' ), 'v' => array( 'mode' => 'center' ), 'ref' => 'page' ) ) ) );
 		$this->assertFalse( Text::is_auto_height( array( 'type' => 'text', 'layout' => array( 'h' => array( 'mode' => 'start' ), 'v' => array( 'mode' => 'start', 'size' => '20pt' ), 'ref' => 'page' ) ) ) );
-		$this->assertFalse( Text::is_auto_height( array( 'type' => 'text', 'layout' => array( 'h' => array( 'mode' => 'start' ), 'v' => array( 'mode' => 'stretch' ), 'ref' => 'page' ) ) ) );
+		$this->assertFalse( Text::is_auto_height( array( 'type' => 'text', 'layout' => array( 'h' => array( 'mode' => 'start' ), 'v' => array( 'mode' => 'start', 'size' => '100%' ), 'ref' => 'page' ) ) ) );
 		$this->assertFalse( Text::is_auto_height( array( 'type' => 'rect' ) ) );
 	}
 

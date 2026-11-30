@@ -23,7 +23,7 @@ def zero(v):
     return v is None or str(v).strip() in ('0', '0px', '0pt')
 
 def axes(out, box, anchor, t):
-    """The position, the size and the anchor as `inline` and `block` (decision 0010): the defaults are not written, and a block with an anchor does not write its box (start, size): the anchor says them."""
+    """The position, the size and the anchor as `inline` and `block` (decisions 0010 and 0017): `start` is always the start edge, `mode` only a label; the defaults are not written."""
     for name, start, size, key in (('inline', 'x', 'w', 'h'), ('block', 'y', 'h', 'v')):
         axis = {}
         at = (anchor or {}).get(key)
@@ -31,9 +31,7 @@ def axes(out, box, anchor, t):
             if at.get('mode', 'start') != 'start':
                 axis['mode'] = at['mode']
             if not zero(at.get('start')):
-                axis['modeStart'] = at['start']
-            if not zero(at.get('end')):
-                axis['modeEnd'] = at['end']
+                axis['start'] = at['start']
         if start in box and not at:
             axis['start'] = box[start]
         wide = at.get('size') if anchor else box.get(size)

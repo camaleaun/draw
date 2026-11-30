@@ -130,7 +130,6 @@ const ZERO = /^\s*0*\.?0*\s*(px|pt|mm|cm|in|%)?\s*$/i;
 /** A distance that is nothing: not said, 0, or `0px`. */
 const isZero = ( value: unknown ): boolean => value === undefined || value === 0 || ( typeof value === 'string' && ZERO.test( value ) && /\d|^\s*$/.test( value ) );
 const isLength = ( value: unknown ): boolean => typeof value === 'number' || ( typeof value === 'string' && LENGTH.test( value ) );
-const AXIS_START: Record< string, string[] > = { start: [ 'start' ], center: [ 'start' ], end: [ 'end' ], stretch: [ 'start', 'end' ] };
 
 /**
  * The position, the size and the anchor of a block read from the two objects it says them in, `inline` and `block` (and `reference`), as the keys of the form `fromCore` reads below:
@@ -144,10 +143,12 @@ function axesFrom( attrs: Attrs ): Attrs {
 	const { inline, block, reference, ...rest } = attrs;
 	const axes = [ [ isObject( inline ) ? inline : {}, 'inlineStart', 'width', 'horizontal' ], [ isObject( block ) ? block : {}, 'blockStart', 'height', 'vertical' ] ] as const;
 	const out: Attrs = { ...rest };
-	const anchored = reference !== undefined || axes.some( ( [ axis, , size ] ) => axis.mode !== undefined || axis.modeStart !== undefined || axis.modeEnd !== undefined || ( axis[ size ] !== undefined && ! isLength( axis[ size ] ) ) );
+	// An anchor: the file says a `mode` (a label of how a tool shows the offset), a reference, or a size that is not a plain length (`100%`).
+	const anchored = reference !== undefined || axes.some( ( [ axis, , size ] ) => axis.mode !== undefined || ( axis[ size ] !== undefined && ! isLength( axis[ size ] ) ) );
 	const layout: Attrs = {};
 	for ( const [ axis, start, size, name ] of axes ) {
-		if ( axis.start !== undefined ) {
+		// A box says its start; an anchor says it in its layout.
+		if ( ! anchored && axis.start !== undefined ) {
 			out[ start ] = axis.start;
 		}
 		// A box says its size; an anchor says it in its layout (`size`), and the box it comes to is worked out, not kept.
@@ -155,11 +156,7 @@ function axesFrom( attrs: Attrs ): Attrs {
 			out[ size ] = axis[ size ];
 		}
 		if ( anchored ) {
-			const mode = typeof axis.mode === 'string' ? axis.mode : 'start';
-			const one: Attrs = { mode };
-			for ( const edge of AXIS_START[ mode ] ?? [ 'start' ] ) {
-				one[ edge ] = ( edge === 'start' ? axis.modeStart : axis.modeEnd ) ?? '0px';
-			}
+			const one: Attrs = { mode: typeof axis.mode === 'string' && [ 'center', 'end' ].includes( axis.mode ) ? axis.mode : 'start', start: axis.start ?? '0px' };
 			if ( axis[ size ] !== undefined ) {
 				one.size = axis[ size ];
 			}
@@ -545,28 +542,23 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 }
 
 /**
- * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, …), and `reference`
- * at the top; what is the default (`mode` start, `modeStart` and `modeEnd` 0px, `reference` page) is not written. The size of an anchor is the width (the height): it wins over a box's.
+ * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode) and `block` (start, height, mode), and `reference`
+ * at the top; what is the default (`mode` start, `start` 0px, `reference` page) is not written. `start` is always the start edge; the `mode` is only a label. The size of an anchor is the width (the height): it wins over a box's.
  */
 function axesTo( out: Attrs ): Attrs {
 	const { inlineStart, blockStart, width, height, layout, ...rest } = out;
 	const anchor = isObject( layout ) ? layout : null;
+	// What the file says of an axis: `start` (the start edge), the size and, only when it is not the start, the `mode` (a label). An anchor says them in its layout; a box in its x, y, w and h.
 	const axisOf = ( start: unknown, size: unknown, from: unknown ): { axis: Attrs; size: unknown } => {
 		const axis: Attrs = {};
 		const at = isObject( from ) ? from : {};
 		if ( typeof at.mode === 'string' && at.mode !== 'start' ) {
 			axis.mode = at.mode;
 		}
-		if ( ! isZero( at.start ) ) {
-			axis.modeStart = at.start;
-		}
-		if ( ! isZero( at.end ) ) {
-			axis.modeEnd = at.end;
-		}
-		// An anchor says the place (`modeStart`, `modeEnd`) and the size (`size`, or none: a drawing is as big as its viewBox, a text as tall as its lines): the box that was drawn from it (x, y, w, h)
-		// is what it came to, not what the block says, so it is not written. A block with no anchor says its box.
-		if ( ! isObject( from ) && start !== undefined ) {
-			axis.start = start;
+		// A box says its start (also 0px); an anchor does not say a start of nothing.
+		const edge = isObject( from ) ? at.start : start;
+		if ( edge !== undefined && ( ! isObject( from ) || ! isZero( edge ) ) ) {
+			axis.start = edge;
 		}
 		return { axis, size: isObject( from ) ? at.size : size };
 	};

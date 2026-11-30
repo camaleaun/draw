@@ -21,7 +21,7 @@ test( 'a text is Auto when it says no height: no h, or no size on the vertical a
 	assert.equal( isAutoHeight( { type: 'text', h: 20 } ), false );
 	assert.equal( isAutoHeight( { type: 'text', layout: { h: { mode: 'start' }, v: { mode: 'center' }, ref: 'page' } } ), true );
 	assert.equal( isAutoHeight( { type: 'text', layout: { h: { mode: 'start' }, v: { mode: 'start', size: '20pt' }, ref: 'page' } } ), false );
-	assert.equal( isAutoHeight( { type: 'text', layout: { h: { mode: 'start' }, v: { mode: 'stretch' }, ref: 'page' } } ), false );
+	assert.equal( isAutoHeight( { type: 'text', layout: { h: { mode: 'start' }, v: { mode: 'start', size: '100%' }, ref: 'page' } } ), false );
 	assert.equal( isAutoHeight( { type: 'rect' } ), false, 'only a text' );
 } );
 
@@ -29,11 +29,11 @@ test( 'an Auto text resolves to its own height', () => {
 	assert.equal( resolve( { type: 'text', x: 1, y: 2, w: 50 }, page ).h, 24 );
 	assert.equal( resolve( { type: 'text', x: 1, y: 2, w: 50, h: 20 }, page ).h, 20, 'a height is kept' );
 	const layout = ( v ) => ( { h: { mode: 'start', start: '0pt', size: '50pt' }, v, ref: 'page' } );
-	const centered = resolve( { type: 'text', layout: layout( { mode: 'center' } ) }, page );
-	assert.deepEqual( [ centered.y, centered.h ], [ 38, 24 ], 'centered on the page by its own height' );
+	const centered = resolve( { type: 'text', layout: layout( { mode: 'center', start: '38pt' } ) }, page );
+	assert.deepEqual( [ centered.y, centered.h ], [ 38, 24 ], 'its start; the mode is a label (centered by its own height is a start of (100 - 24) / 2)' );
 	assert.equal( resolve( { type: 'text', layout: layout( { mode: 'start', start: '0pt', size: '20pt' } ) }, page ).h, 20 );
-	assert.equal( resolve( { type: 'text', layout: layout( { mode: 'stretch' } ) }, page ).h, 100, 'fill' );
-	const bottom = resolve( { type: 'text', size: 20, lh: 1.5, layout: layout( { mode: 'end', end: '0pt' } ) }, page );
+	assert.equal( resolve( { type: 'text', layout: layout( { mode: 'start', start: '0pt', size: '100%' } ) }, page ).h, 100, 'fill: 100%' );
+	const bottom = resolve( { type: 'text', size: 20, lh: 1.5, layout: layout( { mode: 'end', start: '70pt' } ) }, page );
 	assert.deepEqual( [ bottom.y, bottom.h ], [ 70, 30 ] );
 } );
 

@@ -1,0 +1,24 @@
+{
+	"$comment": "The offset of a mode is computed from the start (the file keeps the start) and the other way: from the start it is the start; from the center, start + size/2 - total/2; from the end, total - start - size. Lengths are in points (px). The same in PHP and JavaScript.",
+	"offset": [
+		{ "name": "from the start", "axis": { "mode": "start", "start": "30px" }, "size": 100, "total": 800, "offset": 30 },
+		{ "name": "centered", "axis": { "mode": "center", "start": "350px" }, "size": 100, "total": 800, "offset": 0 },
+		{ "name": "30 px right of the center", "axis": { "mode": "center", "start": "380px" }, "size": 100, "total": 800, "offset": 30 },
+		{ "name": "from the end", "axis": { "mode": "end", "start": "670px" }, "size": 100, "total": 800, "offset": 30 }
+	],
+	"withOffset": [
+		{ "name": "from the start", "axis": { "mode": "start", "start": "0px" }, "offset": 30, "size": 100, "total": 800, "start": "30px" },
+		{ "name": "centered", "axis": { "mode": "center", "start": "0px" }, "offset": 0, "size": 100, "total": 800, "start": "350px" },
+		{ "name": "from the end", "axis": { "mode": "end", "start": "0px" }, "offset": 30, "size": 100, "total": 800, "start": "670px" }
+	],
+	"reanchored": [
+		{ "name": "centered: the box grows and the block stays centered", "axis": { "mode": "center", "start": "350px", "size": "100px" }, "oldSize": 100, "newSize": 100, "oldTotal": 800, "newTotal": 1000, "start": "450px" },
+		{ "name": "centered with a size in %: it follows the total", "axis": { "mode": "center", "start": "300px", "size": "50%" }, "oldSize": 400, "newSize": 250, "oldTotal": 800, "newTotal": 500, "start": "225px" },
+		{ "name": "from the end: the end stays", "axis": { "mode": "end", "start": "670px", "size": "100px" }, "oldSize": 100, "newSize": 100, "oldTotal": 800, "newTotal": 500, "start": "370px" },
+		{ "name": "from the start: nothing changes", "axis": { "mode": "start", "start": "30px", "size": "100px" }, "oldSize": 100, "newSize": 100, "oldTotal": 800, "newTotal": 500, "start": "30px" }
+	],
+	"resolve": [
+		{ "name": "centered block of a group", "el": { "type": "rect", "layout": { "ref": "parent", "h": { "mode": "center", "start": "100px", "size": "100px" }, "v": { "mode": "start", "start": "10px", "size": "50px" } } }, "page": { "w": 800, "h": 600, "safe": 0 }, "parent": { "x": 0, "y": 0, "w": 300, "h": 200 }, "box": { "x": 100, "y": 10, "w": 100, "h": 50 } },
+		{ "name": "100% wide from the start, 50% high from the end", "el": { "type": "rect", "layout": { "ref": "page", "h": { "mode": "start", "start": "0px", "size": "100%" }, "v": { "mode": "end", "start": "300px", "size": "50%" } } }, "page": { "w": 800, "h": 600, "safe": 0 }, "box": { "x": 0, "y": 300, "w": 800, "h": 300 } }
+	]
+}

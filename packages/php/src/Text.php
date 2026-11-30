@@ -155,7 +155,7 @@ final class Text {
 	}
 
 	/**
-	 * Whether a text is as tall as its lines: it has no height, or no size on the vertical axis of its layout (not stretched).
+	 * Whether a text is as tall as its lines: it has no height, or no size on the vertical axis of its layout.
 	 *
 	 * @param array<string, mixed> $el Element.
 	 * @return bool
@@ -167,7 +167,7 @@ final class Text {
 		if ( isset( $el['layout']['v'] ) && is_array( $el['layout']['v'] ) ) {
 			$v = $el['layout']['v'];
 
-			return 'stretch' !== ( $v['mode'] ?? 'start' ) && ! isset( $v['size'] );
+			return ! isset( $v['size'] );
 		}
 
 		return ! isset( $el['h'] );

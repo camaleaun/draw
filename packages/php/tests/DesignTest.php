@@ -152,14 +152,14 @@ final class DesignTest extends TestCase {
 						'lock'        => 1.4378106803010937,
 						'layout'      => array(
 							'h'   => array( 'mode' => 'start', 'start' => '199.99999999999994pt', 'size' => '2.842170943040401e-14pt' ),
-							'v'   => array( 'mode' => 'end', 'end' => '39.610000000000014pt', 'size' => '50%' ),
+							'v'   => array( 'mode' => 'end', 'start' => '39.610000000000014pt', 'size' => '50%' ),
 							'ref' => 'page',
 						),
 					),
 				),
 			)
 		);
-		foreach ( array( '"width":"0px"', '"width":"0.3px"', '"aspectRatio":"1.43781068"', '"modeStart":"200px"', '"modeEnd":"39.61px"', '"height":"50%"' ) as $part ) {
+		foreach ( array( '"width":"0px"', '"width":"0.3px"', '"aspectRatio":"1.43781068"', '"start":"200px"', '"start":"39.61px"', '"mode":"end"', '"height":"50%"' ) as $part ) {
 			$this->assertStringContainsString( $part, $markup );
 		}
 		$this->assertSame( 0, preg_match( '/\d{9,}|e-\d/', $markup ), 'No long number left.' );
@@ -384,7 +384,7 @@ final class DesignTest extends TestCase {
 			'elements' => array(
 				array(
 					'id' => 'rect-2', 'type' => 'rect',
-					'layout' => array( 'h' => array( 'mode' => 'stretch', 'start' => '0px', 'end' => '0px' ), 'v' => array( 'mode' => 'start', 'start' => '0px', 'size' => '20px' ), 'ref' => 'safe' ),
+					'layout' => array( 'h' => array( 'mode' => 'start', 'start' => '0px', 'size' => '100%' ), 'v' => array( 'mode' => 'start', 'start' => '0px', 'size' => '20px' ), 'ref' => 'safe' ),
 				),
 				array( 'id' => 'svg-mwzbwe9c-1', 'type' => 'svg', 'w' => 96, 'h' => 96, 'vw' => 24, 'vh' => 24, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ),
 				array( 'id' => 'title', 'type' => 'text', 'lh' => 1.2, 'ls' => 0.5, 'runs' => array( array( 'text' => 'a', 'b' => true ), array( 'field' => 'name', 'i' => true ) ) ),
@@ -394,7 +394,7 @@ final class DesignTest extends TestCase {
 		$markup = Design::to_markup( $design );
 
 		$this->assertStringContainsString( '"height":"20px"', $markup );
-		$this->assertStringContainsString( '"inline":{"mode":"stretch"}', $markup );
+		$this->assertStringContainsString( '"inline":{"width":"100%"}', $markup );
 		$this->assertStringContainsString( '"reference":"safe"', $markup );
 		$this->assertStringNotContainsString( '"layout"', $markup );
 		$this->assertStringContainsString( '"viewBox":"0 0 24 24"', $markup );

@@ -221,12 +221,13 @@ final class Clean {
 		$out = array();
 		foreach ( array( 'h', 'v' ) as $axis ) {
 			$given = is_array( $layout ) && is_array( $layout[ $axis ] ?? null ) ? $layout[ $axis ] : array();
-			$mode  = in_array( $given['mode'] ?? '', array( 'start', 'center', 'end', 'stretch' ), true ) ? $given['mode'] : '';
+			$mode  = in_array( $given['mode'] ?? '', array( 'start', 'center', 'end' ), true ) ? $given['mode'] : '';
 			if ( '' === $mode ) {
 				return array();
 			}
 			$out[ $axis ] = array( 'mode' => $mode );
-			foreach ( array( 'start', 'end', 'size' ) as $key ) {
+			// `start` is the start edge (the mode is a label), and there is no `end`: a block that fills is 100%.
+			foreach ( array( 'start', 'size' ) as $key ) {
 				if ( isset( $given[ $key ] ) && '' !== $this->clean_length( $given[ $key ] ) ) {
 					$out[ $axis ][ $key ] = $this->clean_length( $given[ $key ] );
 				}
