@@ -1,0 +1,14 @@
+{
+	"$comment": "The viewBox of an svg has its origin: vx and vy (0 when not said, and then not written). Read and written the same in PHP and TypeScript.",
+	"write": [
+		{ "element": { "type": "svg", "id": "s", "x": 0, "y": 0, "w": 24, "h": 24, "vw": 24, "vh": 24 }, "viewBox": "0 0 24 24" },
+		{ "element": { "type": "svg", "id": "s", "x": 0, "y": 0, "w": 24, "h": 24, "vx": 0, "vy": 0, "vw": 24, "vh": 24 }, "viewBox": "0 0 24 24" },
+		{ "element": { "type": "svg", "id": "s", "x": 0, "y": 0, "w": 24, "h": 24, "vx": -2, "vy": -3, "vw": 24, "vh": 28 }, "viewBox": "-2 -3 24 28" }
+	],
+	"read": [
+		{ "viewBox": "0 0 24 24", "model": { "vw": 24, "vh": 24 } },
+		{ "viewBox": "-2 -3 24 28", "model": { "vx": -2, "vy": -3, "vw": 24, "vh": 28 } },
+		{ "viewBox": "0,0,24,24", "model": { "vw": 24, "vh": 24 } },
+		{ "viewBox": "1.5 2.5 10 20", "model": { "vx": 1.5, "vy": 2.5, "vw": 10, "vh": 20 } }
+	]
+}

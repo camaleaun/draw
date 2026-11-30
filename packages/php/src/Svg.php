@@ -168,7 +168,7 @@ final class Svg {
 						$paths .= sprintf( '<path d="%s" fill="%s"%s/>', self::e( $path['d'] ), self::e( self::color( $path['fill'] ?? '', $colors, self::color( $el['color'] ?? '', $colors, 'currentColor' ) ) ), 'evenodd' === ( $path['rule'] ?? '' ) ? ' fill-rule="evenodd"' : '' );
 					}
 				}
-				$inside = sprintf( '<svg x="%s" y="%s" width="%s" height="%s" viewBox="0 0 %s %s" overflow="hidden">%s</svg>', self::n( $x ), self::n( $y ), self::n( $w ), self::n( $h ), self::n( $vw ), self::n( $vh ), $paths );
+				$inside = sprintf( '<svg x="%s" y="%s" width="%s" height="%s" viewBox="%s %s %s %s" overflow="hidden">%s</svg>', self::n( $x ), self::n( $y ), self::n( $w ), self::n( $h ), self::n( (float) ( $el['vx'] ?? 0 ) ), self::n( (float) ( $el['vy'] ?? 0 ) ), self::n( $vw ), self::n( $vh ), $paths );
 				break;
 			case 'image':
 				$src = is_callable( $image ) ? (string) call_user_func( $image, $el ) : (string) ( $el['src'] ?? '' );
@@ -237,11 +237,13 @@ final class Svg {
 	 */
 	public static function nested( array $el, $inner ) {
 		return sprintf(
-			'<svg x="%s" y="%s" width="%s" height="%s" viewBox="0 0 %s %s" overflow="hidden">%s</svg>',
+			'<svg x="%s" y="%s" width="%s" height="%s" viewBox="%s %s %s %s" overflow="hidden">%s</svg>',
 			self::n( $el['x'] ?? 0 ),
 			self::n( $el['y'] ?? 0 ),
 			self::n( $el['w'] ?? 0 ),
 			self::n( $el['h'] ?? 0 ),
+			self::n( (float) ( $el['vx'] ?? 0 ) ),
+			self::n( (float) ( $el['vy'] ?? 0 ) ),
 			self::n( max( 1.0, (float) ( $el['vw'] ?? 100 ) ) ),
 			self::n( max( 1.0, (float) ( $el['vh'] ?? 100 ) ) ),
 			$inner

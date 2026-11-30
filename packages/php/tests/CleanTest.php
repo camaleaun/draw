@@ -477,4 +477,26 @@ final class CleanTest extends TestCase {
 		$this->assertArrayNotHasKey( 'bleed', $this->clean()->design( array( 'page' => array( 'width' => '297mm', 'height' => '210mm', 'bleed' => '3mm' ), 'elements' => array() ) )['page'], 'There is no bleed.' );
 		$this->assertArrayNotHasKey( 'h', $this->clean()->design( $design( 'left' ) )['elements'][0], 'No height is Auto: it stays so.' );
 	}
+
+	/**
+	 * The origin of the viewBox of an svg is kept when it is not 0 (within the limits), and not written when it is 0.
+	 */
+	public function test_the_origin_of_the_viewbox_is_kept_when_it_is_not_zero() {
+		$svg   = static function ( $extra ) {
+			return array(
+				'page'     => array( 'width' => '297mm', 'height' => '210mm' ),
+				'elements' => array( array_merge( array( 'id' => 's', 'type' => 'svg', 'x' => 0, 'y' => 0, 'w' => 24, 'h' => 24, 'vw' => 24, 'vh' => 24, 'paths' => array( array( 'd' => 'M0 0L10 10Z' ) ) ), $extra ) ),
+			);
+		};
+		$clean = $this->clean()->design( $svg( array( 'vx' => -2, 'vy' => 3.5 ) ) );
+		$this->assertSame( -2, $clean['elements'][0]['vx'] );
+		$this->assertSame( 3.5, $clean['elements'][0]['vy'] );
+		$none = $this->clean()->design( $svg( array( 'vx' => 0, 'vy' => '0' ) ) );
+		$this->assertArrayNotHasKey( 'vx', $none['elements'][0] );
+		$this->assertArrayNotHasKey( 'vy', $none['elements'][0] );
+		$far = $this->clean()->design( $svg( array( 'vx' => 999999 ) ) );
+		$this->assertSame( \Camaleaun\Draw\Paths::MAX_VIEWBOX, $far['elements'][0]['vx'], 'within the limit' );
+		$bad = $this->clean()->design( $svg( array( 'vx' => 'abc' ) ) );
+		$this->assertArrayNotHasKey( 'vx', $bad['elements'][0] );
+	}
 }

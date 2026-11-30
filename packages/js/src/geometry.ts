@@ -12,7 +12,7 @@ import { textAutoHeight } from './typography';
 export type PageBox = { w: number; h: number; safe: number };
 
 /** What the anchors need of an element: its kind, its place and its anchors. A line has no place of its own. */
-export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string; size?: unknown; lh?: number | string; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: unknown };
+export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vx?: number; vy?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string; size?: unknown; lh?: number | string; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: unknown };
 
 export type CornerShape = 'round' | 'scoop' | 'bevel' | 'notch' | 'squircle';
 export type SvgPath = { d: string; fill?: string; rule?: 'nonzero' | 'evenodd' };
@@ -345,7 +345,7 @@ export function isFill( value: string ): boolean {
  * Reads SVG code into fields; returns the viewBox size and the paths, or null. A path that is too long (`options.pathData`, `SVG_LIMITS.pathData` by default), that is
  * not path data, or that is past the 50th, is left out: `skipped` says how many, so a drawing that lost some does not look whole.
  */
-export function sanitizeSvg( code: string, options: { pathData?: number } = {} ): { vw: number; vh: number; w?: number; h?: number; paths: SvgPath[]; skipped?: number } | null {
+export function sanitizeSvg( code: string, options: { pathData?: number } = {} ): { vx?: number; vy?: number; vw: number; vh: number; w?: number; h?: number; paths: SvgPath[]; skipped?: number } | null {
 	const text = code.trim();
 	if ( ! svgCodeAllowed( text ) ) {
 		return null;
@@ -398,7 +398,10 @@ export function sanitizeSvg( code: string, options: { pathData?: number } = {} )
 	const w = size( 'width' );
 	const h = size( 'height' );
 	const shown = w > 0 && h > 0 && w <= SVG_LIMITS.viewBox && h <= SVG_LIMITS.viewBox && ( w !== vw || h !== vh );
-	return { vw, vh, ...( shown ? { w, h } : {} ), paths, ...( skipped ? { skipped } : {} ) };
+	// The origin of the viewBox, when it is not 0 0.
+	const vx = box.length === 4 && Number.isFinite( box[ 0 ] ) && Math.abs( box[ 0 ] ) <= SVG_LIMITS.viewBox ? box[ 0 ] : 0;
+	const vy = box.length === 4 && Number.isFinite( box[ 1 ] ) && Math.abs( box[ 1 ] ) <= SVG_LIMITS.viewBox ? box[ 1 ] : 0;
+	return { ...( vx ? { vx } : {} ), ...( vy ? { vy } : {} ), vw, vh, ...( shown ? { w, h } : {} ), paths, ...( skipped ? { skipped } : {} ) };
 }
 
 

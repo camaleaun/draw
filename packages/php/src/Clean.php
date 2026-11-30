@@ -504,6 +504,13 @@ final class Clean {
 				if ( ! empty( $element['paths'] ) && count( (array) $element['paths'] ) > count( $drawing['paths'] ) ) {
 					$notes['paths'] = ( $notes['paths'] ?? 0 ) + count( (array) $element['paths'] ) - count( $drawing['paths'] );
 				}
+				// The origin of the viewBox, only when it is not 0.
+				foreach ( array( 'vx', 'vy' ) as $origin ) {
+					$value = $this->clean_number( $element[ $origin ] ?? 0, -Paths::MAX_VIEWBOX, Paths::MAX_VIEWBOX );
+					if ( null !== $value && 0 !== $value && 0.0 !== $value ) {
+						$out[ $origin ] = $value;
+					}
+				}
 				$out['vw']    = $drawing['vw'];
 				$out['vh']    = $drawing['vh'];
 				$out['paths'] = $drawing['paths'];

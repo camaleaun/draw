@@ -190,7 +190,10 @@ class Names {
 			} elseif ( 'h' === $key ) {
 				$out['height'] = $value;
 			} elseif ( 'vw' === $key && isset( $element['vh'] ) ) {
-				$out['viewBox'] = '0 0 ' . $value . ' ' . $element['vh'];
+				// The origin of the viewBox is 0 0 unless the element says another (vx, vy); it is no attribute of its own.
+				$out['viewBox'] = ( (float) ( $element['vx'] ?? 0 ) + 0 ) . ' ' . ( (float) ( $element['vy'] ?? 0 ) + 0 ) . ' ' . $value . ' ' . $element['vh'];
+			} elseif ( ( 'vx' === $key || 'vy' === $key ) && isset( $element['vw'], $element['vh'] ) ) {
+				continue;
 			} elseif ( 'vh' !== $key || ! isset( $element['vw'] ) ) {
 				$out[ $key ] = $value;
 			}
@@ -234,9 +237,16 @@ class Names {
 				$out['w'] = $value;
 			} elseif ( 'height' === $key ) {
 				$out['h'] = $value;
-			} elseif ( 'viewBox' === $key && is_string( $value ) && 1 === preg_match( '/^\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*$/', $value, $m ) ) {
-				$out['vw'] = $m[1] + 0;
-				$out['vh'] = $m[2] + 0;
+			} elseif ( 'viewBox' === $key && is_string( $value ) && 1 === preg_match( '/^\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*$/', $value, $m ) ) {
+				// The origin is only said when it is not 0.
+				if ( 0 !== $m[1] + 0 ) {
+					$out['vx'] = $m[1] + 0;
+				}
+				if ( 0 !== $m[2] + 0 ) {
+					$out['vy'] = $m[2] + 0;
+				}
+				$out['vw'] = $m[3] + 0;
+				$out['vh'] = $m[4] + 0;
 			} else {
 				$out[ $key ] = $value;
 			}

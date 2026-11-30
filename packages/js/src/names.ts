@@ -107,7 +107,10 @@ export function toAttrs( element: Attrs, hostNames: Record< string, string > = {
 		} else if ( key === 'h' ) {
 			out.height = value;
 		} else if ( key === 'vw' && el.vh !== undefined ) {
-			out.viewBox = `0 0 ${ value } ${ el.vh }`;
+			// The origin of the viewBox is 0 0 unless the element says another (vx, vy); it is no attribute of its own.
+			out.viewBox = `${ Number( el.vx ) || 0 } ${ Number( el.vy ) || 0 } ${ value } ${ el.vh }`;
+		} else if ( ( key === 'vx' || key === 'vy' ) && el.vw !== undefined && el.vh !== undefined ) {
+			continue;
 		} else if ( key !== 'vh' || el.vw === undefined ) {
 			out[ key ] = value;
 		}
@@ -121,14 +124,21 @@ export function fromAttrs( attrs: Attrs, fields?: string[], isText = false, type
 	const out: Attrs = {};
 	// The attributes of a core block (`style.typography`, `fontFamily`, lengths with units) are read as the names the file used before: both forms come through the same code.
 	for ( const [ key, value ] of Object.entries( names( fromCore( attrs, type || ( isText ? 'text' : '' ), fonts ), false, fields, isText ) ) ) {
-		const box = typeof value === 'string' ? /^\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*$/.exec( value ) : null;
+		const box = typeof value === 'string' ? /^\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*$/.exec( value ) : null;
 		if ( key === 'width' ) {
 			out.w = value;
 		} else if ( key === 'height' ) {
 			out.h = value;
 		} else if ( key === 'viewBox' && box ) {
-			out.vw = Number( box[ 1 ] );
-			out.vh = Number( box[ 2 ] );
+			// The origin is only said when it is not 0.
+			if ( Number( box[ 1 ] ) !== 0 ) {
+				out.vx = Number( box[ 1 ] );
+			}
+			if ( Number( box[ 2 ] ) !== 0 ) {
+				out.vy = Number( box[ 2 ] );
+			}
+			out.vw = Number( box[ 3 ] );
+			out.vh = Number( box[ 4 ] );
 		} else {
 			out[ key ] = value;
 		}

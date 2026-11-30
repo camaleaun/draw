@@ -46,7 +46,7 @@ array( 'color' ) ) ) )`; what an element has beside those keys is what every ele
 
 ### The names of an element
 
-An element is written with the names a block says, never abbreviated: `width` and `height` (the model's `w` and `h`), `viewBox` (`vw` and `vh`),
+An element is written with the names a block says, never abbreviated: `width` and `height` (the model's `w` and `h`), `viewBox` (`vx vy vw vh`: the origin `vx` and `vy` is only in the model when it is not 0, and a viewBox with a 0 origin is written `0 0 vw vh`),
 `lineHeight` and `letterSpacing` (`lh` and `ls`, also in the hint and the code of a verification), `horizontal` and `vertical` in a `layout` (`h` and `v`),
 and the text of a `draw/text` written as text (`runs`, a list of `{ text, b, i }` and `{ field, format, b, i }` in the model). `x` and `y` are written `inlineStart` and `blockStart` (a plain `x` or `y` in a file is no position); the coordinates of a line (`x1 y1 x2 y2`) stay. An `id` that only counts the
 elements (`rect-2`, or the editor's `svg-mwzbwe9c-1`) is not written: it is made again by position (`<type>-<position>`) when the markup is read; an id
