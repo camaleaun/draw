@@ -23,7 +23,7 @@ export const cornerShapeAt = ( shape: CornerShapes | undefined, i: number ): Cor
 export type SvgPath = { d: string; fill?: string; rule?: 'nonzero' | 'evenodd' };
 
 /** `start` is always the distance of the start edge from the start of the box (the file keeps it); the mode (start, center, end) is only how a tool shows the offset: see axisOffset(). There is no stretch: filling is a size of 100%. */
-export type AxisMode = 'start' | 'center' | 'end';
+export type AxisMode = 'start' | 'center' | 'end' | 'inset';
 export type Axis = { mode: AxisMode; start?: string; size?: string };
 /** The box an element is anchored to: the page, its safe margin, or (inside a group) the group's own box, whose corner is 0,0. */
 export type Layout = { h: Axis; v: Axis; ref?: 'page' | 'safe' | 'parent' };
@@ -125,8 +125,29 @@ export function axisOffset( axis: Axis, size: number, total: number ): number {
 	return axis.mode === 'center' ? start + size / 2 - total / 2 : axis.mode === 'end' ? total - start - size : start;
 }
 
+const round2 = ( n: number ): number => Math.round( n * 100 ) / 100;
+
+/** An axis that is the same distance (`v`, in px) from both edges of its box: the start is `v` and the size is the box less `v` twice, said as a calc() so it follows the box (100% when `v` is 0). */
+export function insetAxis( v: number, total: number ): Axis {
+	const d = Math.min( Math.max( 0, v ), Math.max( 0, ( total - 1 ) / 2 ) );
+	return { mode: 'inset', start: `${ round2( d ) }px`, size: d === 0 ? '100%' : `calc(100% - ${ round2( d * 2 ) }px)` };
+}
+
+/** Whether an inset still is one: its size, as it resolves, is the box less the start twice (a size written by hand in px counts when it is). */
+export function insetValid( axis: Axis, size: number, total: number ): boolean {
+	return axis.mode === 'inset' && Math.abs( size - ( total - 2 * parseLen( axis.start, total ) ) ) < 0.01;
+}
+
+/** The mode to show an axis in: an inset whose size no longer is the box less the start twice is shown from the start (what it is now). */
+export function shownMode( axis: Axis, size: number, total: number ): AxisMode {
+	return axis.mode === 'inset' && ! insetValid( axis, size, total ) ? 'start' : axis.mode;
+}
+
 /** The axis with the start that gives the block that offset (the other way of axisOffset()), written in the unit the start had (px when it had none). */
 export function axisWithOffset( axis: Axis, offset: number, size: number, total: number ): Axis {
+	if ( axis.mode === 'inset' ) {
+		return insetAxis( offset, total );
+	}
 	const start = axis.mode === 'center' ? offset + ( total - size ) / 2 : axis.mode === 'end' ? total - size - offset : offset;
 	return { ...axis, start: lenLike( axis.start, start, total ) };
 }
@@ -173,7 +194,7 @@ export function lockedRatio( el: Placeable ): number | undefined {
 }
 
 /** A size that is the whole box. */
-const fills = ( axis: Axis ): boolean => /^\s*100(\.0+)?\s*%\s*$/.test( axis.size ?? '' );
+const fills = ( axis: Axis ): boolean => axis.mode === 'inset' || /^\s*100(\.0+)?\s*%\s*$/.test( axis.size ?? '' );
 
 /**
  * Which size follows the other when the ratio is kept: the height, unless only the height fills (is 100%), then the width. Filling both axes keeps both.
@@ -204,6 +225,11 @@ function lenLike( previous: string | undefined, pt: number, total: number ): str
 }
 
 function axisFrom( axis: Axis, pos: number, size: number, origin: number, total: number ): Axis {
+	if ( axis.mode === 'inset' ) {
+		// Still the same distance from both edges: an inset again; otherwise it is from the start, as it is now.
+		const at = pos - origin;
+		return Math.abs( at - ( total - size - at ) ) < 0.01 ? insetAxis( at, total ) : { mode: 'start', start: `${ round2( at ) }px`, size: `${ round2( size ) }px` };
+	}
 	return { ...axis, start: lenLike( axis.start, pos - origin, total ), size: lenLike( axis.size, size, total ) };
 }
 

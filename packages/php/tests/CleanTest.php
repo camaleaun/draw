@@ -34,6 +34,42 @@ final class CleanTest extends TestCase {
 	}
 
 	/**
+	 * An inset (the same distance from both edges) is a mode of an axis that survives the cleaning, with the calc() of its size.
+	 */
+	public function test_an_inset_axis_is_kept() {
+		$design = array(
+			'page'     => array(
+				'width'  => '297mm',
+				'height' => '210mm',
+			),
+			'elements' => array(
+				array(
+					'id'     => 'r',
+					'type'   => 'rect',
+					'layout' => array(
+						'h'   => array(
+							'mode'  => 'inset',
+							'start' => '16px',
+							'size'  => 'calc(100% - 32px)',
+						),
+						'v'   => array(
+							'mode'  => 'start',
+							'start' => '0px',
+							'size'  => '40px',
+						),
+						'ref' => 'page',
+					),
+				),
+			),
+		);
+		$out    = $this->clean()->design( $design );
+		$h      = $out['elements'][0]['layout']['h'];
+		$this->assertSame( 'inset', $h['mode'] );
+		$this->assertSame( '16px', $h['start'] );
+		$this->assertSame( 'calc(100% - 32px)', $h['size'] );
+	}
+
+	/**
 	 * @dataProvider golden
 	 */
 	public function test_a_golden_design_is_kept_as_it_is( $file ) {

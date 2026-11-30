@@ -139,8 +139,8 @@ Fill, and a side that says none, `auto`, a length that is not one (`2em`) or 0 s
 ### The axes of a block (0.40)
 
 A block says its position, its size and its anchor in two objects, `inline` (`start`, `width`, `mode`) and `block` (`start`, `height`, `mode`), and its `reference` at the top. `start` is **always the start edge**,
-the distance from the start of the box the block is measured from (the page, its safe margin or the group); `mode` (`start`, `center`, `end`) is only a **label** that tells a tool how to show the offset: from the center it is
-`start + size/2 − total/2`, from the end `total − start − size`, computed by `axisOffset()` and written back by `axisWithOffset()`. There is **no stretch**: a block that fills is `100%` wide or high. What is the default is **not written**:
+the distance from the start of the box the block is measured from (the page, its safe margin or the group); `mode` (`start`, `center`, `end`, `inset`) is only a **label** that tells a tool how to show the offset: from the center it is
+`start + size/2 − total/2`, from the end `total − start − size`, computed by `axisOffset()` and written back by `axisWithOffset()`; an `inset` is the same distance from both edges: `start` is that distance and the size is `calc(100% - 2·start)` (`100%` when 0), so it follows the box (0019). There is **no stretch**: a block that fills is `100%` wide or high. What is the default is **not written**:
 `mode` `start`, `start` `0px`, `reference` `page`. A block has a layout (`layout.h`, `layout.v`, `layout.ref` in the model) when it says a `mode`, a `reference`, or a size that is not a plain length (`100%`); else it is a box
 (`start` and its size). The size of an anchor is the `width` (the `height`), or none (a drawing is as big as its viewBox, a text as tall as its lines). A block with a layout does **not** write its box (the x, y, w, h it came to):
 it is worked out when the block is drawn. Decisions 0010 and 0017.

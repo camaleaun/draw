@@ -1,24 +1,510 @@
 {
 	"$comment": "The offset of a mode is computed from the start (the file keeps the start) and the other way: from the start it is the start; from the center, start + size/2 - total/2; from the end, total - start - size. Lengths are in points (px). The same in PHP and JavaScript.",
 	"offset": [
-		{ "name": "from the start", "axis": { "mode": "start", "start": "30px" }, "size": 100, "total": 800, "offset": 30 },
-		{ "name": "centered", "axis": { "mode": "center", "start": "350px" }, "size": 100, "total": 800, "offset": 0 },
-		{ "name": "30 px right of the center", "axis": { "mode": "center", "start": "380px" }, "size": 100, "total": 800, "offset": 30 },
-		{ "name": "from the end", "axis": { "mode": "end", "start": "670px" }, "size": 100, "total": 800, "offset": 30 }
+		{
+			"name": "from the start",
+			"axis": {
+				"mode": "start",
+				"start": "30px"
+			},
+			"size": 100,
+			"total": 800,
+			"offset": 30
+		},
+		{
+			"name": "centered",
+			"axis": {
+				"mode": "center",
+				"start": "350px"
+			},
+			"size": 100,
+			"total": 800,
+			"offset": 0
+		},
+		{
+			"name": "30 px right of the center",
+			"axis": {
+				"mode": "center",
+				"start": "380px"
+			},
+			"size": 100,
+			"total": 800,
+			"offset": 30
+		},
+		{
+			"name": "from the end",
+			"axis": {
+				"mode": "end",
+				"start": "670px"
+			},
+			"size": 100,
+			"total": 800,
+			"offset": 30
+		},
+		{
+			"name": "inset: the distance from both edges is the start",
+			"axis": {
+				"mode": "inset",
+				"start": "16px",
+				"size": "calc(100% - 32px)"
+			},
+			"size": 810,
+			"total": 842,
+			"offset": 16
+		}
 	],
 	"withOffset": [
-		{ "name": "from the start", "axis": { "mode": "start", "start": "0px" }, "offset": 30, "size": 100, "total": 800, "start": "30px" },
-		{ "name": "centered", "axis": { "mode": "center", "start": "0px" }, "offset": 0, "size": 100, "total": 800, "start": "350px" },
-		{ "name": "from the end", "axis": { "mode": "end", "start": "0px" }, "offset": 30, "size": 100, "total": 800, "start": "670px" }
+		{
+			"name": "from the start",
+			"axis": {
+				"mode": "start",
+				"start": "0px"
+			},
+			"offset": 30,
+			"size": 100,
+			"total": 800,
+			"start": "30px"
+		},
+		{
+			"name": "centered",
+			"axis": {
+				"mode": "center",
+				"start": "0px"
+			},
+			"offset": 0,
+			"size": 100,
+			"total": 800,
+			"start": "350px"
+		},
+		{
+			"name": "from the end",
+			"axis": {
+				"mode": "end",
+				"start": "0px"
+			},
+			"offset": 30,
+			"size": 100,
+			"total": 800,
+			"start": "670px"
+		},
+		{
+			"name": "inset 16 in 842",
+			"axis": {
+				"mode": "inset",
+				"start": "0px"
+			},
+			"offset": 16,
+			"size": 100,
+			"total": 842,
+			"start": "16px",
+			"sizeText": "calc(100% - 32px)"
+		},
+		{
+			"name": "inset 0 fills",
+			"axis": {
+				"mode": "inset",
+				"start": "5px"
+			},
+			"offset": 0,
+			"size": 100,
+			"total": 842,
+			"start": "0px",
+			"sizeText": "100%"
+		},
+		{
+			"name": "inset below 0 is 0",
+			"axis": {
+				"mode": "inset",
+				"start": "5px"
+			},
+			"offset": -5,
+			"size": 100,
+			"total": 842,
+			"start": "0px",
+			"sizeText": "100%"
+		},
+		{
+			"name": "inset past the middle is half of the box less 0.5",
+			"axis": {
+				"mode": "inset",
+				"start": "5px"
+			},
+			"offset": 500,
+			"size": 100,
+			"total": 842,
+			"start": "420.5px",
+			"sizeText": "calc(100% - 841px)"
+		}
 	],
 	"reanchored": [
-		{ "name": "centered: the box grows and the block stays centered", "axis": { "mode": "center", "start": "350px", "size": "100px" }, "oldSize": 100, "newSize": 100, "oldTotal": 800, "newTotal": 1000, "start": "450px" },
-		{ "name": "centered with a size in %: it follows the total", "axis": { "mode": "center", "start": "300px", "size": "50%" }, "oldSize": 400, "newSize": 250, "oldTotal": 800, "newTotal": 500, "start": "225px" },
-		{ "name": "from the end: the end stays", "axis": { "mode": "end", "start": "670px", "size": "100px" }, "oldSize": 100, "newSize": 100, "oldTotal": 800, "newTotal": 500, "start": "370px" },
-		{ "name": "from the start: nothing changes", "axis": { "mode": "start", "start": "30px", "size": "100px" }, "oldSize": 100, "newSize": 100, "oldTotal": 800, "newTotal": 500, "start": "30px" }
+		{
+			"name": "centered: the box grows and the block stays centered",
+			"axis": {
+				"mode": "center",
+				"start": "350px",
+				"size": "100px"
+			},
+			"oldSize": 100,
+			"newSize": 100,
+			"oldTotal": 800,
+			"newTotal": 1000,
+			"start": "450px"
+		},
+		{
+			"name": "centered with a size in %: it follows the total",
+			"axis": {
+				"mode": "center",
+				"start": "300px",
+				"size": "50%"
+			},
+			"oldSize": 400,
+			"newSize": 250,
+			"oldTotal": 800,
+			"newTotal": 500,
+			"start": "225px"
+		},
+		{
+			"name": "from the end: the end stays",
+			"axis": {
+				"mode": "end",
+				"start": "670px",
+				"size": "100px"
+			},
+			"oldSize": 100,
+			"newSize": 100,
+			"oldTotal": 800,
+			"newTotal": 500,
+			"start": "370px"
+		},
+		{
+			"name": "from the start: nothing changes",
+			"axis": {
+				"mode": "start",
+				"start": "30px",
+				"size": "100px"
+			},
+			"oldSize": 100,
+			"newSize": 100,
+			"oldTotal": 800,
+			"newTotal": 500,
+			"start": "30px"
+		},
+		{
+			"name": "inset: the same distance in a box of another size",
+			"axis": {
+				"mode": "inset",
+				"start": "16px",
+				"size": "calc(100% - 32px)"
+			},
+			"oldSize": 810,
+			"newSize": 580,
+			"oldTotal": 842,
+			"newTotal": 612,
+			"start": "16px",
+			"sizeText": "calc(100% - 32px)"
+		}
 	],
 	"resolve": [
-		{ "name": "centered block of a group", "el": { "type": "rect", "layout": { "ref": "parent", "h": { "mode": "center", "start": "100px", "size": "100px" }, "v": { "mode": "start", "start": "10px", "size": "50px" } } }, "page": { "w": 800, "h": 600, "safe": 0 }, "parent": { "x": 0, "y": 0, "w": 300, "h": 200 }, "box": { "x": 100, "y": 10, "w": 100, "h": 50 } },
-		{ "name": "100% wide from the start, 50% high from the end", "el": { "type": "rect", "layout": { "ref": "page", "h": { "mode": "start", "start": "0px", "size": "100%" }, "v": { "mode": "end", "start": "300px", "size": "50%" } } }, "page": { "w": 800, "h": 600, "safe": 0 }, "box": { "x": 0, "y": 300, "w": 800, "h": 300 } }
+		{
+			"name": "centered block of a group",
+			"el": {
+				"type": "rect",
+				"layout": {
+					"ref": "parent",
+					"h": {
+						"mode": "center",
+						"start": "100px",
+						"size": "100px"
+					},
+					"v": {
+						"mode": "start",
+						"start": "10px",
+						"size": "50px"
+					}
+				}
+			},
+			"page": {
+				"w": 800,
+				"h": 600,
+				"safe": 0
+			},
+			"parent": {
+				"x": 0,
+				"y": 0,
+				"w": 300,
+				"h": 200
+			},
+			"box": {
+				"x": 100,
+				"y": 10,
+				"w": 100,
+				"h": 50
+			}
+		},
+		{
+			"name": "100% wide from the start, 50% high from the end",
+			"el": {
+				"type": "rect",
+				"layout": {
+					"ref": "page",
+					"h": {
+						"mode": "start",
+						"start": "0px",
+						"size": "100%"
+					},
+					"v": {
+						"mode": "end",
+						"start": "300px",
+						"size": "50%"
+					}
+				}
+			},
+			"page": {
+				"w": 800,
+				"h": 600,
+				"safe": 0
+			},
+			"box": {
+				"x": 0,
+				"y": 300,
+				"w": 800,
+				"h": 300
+			}
+		},
+		{
+			"name": "inset in the page",
+			"el": {
+				"type": "rect",
+				"layout": {
+					"ref": "page",
+					"h": {
+						"mode": "inset",
+						"start": "16px",
+						"size": "calc(100% - 32px)"
+					},
+					"v": {
+						"mode": "start",
+						"start": "0px",
+						"size": "10px"
+					}
+				}
+			},
+			"page": {
+				"w": 842,
+				"h": 595,
+				"safe": 0
+			},
+			"box": {
+				"x": 16,
+				"y": 0,
+				"w": 810,
+				"h": 10
+			}
+		},
+		{
+			"name": "inset in a group",
+			"el": {
+				"type": "rect",
+				"layout": {
+					"ref": "parent",
+					"h": {
+						"mode": "inset",
+						"start": "10px",
+						"size": "calc(100% - 20px)"
+					},
+					"v": {
+						"mode": "inset",
+						"start": "4px",
+						"size": "calc(100% - 8px)"
+					}
+				}
+			},
+			"page": {
+				"w": 800,
+				"h": 600,
+				"safe": 0
+			},
+			"parent": {
+				"x": 0,
+				"y": 0,
+				"w": 300,
+				"h": 200
+			},
+			"box": {
+				"x": 10,
+				"y": 4,
+				"w": 280,
+				"h": 192
+			}
+		}
+	],
+	"valid": [
+		{
+			"name": "symmetric",
+			"axis": {
+				"mode": "inset",
+				"start": "16px",
+				"size": "calc(100% - 32px)"
+			},
+			"size": 810,
+			"total": 842,
+			"valid": true,
+			"shown": "inset"
+		},
+		{
+			"name": "a px size that happens to be symmetric",
+			"axis": {
+				"mode": "inset",
+				"start": "16px",
+				"size": "810px"
+			},
+			"size": 810,
+			"total": 842,
+			"valid": true,
+			"shown": "inset"
+		},
+		{
+			"name": "stale: the size was changed",
+			"axis": {
+				"mode": "inset",
+				"start": "16px",
+				"size": "700px"
+			},
+			"size": 700,
+			"total": 842,
+			"valid": false,
+			"shown": "start"
+		},
+		{
+			"name": "not an inset",
+			"axis": {
+				"mode": "center",
+				"start": "16px",
+				"size": "700px"
+			},
+			"size": 700,
+			"total": 842,
+			"valid": false,
+			"shown": "center"
+		}
+	],
+	"lockedSide": [
+		{
+			"name": "inset wide: the height follows",
+			"layout": {
+				"ref": "page",
+				"h": {
+					"mode": "inset",
+					"start": "16px",
+					"size": "calc(100% - 32px)"
+				},
+				"v": {
+					"mode": "start",
+					"start": "0px",
+					"size": "40px"
+				}
+			},
+			"side": "h"
+		},
+		{
+			"name": "inset high: the width follows",
+			"layout": {
+				"ref": "page",
+				"h": {
+					"mode": "start",
+					"start": "0px",
+					"size": "40px"
+				},
+				"v": {
+					"mode": "inset",
+					"start": "16px",
+					"size": "calc(100% - 32px)"
+				}
+			},
+			"side": "w"
+		},
+		{
+			"name": "inset on both: both are kept",
+			"layout": {
+				"ref": "page",
+				"h": {
+					"mode": "inset",
+					"start": "16px",
+					"size": "calc(100% - 32px)"
+				},
+				"v": {
+					"mode": "inset",
+					"start": "16px",
+					"size": "calc(100% - 32px)"
+				}
+			},
+			"side": null
+		}
+	],
+	"axisFrom": [
+		{
+			"name": "a box that is still symmetric stays an inset",
+			"layout": {
+				"ref": "page",
+				"h": {
+					"mode": "inset",
+					"start": "16px",
+					"size": "calc(100% - 32px)"
+				},
+				"v": {
+					"mode": "start",
+					"start": "0px",
+					"size": "10px"
+				}
+			},
+			"box": {
+				"x": 20,
+				"y": 0,
+				"w": 802,
+				"h": 10
+			},
+			"page": {
+				"w": 842,
+				"h": 595,
+				"safe": 0
+			},
+			"h": {
+				"mode": "inset",
+				"start": "20px",
+				"size": "calc(100% - 40px)"
+			}
+		},
+		{
+			"name": "a box moved is no longer an inset: it is from the start",
+			"layout": {
+				"ref": "page",
+				"h": {
+					"mode": "inset",
+					"start": "16px",
+					"size": "calc(100% - 32px)"
+				},
+				"v": {
+					"mode": "start",
+					"start": "0px",
+					"size": "10px"
+				}
+			},
+			"box": {
+				"x": 40,
+				"y": 0,
+				"w": 810,
+				"h": 10
+			},
+			"page": {
+				"w": 842,
+				"h": 595,
+				"safe": 0
+			},
+			"h": {
+				"mode": "start",
+				"start": "40px",
+				"size": "810px"
+			}
+		}
 	]
 }

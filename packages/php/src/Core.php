@@ -864,7 +864,7 @@ final class Core {
 			}
 			if ( $anchored ) {
 				$one = array(
-					'mode'  => isset( $axis['mode'] ) && in_array( $axis['mode'], array( 'center', 'end' ), true ) ? $axis['mode'] : 'start',
+					'mode'  => isset( $axis['mode'] ) && in_array( $axis['mode'], array( 'center', 'end', 'inset' ), true ) ? $axis['mode'] : 'start',
 					'start' => $axis['start'] ?? '0px',
 				);
 				if ( isset( $axis[ $size ] ) ) {

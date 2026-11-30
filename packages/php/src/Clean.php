@@ -221,7 +221,7 @@ final class Clean {
 		$out = array();
 		foreach ( array( 'h', 'v' ) as $axis ) {
 			$given = is_array( $layout ) && is_array( $layout[ $axis ] ?? null ) ? $layout[ $axis ] : array();
-			$mode  = in_array( $given['mode'] ?? '', array( 'start', 'center', 'end' ), true ) ? $given['mode'] : '';
+			$mode  = in_array( $given['mode'] ?? '', array( 'start', 'center', 'end', 'inset' ), true ) ? $given['mode'] : '';
 			if ( '' === $mode ) {
 				return array();
 			}

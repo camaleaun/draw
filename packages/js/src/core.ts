@@ -156,7 +156,7 @@ function axesFrom( attrs: Attrs ): Attrs {
 			out[ size ] = axis[ size ];
 		}
 		if ( anchored ) {
-			const one: Attrs = { mode: typeof axis.mode === 'string' && [ 'center', 'end' ].includes( axis.mode ) ? axis.mode : 'start', start: axis.start ?? '0px' };
+			const one: Attrs = { mode: typeof axis.mode === 'string' && [ 'center', 'end', 'inset' ].includes( axis.mode ) ? axis.mode : 'start', start: axis.start ?? '0px' };
 			if ( axis[ size ] !== undefined ) {
 				one.size = axis[ size ];
 			}

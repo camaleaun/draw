@@ -94,6 +94,38 @@
 				},
 				"reference": "safe"
 			}
+		},
+		{
+			"name": "an inset (the same distance from both edges): the file keeps the start and a size that follows the box",
+			"element": {
+				"type": "rect",
+				"id": "r",
+				"layout": {
+					"h": {
+						"mode": "inset",
+						"start": "16px",
+						"size": "calc(100% - 32px)"
+					},
+					"v": {
+						"mode": "start",
+						"start": "0px",
+						"size": "40px"
+					},
+					"ref": "page"
+				}
+			},
+			"attrs": {
+				"anchor": "r",
+				"type": "rect",
+				"inline": {
+					"mode": "inset",
+					"start": "16px",
+					"width": "calc(100% - 32px)"
+				},
+				"block": {
+					"height": "40px"
+				}
+			}
 		}
 	]
 }
