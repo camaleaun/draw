@@ -501,8 +501,12 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 		} else if ( key === 'radius' && Array.isArray( value ) && value.length === 4 ) {
 			border.radius = value.every( ( corner ) => corner === value[ 0 ] ) ? pt( value[ 0 ] ) : Object.fromEntries( [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ].map( ( name, i ) => [ name, pt( value[ i ] ) ] ) );
 		} else if ( key === 'arrange' && group ) {
-			out.arrange = arrangeTo( value, attrs.justify, attrs.align, attrs.columns );
-		} else if ( ( key === 'justify' || key === 'columns' || key === 'align' ) && group && attrs.arrange !== undefined ) {
+			// A group made free again keeps the key with nothing in it: it says no arrange.
+			if ( value !== undefined ) {
+				out.arrange = arrangeTo( value, attrs.justify, attrs.align, attrs.columns );
+			}
+		} else if ( ( key === 'justify' || key === 'columns' || key === 'align' ) && group ) {
+			// What a row, a stack or a grid has (a free group has none: what it kept of its flow is not written).
 			continue;
 		} else if ( key === 'gap' ) {
 			spacing.blockGap = pt( value );

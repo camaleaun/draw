@@ -711,8 +711,12 @@ final class Core {
 					}
 				}
 			} elseif ( 'arrange' === $key && $is_group ) {
-				$out['arrange'] = self::arrange_to( $value, $attrs['justify'] ?? null, $attrs['align'] ?? null, $attrs['columns'] ?? null );
-			} elseif ( in_array( $key, array( 'justify', 'columns', 'align' ), true ) && $is_group && isset( $attrs['arrange'] ) ) {
+				// A group made free again keeps the key with nothing in it: it says no arrange.
+				if ( null !== $value ) {
+					$out['arrange'] = self::arrange_to( $value, $attrs['justify'] ?? null, $attrs['align'] ?? null, $attrs['columns'] ?? null );
+				}
+			} elseif ( in_array( $key, array( 'justify', 'columns', 'align' ), true ) && $is_group ) {
+				// What a row, a stack or a grid has (a free group has none: what it kept of its flow is not written).
 				continue;
 			} elseif ( 'gap' === $key ) {
 				$spacing['blockGap'] = self::pt( $value );
