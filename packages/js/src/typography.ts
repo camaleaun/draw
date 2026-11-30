@@ -6,8 +6,8 @@
 import { UNITS } from './geometry';
 
 export type TextLength = number | string;
-export const LINE_HEIGHT_UNITS = [ 'lh', 'em', '%', 'px', 'pt', 'mm', 'cm', 'in' ] as const;
-export const LETTER_SPACING_UNITS = [ '%', 'em', 'px', 'pt', 'mm', 'cm', 'in' ] as const;
+export const LINE_HEIGHT_UNITS = [ 'lh', 'em', '%', 'px', 'mm', 'cm', 'in' ] as const;
+export const LETTER_SPACING_UNITS = [ '%', 'em', 'px', 'mm', 'cm', 'in' ] as const;
 
 const PARSE = /^\s*(-?\d*\.?\d+)\s*(lh|em|%|px|pt|mm|cm|in)?\s*$/i;
 
@@ -20,7 +20,7 @@ export function parseTextLength( value: unknown ): { n: number; unit: string } |
 const FONT_SIZE = /^\s*(\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i;
 
 /** The units a font size may be written in (a number is points). */
-export const FONT_SIZE_UNITS = [ 'px', 'pt', 'mm', 'cm', 'in' ] as const;
+export const FONT_SIZE_UNITS = [ 'px', 'mm', 'cm', 'in' ] as const;
 
 /**
  * A font size in points: a number is points, a text is a length with its unit (`12.5pt`, `4.4mm`, `16px`; no unit is points) rounded to eight decimals. `fallback` (14) for none or

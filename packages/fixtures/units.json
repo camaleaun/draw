@@ -1,0 +1,10 @@
+{
+	"$comment": "A file writes lengths in px (a pixel is a point here: UNITS.pt === UNITS.px === 1). The reader still accepts pt. Read and written the same in PHP and TypeScript.",
+	"write": [
+		{ "element": { "type": "rect", "x": 60.94, "y": 96, "w": 300, "h": 36, "radius": [ 4, 4, 4, 4 ] }, "attrs": { "inlineStart": "60.94px", "blockStart": "96px", "width": "300px", "height": "36px", "style": { "border": { "radius": "4px" } } } },
+		{ "element": { "type": "rect", "x": "60.94pt", "y": 0, "w": "calc(100% - 40pt)", "h": "4.4mm" }, "attrs": { "inlineStart": "60.94px", "blockStart": "0px", "width": "calc(100% - 40px)", "height": "4.4mm" } }
+	],
+	"read": [
+		{ "attrs": { "inlineStart": "12pt", "blockStart": "12px", "width": 12 }, "model": { "x": 12, "y": 12, "w": 12 } }
+	]
+}

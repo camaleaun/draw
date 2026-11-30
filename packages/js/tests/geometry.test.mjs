@@ -19,8 +19,8 @@ test( 'an anchored element resolves to a box and goes back to the same anchors',
 	const r = resolve( el, page );
 	assert.deepEqual( [ r.x, r.w, r.y, r.h ], [ 10, 780, 5, 50 ] );
 	const moved = placed( el, { x: 30, y: 25, w: 740, h: 50 }, page );
-	assert.deepEqual( moved.layout.h, { mode: 'stretch', start: '30pt', end: '30pt' } );
-	assert.equal( moved.layout.v.start, '25pt' );
+	assert.deepEqual( moved.layout.h, { mode: 'stretch', start: '30px', end: '30px' } );
+	assert.equal( moved.layout.v.start, '25px' );
 } );
 
 test( 'the safe margin is a box of its own', () => {
@@ -74,8 +74,8 @@ test( 'the size of a page is in the unit that makes it round', () => {
 	assert.deepEqual( pageSize( 792, 612 ), [ '11in', '8.5in' ] );
 	assert.deepEqual( pageSize( 419.53, 595.28 ), [ '148mm', '210mm' ] );
 	assert.deepEqual( pageSize( 283.47, 283.47 ), [ '100mm', '100mm' ] );
-	assert.deepEqual( pageSize( 800, 600 ), [ '800pt', '600pt' ] );
-	assert.deepEqual( pageSize( 812.3, 600 ), [ '812.3pt', '600pt' ] );
+	assert.deepEqual( pageSize( 800, 600 ), [ '800px', '600px' ] );
+	assert.deepEqual( pageSize( 812.3, 600 ), [ '812.3px', '600px' ] );
 } );
 
 test( 'a length is written back in the unit it was written in, to two decimals (three in inches)', () => {
@@ -86,11 +86,11 @@ test( 'a length is written back in the unit it was written in, to two decimals (
 	const inches = layoutFrom( { h: { mode: 'start', start: '0in', size: '1in' }, v: { mode: 'start', start: '0in', size: '1in' } }, { x: 36, y: 18, w: 90, h: 9 }, page );
 	assert.deepEqual( [ inches.h.start, inches.h.size, inches.v.start, inches.v.size ], [ '0.5in', '1.25in', '0.25in', '0.125in' ] );
 	const px = layoutFrom( { h: { mode: 'start', start: '0px', size: '0px' }, v: { mode: 'start', start: '0', size: '0' } }, { x: 12.345, y: 5, w: 100, h: 20 }, page );
-	assert.deepEqual( [ px.h.start, px.h.size, px.v.start ], [ '12.35px', '100px', '5pt' ], 'px is kept; no unit is pt' );
+	assert.deepEqual( [ px.h.start, px.h.size, px.v.start ], [ '12.35px', '100px', '5px' ], 'px is kept; no unit is pt' );
 	const percent = layoutFrom( { h: { mode: 'start', start: '0%', size: '0%' }, v: { mode: 'end', end: '0pt', size: '0pt' } }, { x: 84.2, y: 0, w: 421, h: 100 }, page );
 	assert.deepEqual( [ percent.h.start, percent.h.size ], [ '10%', '50%' ] );
 	const calc = layoutFrom( { h: { mode: 'start', start: 'calc(1pt + 1pt)', size: '1pt' }, v: { mode: 'start' } }, { x: 10, y: 0, w: 5, h: 5 }, page );
-	assert.equal( calc.h.start, '10pt', 'a calc() becomes pt' );
+	assert.equal( calc.h.start, '10px', 'a calc() becomes px' );
 } );
 
 test( 'a corner radius is points or a percentage of the shorter side, 0 to 50%', () => {
@@ -113,8 +113,8 @@ test( 'inside a group an element is placed from the corner of the group, and anc
 	const q = resolve( half, page, group );
 	assert.deepEqual( [ q.x, q.w, q.y, q.h ], [ 100, 50, 25, 50 ] );
 	const moved = placed( el, { x: 20, y: 10, w: 160, h: 40 }, page, group );
-	assert.equal( moved.layout.h.start, '20pt' );
-	assert.equal( moved.layout.h.end, '20pt' );
+	assert.equal( moved.layout.h.start, '20px' );
+	assert.equal( moved.layout.h.end, '20px' );
 	// With no group the parent is the page.
 	assert.deepEqual( refBox( page, 'parent' ), { x: 0, y: 0, w: 800, h: 600 } );
 } );
@@ -174,11 +174,11 @@ test( 'a drawing that says no size on an axis is as big as its viewBox', () => {
 test( 'a drawing with no size on an axis keeps it so when it is moved, and has one once it is resized', () => {
 	const svg = { type: 'svg', vw: 24, vh: 12, layout: { h: { mode: 'start', start: '10pt' }, v: { mode: 'start', start: '20pt' } } };
 	const moved = placed( svg, { x: 30, y: 40, w: 24, h: 12 }, page );
-	assert.deepEqual( [ moved.layout.h.start, moved.layout.v.start ], [ '30pt', '40pt' ] );
+	assert.deepEqual( [ moved.layout.h.start, moved.layout.v.start ], [ '30px', '40px' ] );
 	assert.equal( moved.layout.h.size, undefined, 'still no size' );
 	assert.equal( moved.layout.v.size, undefined );
 	const resized = placed( svg, { x: 10, y: 20, w: 48, h: 12 }, page );
-	assert.equal( resized.layout.h.size, '48pt', 'the width was said' );
+	assert.equal( resized.layout.h.size, '48px', 'the width was said' );
 	assert.equal( resized.layout.v.size, undefined, 'the height was not' );
 } );
 

@@ -57,10 +57,10 @@ types in the `names` option (`array( 'signature' => 'Signature', 'image:logo' =>
 
 ### Lengths, radius and current color
 
-A length an element is anchored by (`layout`: `start`, `end`, `size`) is written in the unit it was written in (`pt`, `px`, `mm`, `cm`, `in` or `%`): moving or resizing
+A length an element is anchored by (`layout`: `start`, `end`, `size`) is written in the unit it was written in (`px`, `mm`, `cm`, `in` or `%`; a length in `pt` is read, and written back in `px`: a pixel is a point here): moving or resizing
 an element on the canvas changes the number, not the unit (two decimals, three in inches). `px` is the point (`UNITS.px` is 1), the same as in the page's lengths.
 
-A text's `size` is a number of points or a length with its unit (`"12.5pt"`, `"4.4mm"`, `"16px"`, `"0.5in"`, `"1cm"`; a text with no unit is
+A text's `size` is a number of points or a length with its unit (`"12.5px"`, `"4.4mm"`, `"16px"`, `"0.5in"`, `"1cm"`; a text with no unit is
 points), kept as it was written up to eight decimals: the unit is in the length, as a margin's, a line height's and a letter spacing's are. `fontSizePt()` (TypeScript) and
 `Text::font_size()` (PHP) give the points; an `em` is not a unit of a size, and a length outside 1 to 1000 points is dropped. (0.24.4 wrote `sizeUnit` beside the number; 0.25.0 does not.)
 
@@ -71,7 +71,7 @@ and `Svg::radius()` (PHP). A color may be `currentColor`: the color of the text 
 
 The page of a design is kept with lengths with their unit (`width`, `height`, `safe`) and **no version**: the unit says what it is. `width` and
 `height` are in the unit that makes both round: `Page::size()` (PHP) and `pageSize()` (TypeScript) give an A4 as `297mm` by `210mm` and a letter as
-`11in` by `8.5in`, and points only when neither unit is round.
+`11in` by `8.5in`, and px only when neither unit is round.
 
 
 ## A block for a slot
@@ -99,7 +99,7 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 | Model | Block attribute |
 |---|---|
-| `x`, `y`, `w`, `h`, `x1`…`y2`, `qr` | `inlineStart`, `blockStart`, `width`, `height`, `x1`…`y2`, `qr`, each with its unit: `"0pt"`, `"473.5pt"` (read: pt, px, mm, cm, in, or a number of points) |
+| `x`, `y`, `w`, `h`, `x1`…`y2`, `qr` | `inlineStart`, `blockStart`, `width`, `height`, `x1`…`y2`, `qr`, each with its unit: `"0px"`, `"473.5px"` (read: pt, px, mm, cm, in, or a number of points) |
 | `layout.h`, `layout.v`, `layout.ref` | `layout.horizontal`, `layout.vertical`, `layout.reference` |
 | `locked: { move?, remove? }` | `lock: { move, remove }`, only what is true; the model keeps `locked` with the same two keys (nothing when neither is true; a boolean is no lock) |
 | `lock` (a number: the ratio kept) | `style.dimensions.aspectRatio` |
@@ -107,7 +107,7 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 | an `id` that means something | `anchor` (an id that only counts is not written) |
 | text `runs`, `variants` | `text` (`[[field]]`, `**bold**`, `*italic*`), `textVariants: [ { "pt_BR": "…", "es_ES": "…" } ]` (an object a language is read too) |
 | `font`, `weight` | `fontFamily` (the slug of a font the host has, else the name as written; `fonts` option), `style.typography.fontWeight` |
-| `size` | `style.typography.fontSize`: `"13pt"` for points, another unit as written (`"4.4mm"`); read `"13px"` is 13 |
+| `size` | `style.typography.fontSize`: `"13px"`, another unit as written (`"4.4mm"`); read `"13pt"` is 13 too (a file writes px) |
 | `lh`, `ls`, `align`, `upper` | `style.typography.lineHeight` (a number, or `1.4lh`, is written `"1.4"`: a multiplier has no unit; `em`, `%` and lengths stay), `.letterSpacing`, `.textAlign`, `.textTransform: "uppercase"` |
 | `color`, `fit`, `min` | `style.color.text`, `fitText`, `minFontSize` |
 | `fill`, `stroke`, `strokeWidth`, `dash`, `radius` | `style.color.background`, `style.border.color`, `.width`, `.style`, `.radius` (one length, or `{ topLeft, topRight, bottomRight, bottomLeft }`) |

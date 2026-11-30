@@ -41,8 +41,8 @@ test( 'moving an Auto text keeps it Auto; any other height makes it a fixed one'
 	const layout = { h: { mode: 'start', start: '0pt', size: '50pt' }, v: { mode: 'start', start: '0pt' }, ref: 'page' };
 	const moved = placed( { type: 'text', layout }, { x: 5, y: 10, w: 50, h: 16.8 }, page );
 	assert.equal( moved.layout.v.size, undefined, 'still Auto' );
-	assert.equal( moved.layout.v.start, '10pt' );
-	assert.equal( placed( { type: 'text', layout }, { x: 5, y: 10, w: 50, h: 30 }, page ).layout.v.size, '30pt', 'fixed now' );
+	assert.equal( moved.layout.v.start, '10px' );
+	assert.equal( placed( { type: 'text', layout }, { x: 5, y: 10, w: 50, h: 30 }, page ).layout.v.size, '30px', 'fixed now' );
 	assert.equal( placed( { type: 'text', x: 0, y: 0, w: 50 }, { x: 5, y: 10, w: 50, h: 16.8 }, page ).h, undefined, 'no layout: no h' );
 	assert.equal( placed( { type: 'text', x: 0, y: 0, w: 50 }, { x: 5, y: 10, w: 50, h: 30 }, page ).h, 30 );
 	assert.equal( placed( { type: 'text', x: 0, y: 0, w: 50, h: 20 }, { x: 5, y: 10, w: 50, h: 20 }, page ).h, 20, 'a fixed one stays' );

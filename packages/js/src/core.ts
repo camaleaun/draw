@@ -1,6 +1,6 @@
 /**
  * The attributes of an element as a core block says them: `style.typography` (fontSize, lineHeight, letterSpacing, fontWeight, textAlign, textTransform), `style.color` (text, background),
- * `style.border`, `style.spacing`, `fontFamily`, `lock: { move, remove }`, `metadata`, `anchor`, and every length with its unit (`"13pt"`, `"0pt"`). This reads them as the names the file used
+ * `style.border`, `style.spacing`, `fontFamily`, `lock: { move, remove }`, `metadata`, `anchor`, and every length with its unit (`"13px"`, `"0px"`). This reads them as the names the file used
  * before (`names.ts` takes it from there), so both forms are read with the same code; a key of the new form wins over the old one.
  *
  * The same as `Core` of the PHP package.
@@ -256,11 +256,16 @@ const NUMBER_WITH_UNIT = /^(\s*-?\d*\.?\d+(?:e[+-]?\d+)?)\s*(px|pt|mm|cm|in|%|em
 /** A length written as text with its number rounded to eight decimals (`9.280000000000001pt` is `9.28pt`, `2.8e-14pt` is `0pt`); any other text is as it is. */
 const roundLength = ( value: unknown ): unknown => {
 	const m = typeof value === 'string' ? NUMBER_WITH_UNIT.exec( value ) : null;
-	return m ? `${ round8( Number( m[ 1 ] ) ) }${ m[ 2 ].toLowerCase() }` : value;
+	if ( m ) {
+		// A file writes px (a pixel is a point here): a length written in pt is the same number in px.
+		const unit = m[ 2 ].toLowerCase();
+		return `${ round8( Number( m[ 1 ] ) ) }${ unit === 'pt' ? 'px' : unit }`;
+	}
+	return typeof value === 'string' && /^\s*calc\(/i.test( value ) ? value.replace( /(\d)pt\b/gi, '$1px' ) : value;
 };
 
-/** A number of points as a length with its unit ("13pt"), rounded to eight decimals; a length written as text is rounded as well; what is not a length is as it is. */
-const pt = ( value: unknown ): unknown => ( typeof value === 'number' ? `${ round8( value ) }pt` : roundLength( value ) );
+/** A number of points as a length with its unit ("13px": a pixel is a point), rounded to eight decimals; a length written as text is rounded as well (pt becomes px); what is not a length is as it is. */
+const pt = ( value: unknown ): unknown => ( typeof value === 'number' ? `${ round8( value ) }px` : roundLength( value ) );
 
 /** The lengths of an axis of a layout (`start`, `end`, `size`), rounded. */
 const roundLayout = ( value: unknown ): unknown => {
@@ -382,7 +387,7 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
 		} else if ( key === 'dash' ) {
 			border.style = value;
 		} else if ( key === 'radius' && Array.isArray( value ) && value.length === 4 ) {
-			border.radius = value.every( ( corner ) => corner === value[ 0 ] ) ? pt( value[ 0 ] ) : Object.fromEntries( [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ].map( ( name, i ) => [ name, typeof value[ i ] === 'number' ? `${ value[ i ] }pt` : value[ i ] ] ) );
+			border.radius = value.every( ( corner ) => corner === value[ 0 ] ) ? pt( value[ 0 ] ) : Object.fromEntries( [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ].map( ( name, i ) => [ name, pt( value[ i ] ) ] ) );
 		} else if ( key === 'arrange' && group ) {
 			out.arrange = arrangeTo( value, attrs.justify, attrs.align, attrs.columns );
 		} else if ( ( key === 'justify' || key === 'columns' || key === 'align' ) && group && attrs.arrange !== undefined ) {

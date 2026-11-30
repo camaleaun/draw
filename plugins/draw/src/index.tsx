@@ -71,7 +71,7 @@ function number( props: any, key: string, label: string, min?: number ) {
 			spinFactor={ 0.1 }
 			step="any"
 			min={ min }
-			suffix={ <span style={ { paddingInline: 8 } }>pt</span> }
+			suffix={ <span style={ { paddingInline: 8 } }>px</span> }
 			value={ value === undefined ? '' : value }
 			onChange={ ( next: string | undefined ) => props.setAttributes( { [ key ]: next === '' || next === undefined ? undefined : Number( next ) } ) }
 		/>

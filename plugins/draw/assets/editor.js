@@ -473,7 +473,7 @@
         spinFactor: 0.1,
         step: "any",
         min,
-        suffix: /* @__PURE__ */ (0, import_element3.createElement)("span", { style: { paddingInline: 8 } }, "pt"),
+        suffix: /* @__PURE__ */ (0, import_element3.createElement)("span", { style: { paddingInline: 8 } }, "px"),
         value: value === void 0 ? "" : value,
         onChange: (next) => props.setAttributes({ [key]: next === "" || next === void 0 ? void 0 : Number(next) })
       }

@@ -35,13 +35,13 @@
 			"layout": {
 				"h": {
 					"mode": "stretch",
-					"start": "184.2pt",
-					"end": "184.19pt"
+					"start": "184.2px",
+					"end": "184.19px"
 				},
 				"v": {
 					"mode": "stretch",
-					"start": "357.39pt",
-					"end": "183.89pt"
+					"start": "357.39px",
+					"end": "183.89px"
 				},
 				"ref": "page"
 			},
@@ -229,13 +229,13 @@
 					"layout": {
 						"h": {
 							"mode": "start",
-							"start": "4pt",
-							"size": "80pt"
+							"start": "4px",
+							"size": "80px"
 						},
 						"v": {
 							"mode": "start",
-							"start": "0pt",
-							"size": "20pt"
+							"start": "0px",
+							"size": "20px"
 						},
 						"ref": "parent"
 					}

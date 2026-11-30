@@ -120,7 +120,7 @@ final class Page {
 			}
 		}
 
-		return $best ? $best[1] : array( round( $w, 2 ) . 'pt', round( $h, 2 ) . 'pt' );
+		return $best ? $best[1] : array( round( $w, 2 ) . 'px', round( $h, 2 ) . 'px' );
 	}
 
 	/**
@@ -165,7 +165,7 @@ final class Page {
 	 * @return string
 	 */
 	public static function keep_in( $points, $unit ) {
-		$unit   = isset( self::UNITS[ $unit ] ) ? $unit : 'mm';
+		$unit   = 'pt' === $unit ? 'px' : ( isset( self::UNITS[ $unit ] ) ? $unit : 'mm' );
 		$digits = 'in' === $unit ? 3 : 2;
 
 		return rtrim( rtrim( number_format( round( $points / self::UNITS[ $unit ], $digits ), $digits, '.', '' ), '0' ), '.' ) . $unit;

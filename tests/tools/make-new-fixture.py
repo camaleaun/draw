@@ -10,7 +10,7 @@ def num(n):
     return str(int(n)) if float(n) == int(n) else repr(float(n))
 
 def pt(v):
-    return num(v) + 'pt' if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+    return num(v) + 'px' if isinstance(v, (int, float)) and not isinstance(v, bool) else v
 
 def style(out, *path_value):
     *path, value = path_value
@@ -76,7 +76,7 @@ def attrs(el):
             if len(set(map(str, value))) == 1:
                 style(out, 'border', 'radius', pt(value[0]))
             else:
-                style(out, 'border', 'radius', dict(zip(['topLeft', 'topRight', 'bottomRight', 'bottomLeft'], [pt(v) if v != 0 else '0pt' for v in value])))
+                style(out, 'border', 'radius', dict(zip(['topLeft', 'topRight', 'bottomRight', 'bottomLeft'], [pt(v) if v != 0 else '0px' for v in value])))
         elif key == 'arrange':
             if t == 'group':
                 a = {'type': 'grid' if value == 'grid' else 'flex'}

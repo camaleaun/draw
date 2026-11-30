@@ -1,7 +1,7 @@
 <?php
 /**
  * The attributes of an element as a core block says them: `style.typography` (fontSize, lineHeight, letterSpacing, fontWeight, textAlign, textTransform), `style.color` (text, background),
- * `style.border`, `style.spacing`, `fontFamily`, `lock: { move, remove }`, `metadata`, `anchor`, and every length with its unit (`"13pt"`, `"0pt"`). This reads them as the names the file used
+ * `style.border`, `style.spacing`, `fontFamily`, `lock: { move, remove }`, `metadata`, `anchor`, and every length with its unit (`"13px"`, `"0px"`). This reads them as the names the file used
  * before (`Names` takes it from there), so both forms are read with the same code; a key of the new form wins over the old one.
  *
  * The same as `core.ts` of the TypeScript package.
@@ -398,13 +398,13 @@ final class Core {
 	}
 
 	/**
-	 * A number of points as a length with its unit ("13pt"); what is not a number is as it is.
+	 * A number of points as a length with its unit ("13px": a pixel is a point); what is not a number is as it is.
 	 *
 	 * @param mixed $value Value.
 	 * @return mixed
 	 */
 	private static function pt( $value ) {
-		return ( is_int( $value ) || is_float( $value ) ) ? self::num_text( $value ) . 'pt' : self::round_length( $value );
+		return ( is_int( $value ) || is_float( $value ) ) ? self::num_text( $value ) . 'px' : self::round_length( $value );
 	}
 
 	/**
@@ -415,7 +415,13 @@ final class Core {
 	 */
 	private static function round_length( $value ) {
 		if ( is_string( $value ) && 1 === preg_match( '/^\s*(-?\d*\.?\d+(?:e[+-]?\d+)?)\s*(px|pt|mm|cm|in|%|em)\s*$/i', $value, $m ) ) {
-			return self::num_text( (float) $m[1] ) . strtolower( $m[2] );
+			// A file writes px (a pixel is a point here): a length written in pt is the same number in px.
+			$unit = strtolower( $m[2] );
+
+			return self::num_text( (float) $m[1] ) . ( 'pt' === $unit ? 'px' : $unit );
+		}
+		if ( is_string( $value ) && 1 === preg_match( '/^\s*calc\(/i', $value ) ) {
+			return preg_replace( '/(\d)pt\b/i', '$1px', $value );
 		}
 
 		return $value;

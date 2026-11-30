@@ -376,7 +376,7 @@ final class Clean {
 			}
 			$low = $multiplier ? $min : -$limit;
 			if ( $n >= $low && $n <= $limit ) {
-				$out[ $key ] = ( round( $n, 3 ) + 0 ) . ( '' === $unit ? '%' : $unit );
+				$out[ $key ] = ( round( $n, 3 ) + 0 ) . ( '' === $unit ? '%' : ( 'pt' === $unit ? 'px' : $unit ) );
 			}
 		};
 		$number = function ( $key, $min, $max ) use ( $element, &$out ) {
@@ -410,7 +410,7 @@ final class Clean {
 					// A length with its unit is kept as it was written (up to eight decimals) when it is between 1 and 1000 points.
 					$points = Text::font_size( $size, 0 );
 					if ( $points >= 1 && $points <= 1000 ) {
-						$out['size'] = ( round( (float) $parts[1], 8 ) + 0 ) . strtolower( $parts[2] );
+						$out['size'] = ( round( (float) $parts[1], 8 ) + 0 ) . preg_replace( '/^pt$/', 'px', strtolower( $parts[2] ) );
 					}
 				} else {
 					$number( 'size', 1, 1000 );

@@ -11,7 +11,7 @@ text editor, or read by a person, looked like nothing else in the block editor.
 ## Decision
 
 - The attributes of an element are the ones a core block says, wherever core has an equivalent; the table is in `docs/block-markup.md`. What core has no name for (`layout` with its anchors, `rotation`,
-  `opacity`, `slot`, `grow`, `corner`, `clip`) keeps its own. Every length is written with its unit (`"13pt"`); a number of points is what files wrote before.
+  `opacity`, `slot`, `grow`, `corner`, `clip`) keeps its own. Every length is written with its unit (`"13px"`: a pixel is a point here, and a length written in `pt` is written back in `px`); a number of points is what files wrote before.
 - **The model does not change.** `Core::to_core()` / `toCore()` write and `Core::from_core()` / `fromCore()` read, at the file's edge, on the attributes `Names` has already renamed; the model that
   `Clean`, the renderer and the editor use keeps `w`, `h`, `size`, `weight`, `font`.
 - **Both forms are read** with the same code (0.26), and a key of the new form wins over the old one. 0.27 writes the new form. A file is rewritten in it the next time it is saved; there is no migration.
@@ -26,4 +26,4 @@ text editor, or read by a person, looked like nothing else in the block editor.
 ## Consequences
 
 - A file written by 0.27 loses its places and styles when it is opened by 0.25 or before; the version that only reads (0.26) comes first for that reason.
-- `1.4lh` is written `"1.4"` (a line height with no unit is the multiplier already) and `13pt` is read as `13`: the same size, in the form the model keeps.
+- `1.4lh` is written `"1.4"` (a line height with no unit is the multiplier already) and `13px` (and `13pt`) is read as `13`: the same size, in the form the model keeps.

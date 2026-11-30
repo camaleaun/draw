@@ -168,8 +168,8 @@ final class CleanTest extends TestCase {
 		$this->assertSame( array( '11in', '8.5in' ), Page::size( 792, 612 ), 'A letter.' );
 		$this->assertSame( array( '148mm', '210mm' ), Page::size( 419.53, 595.28 ), 'An A5.' );
 		$this->assertSame( array( '100mm', '100mm' ), Page::size( 283.47, 283.47 ), 'A custom one in mm.' );
-		$this->assertSame( array( '800pt', '600pt' ), Page::size( 800, 600 ), 'None of the units is round: points.' );
-		$this->assertSame( array( '812.3pt', '600pt' ), Page::size( 812.3, 600 ) );
+		$this->assertSame( array( '800px', '600px' ), Page::size( 800, 600 ), 'None of the units is round: px.' );
+		$this->assertSame( array( '812.3px', '600px' ), Page::size( 812.3, 600 ) );
 	}
 
 	public function test_a_color_may_have_no_light_value() {
@@ -397,7 +397,7 @@ final class CleanTest extends TestCase {
 	public function test_a_margin_keeps_the_unit_it_was_written_in() {
 		$cases = array(
 			'9.5mm'  => '9.5mm',
-			'24pt'   => '24pt',
+			'24pt'   => '24px',
 			'0.4in'  => '0.4in',
 			'1.25cm' => '1.25cm',
 			'12px'   => '12px',
@@ -419,7 +419,7 @@ final class CleanTest extends TestCase {
 		$points = Page::in_points( array( 'page' => array( 'width' => '297mm', 'height' => '210mm', 'safe' => '24pt' ) ) )['page'];
 		$this->assertSame( 24.0, (float) $points['safe'] );
 		$this->assertSame( 'pt', $points['safeUnit'] );
-		$this->assertSame( '24pt', Page::stored( $points )['safe'] );
+		$this->assertSame( '24px', Page::stored( $points )['safe'] );
 	}
 
 	/**
@@ -437,7 +437,7 @@ final class CleanTest extends TestCase {
 			'12.47246mm'    => '12.47246mm',
 			'4.4mm'         => '4.4mm',
 			'16px'          => '16px',
-			'12.5pt'        => '12.5pt',
+			'12.5pt'        => '12.5px',
 			'0.5in'         => '0.5in',
 			'1cm'           => '1cm',
 			'4.123456789mm' => '4.12345679mm',

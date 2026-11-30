@@ -59,7 +59,7 @@ export function pageSize( w: number, h: number ): [ string, string ] {
 			best = { digits, parts: parts as [ string, string ] };
 		}
 	}
-	return best ? best.parts : [ `${ text( w ) }pt`, `${ text( h ) }pt` ];
+	return best ? best.parts : [ `${ text( w ) }px`, `${ text( h ) }px` ];
 }
 
 /** A length in pt: "20pt", "10mm", "5%", "calc(100% - 40pt)" (terms joined by + or -), or a bare number (pt). */
@@ -179,10 +179,10 @@ function lenLike( previous: string | undefined, pt: number, total: number ): str
 	if ( unit === '%' ) {
 		return `${ round( ( pt / total ) * 100 ) }%`;
 	}
-	if ( unit && unit !== 'pt' && UNITS[ unit ] ) {
+	if ( unit && unit !== 'pt' && unit !== 'px' && UNITS[ unit ] ) {
 		return `${ round( pt / UNITS[ unit ], unit === 'in' ? 3 : 2 ) }${ unit }`;
 	}
-	return `${ round( pt ) }pt`;
+	return `${ round( pt ) }px`;
 }
 
 function axisFrom( axis: Axis, pos: number, size: number, origin: number, total: number ): Axis {
