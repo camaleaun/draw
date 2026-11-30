@@ -21,7 +21,8 @@ export function paint( value: unknown, colors: Record< string, string >, other =
 
 /** The box of a shape (a line has its end points, not a box). */
 export function boxOf( a: Attrs ) {
-	return { x: Number( a.x ) || 0, y: Number( a.y ) || 0, w: Number( a.width ) || 0, h: Number( a.height ) || 0 };
+	// A block says its position as the file does: `inlineStart` and `blockStart` (draw 0.31).
+	return { x: Number( a.inlineStart ) || 0, y: Number( a.blockStart ) || 0, w: Number( a.width ) || 0, h: Number( a.height ) || 0 };
 }
 
 /** One shape, drawn. Nothing that is not a color or a path reaches the SVG. */

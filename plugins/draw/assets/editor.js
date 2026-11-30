@@ -310,7 +310,7 @@
     return /^(#[0-9a-f]{3,8}|none|transparent|(rgb|hsl)a?\([0-9.,%\s/deg-]+\))$/i.test(v) ? v : other;
   }
   function boxOf(a) {
-    return { x: Number(a.x) || 0, y: Number(a.y) || 0, w: Number(a.width) || 0, h: Number(a.height) || 0 };
+    return { x: Number(a.inlineStart) || 0, y: Number(a.blockStart) || 0, w: Number(a.width) || 0, h: Number(a.height) || 0 };
   }
   function Shape({ block, colors }) {
     const a = block.attributes;
@@ -400,7 +400,7 @@
       } else {
         next = resizeBox(drag.origin, drag.handle || "se", dx, dy, event.shiftKey, event.altKey);
       }
-      updateBlockAttributes(drag.id, { x: round(next.x), y: round(next.y), width: round(next.w), height: round(next.h) });
+      updateBlockAttributes(drag.id, { inlineStart: round(next.x), blockStart: round(next.y), width: round(next.w), height: round(next.h) });
     };
     const end = () => {
       setDrag(null);
@@ -412,7 +412,7 @@
       }
       const step = event.shiftKey ? 10 : 1;
       const a = current.attributes;
-      const patch = { ArrowLeft: { x: (a.x || 0) - step }, ArrowRight: { x: (a.x || 0) + step }, ArrowUp: { y: (a.y || 0) - step }, ArrowDown: { y: (a.y || 0) + step } }[event.key];
+      const patch = { ArrowLeft: { inlineStart: (a.inlineStart || 0) - step }, ArrowRight: { inlineStart: (a.inlineStart || 0) + step }, ArrowUp: { blockStart: (a.blockStart || 0) - step }, ArrowDown: { blockStart: (a.blockStart || 0) + step } }[event.key];
       if (patch) {
         event.preventDefault();
         updateBlockAttributes(current.clientId, patch);
@@ -424,7 +424,7 @@
     const add = (name, attrs) => {
       const w = Number(attrs.width) || 0;
       const h = Number(attrs.height) || 0;
-      const place = { x: round((width - w) / 2), y: round((height - h) / 2) };
+      const place = { inlineStart: round((width - w) / 2), blockStart: round((height - h) / 2) };
       const inner = name === "draw/svg" ? [(0, import_blocks.createBlock)("draw/svg-path", { d: INFO_ICON })] : [];
       insertBlocks((0, import_blocks.createBlock)(name, { ...attrs, ...place }, inner), void 0, clientId);
     };
@@ -461,9 +461,46 @@
     },
     save: () => /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InnerBlocks.Content, null)
   });
+  function number(props, key, label, min) {
+    const value = props.attributes[key];
+    return /* @__PURE__ */ (0, import_element3.createElement)(
+      import_components2.__experimentalNumberControl,
+      {
+        key,
+        __next40pxDefaultSize: true,
+        label,
+        labelPosition: "top",
+        spinFactor: 0.1,
+        step: "any",
+        min,
+        suffix: /* @__PURE__ */ (0, import_element3.createElement)("span", { style: { paddingInline: 8 } }, "pt"),
+        value: value === void 0 ? "" : value,
+        onChange: (next) => props.setAttributes({ [key]: next === "" || next === void 0 ? void 0 : Number(next) })
+      }
+    );
+  }
+  function Panels({ name, props }) {
+    var _a;
+    const a = props.attributes;
+    const clear = (...keys) => props.setAttributes(Object.fromEntries(keys.map((key) => [key, void 0])));
+    const isText = name === "draw/text";
+    const hasFill = ["draw/rect", "draw/ellipse", "draw/path", "draw/group"].includes(name);
+    const hasBorder = ["draw/rect", "draw/ellipse", "draw/path", "draw/line", "draw/group"].includes(name);
+    return /* @__PURE__ */ (0, import_element3.createElement)(import_element3.Fragment, null, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanel, { label: (0, import_i18n2.__)("Position", "draw"), resetAll: () => clear("inlineStart", "blockStart") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Position", "draw"), hasValue: () => false, isShownByDefault: true }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalHStack, { alignment: "top" }, number(props, "inlineStart", (0, import_i18n2.__)("Inline", "draw")), number(props, "blockStart", (0, import_i18n2.__)("Block", "draw"))))), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanel, { label: (0, import_i18n2.__)("Dimensions", "draw"), resetAll: () => clear("rotation", "opacity") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Size", "draw"), hasValue: () => false, isShownByDefault: true }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalHStack, { alignment: "top" }, number(props, "width", (0, import_i18n2.__)("Width", "draw"), 0), number(props, "height", (0, import_i18n2.__)("Height", "draw"), 0))), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Rotation", "draw"), hasValue: () => !!a.rotation, onDeselect: () => clear("rotation") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToggleGroupControl, { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, isBlock: true, label: (0, import_i18n2.__)("Rotation", "draw"), value: String(a.rotation || 0), onChange: (v) => props.setAttributes({ rotation: Number(v) || void 0 }) }, ["0", "90", "180", "270"].map((d) => /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToggleGroupControlOption, { key: d, value: d, label: `${d}\xB0` })))), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Opacity", "draw"), hasValue: () => a.opacity !== void 0 && a.opacity !== 1, onDeselect: () => clear("opacity") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.RangeControl, { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, label: (0, import_i18n2.__)("Opacity", "draw"), min: 0, max: 100, value: Math.round(((_a = a.opacity) != null ? _a : 1) * 100), onChange: (v) => props.setAttributes({ opacity: (v != null ? v : 100) / 100 }) }))), isText && /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanel, { label: (0, import_i18n2.__)("Typography", "draw"), resetAll: () => clear("size", "weight", "align", "color") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Size", "draw"), hasValue: () => a.size !== void 0, onDeselect: () => clear("size") }, number(props, "size", (0, import_i18n2.__)("Font size", "draw"), 1)), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Appearance", "draw"), hasValue: () => a.weight !== void 0, onDeselect: () => clear("weight") }, /* @__PURE__ */ (0, import_element3.createElement)(
+      import_components2.SelectControl,
+      {
+        __next40pxDefaultSize: true,
+        __nextHasNoMarginBottom: true,
+        label: (0, import_i18n2.__)("Appearance", "draw"),
+        value: String(a.weight || 400),
+        options: [{ label: (0, import_i18n2.__)("Regular", "draw"), value: "400" }, { label: (0, import_i18n2.__)("Medium", "draw"), value: "500" }, { label: (0, import_i18n2.__)("Semi Bold", "draw"), value: "600" }, { label: (0, import_i18n2.__)("Bold", "draw"), value: "700" }],
+        onChange: (v) => props.setAttributes({ weight: Number(v) })
+      }
+    )), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Alignment", "draw"), hasValue: () => !!a.align, onDeselect: () => clear("align") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToggleGroupControl, { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, isBlock: true, isDeselectable: true, label: (0, import_i18n2.__)("Alignment", "draw"), value: a.align, onChange: (v) => props.setAttributes({ align: v || void 0 }) }, ["left", "center", "right"].map((v) => /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToggleGroupControlOption, { key: v, value: v, label: v === "left" ? (0, import_i18n2.__)("Left", "draw") : v === "center" ? (0, import_i18n2.__)("Center", "draw") : (0, import_i18n2.__)("Right", "draw") })))), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Color", "draw"), hasValue: () => !!a.color, onDeselect: () => clear("color") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.BaseControl, { label: (0, import_i18n2.__)("Color", "draw"), __nextHasNoMarginBottom: true }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.ColorPalette, { value: a.color, onChange: (color) => props.setAttributes({ color }) })))), hasFill && /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanel, { label: (0, import_i18n2.__)("Color", "draw"), resetAll: () => clear("fill") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Fill", "draw"), hasValue: () => !!a.fill, onDeselect: () => clear("fill") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.BaseControl, { label: (0, import_i18n2.__)("Fill", "draw"), __nextHasNoMarginBottom: true }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.ColorPalette, { value: a.fill, onChange: (fill) => props.setAttributes({ fill }) })))), hasBorder && /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanel, { label: name === "draw/line" ? (0, import_i18n2.__)("Line", "draw") : (0, import_i18n2.__)("Border", "draw"), resetAll: () => clear("stroke", "strokeWidth") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Stroke", "draw"), hasValue: () => !!a.stroke, onDeselect: () => clear("stroke") }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.BaseControl, { label: (0, import_i18n2.__)("Stroke", "draw"), __nextHasNoMarginBottom: true }, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.ColorPalette, { value: a.stroke, onChange: (stroke) => props.setAttributes({ stroke }) }))), /* @__PURE__ */ (0, import_element3.createElement)(import_components2.__experimentalToolsPanelItem, { label: (0, import_i18n2.__)("Width", "draw"), hasValue: () => !!a.strokeWidth, onDeselect: () => clear("strokeWidth") }, number(props, "strokeWidth", (0, import_i18n2.__)("Stroke width", "draw"), 0))));
+  }
   SHAPES2.forEach((name) => {
     (0, import_blocks2.registerBlockType)(name, {
-      edit: (props) => /* @__PURE__ */ (0, import_element3.createElement)("div", { ...(0, import_block_editor2.useBlockProps)({ className: "draw-shape" }) }, /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InspectorControls, null, /* @__PURE__ */ (0, import_element3.createElement)(import_components2.PanelBody, { title: (0, import_i18n2.__)("Place and color", "draw") }, field(props, "inlineStart", (0, import_i18n2.__)("Inline start", "draw")), field(props, "blockStart", (0, import_i18n2.__)("Block start", "draw")), field(props, "width", (0, import_i18n2.__)("Width", "draw")), field(props, "height", (0, import_i18n2.__)("Height", "draw")), field(props, "fill", (0, import_i18n2.__)("Fill", "draw")))), /* @__PURE__ */ (0, import_element3.createElement)("strong", null, name.replace("draw/", "")), name === "draw/svg" ? /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InnerBlocks, { allowedBlocks: ["draw/svg-path"] }) : null, name === "draw/group" ? /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InnerBlocks, { allowedBlocks: SHAPES2 }) : null),
+      edit: (props) => /* @__PURE__ */ (0, import_element3.createElement)("div", { ...(0, import_block_editor2.useBlockProps)({ className: "draw-shape" }) }, /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InspectorControls, null, /* @__PURE__ */ (0, import_element3.createElement)(Panels, { name, props })), /* @__PURE__ */ (0, import_element3.createElement)("strong", null, name.replace("draw/", "")), name === "draw/svg" ? /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InnerBlocks, { allowedBlocks: ["draw/svg-path"] }) : null, name === "draw/group" ? /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InnerBlocks, { allowedBlocks: SHAPES2 }) : null),
       save: () => name === "draw/svg" || name === "draw/group" ? /* @__PURE__ */ (0, import_element3.createElement)(import_block_editor2.InnerBlocks.Content, null) : null
     });
   });

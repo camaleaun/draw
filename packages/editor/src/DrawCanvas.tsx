@@ -67,7 +67,7 @@ export function DrawCanvas( { clientId, width, height, colors = {} }: { clientId
 			next = resizeBox( drag.origin, drag.handle || 'se', dx, dy, event.shiftKey, event.altKey );
 		}
 		// Every move is an update of the same attributes of the same block, which the editor's history keeps as one step.
-		updateBlockAttributes( drag.id, { x: round( next.x ), y: round( next.y ), width: round( next.w ), height: round( next.h ) } );
+		updateBlockAttributes( drag.id, { inlineStart: round( next.x ), blockStart: round( next.y ), width: round( next.w ), height: round( next.h ) } );
 	};
 	const end = () => {
 		setDrag( null );
@@ -79,7 +79,7 @@ export function DrawCanvas( { clientId, width, height, colors = {} }: { clientId
 		}
 		const step = event.shiftKey ? 10 : 1;
 		const a = current.attributes;
-		const patch: Record< string, number > | null = { ArrowLeft: { x: ( a.x || 0 ) - step }, ArrowRight: { x: ( a.x || 0 ) + step }, ArrowUp: { y: ( a.y || 0 ) - step }, ArrowDown: { y: ( a.y || 0 ) + step } }[ event.key ] as never;
+		const patch: Record< string, number > | null = { ArrowLeft: { inlineStart: ( a.inlineStart || 0 ) - step }, ArrowRight: { inlineStart: ( a.inlineStart || 0 ) + step }, ArrowUp: { blockStart: ( a.blockStart || 0 ) - step }, ArrowDown: { blockStart: ( a.blockStart || 0 ) + step } }[ event.key ] as never;
 		if ( patch ) {
 			event.preventDefault();
 			updateBlockAttributes( current.clientId, patch );
@@ -92,7 +92,7 @@ export function DrawCanvas( { clientId, width, height, colors = {} }: { clientId
 	const add = ( name: string, attrs: Record< string, unknown > ) => {
 		const w = Number( attrs.width ) || 0;
 		const h = Number( attrs.height ) || 0;
-		const place = { x: round( ( width - w ) / 2 ), y: round( ( height - h ) / 2 ) };
+		const place = { inlineStart: round( ( width - w ) / 2 ), blockStart: round( ( height - h ) / 2 ) };
 		const inner = name === 'draw/svg' ? [ createBlock( 'draw/svg-path', { d: INFO_ICON } ) ] : [];
 		insertBlocks( createBlock( name, { ...attrs, ...place }, inner ), undefined, clientId );
 	};
