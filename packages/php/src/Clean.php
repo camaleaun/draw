@@ -405,7 +405,11 @@ final class Clean {
 						$out['variants'][ $locale ] = $this->clean_runs( $runs );
 					}
 				}
-				$out['font'] = call_user_func( $this->env['font_name'], (string) ( $element['font'] ?? '' ) );
+				// A text that names no font has none (the host's default): the cleaner does not make one up.
+				$font = call_user_func( $this->env['font_name'], (string) ( $element['font'] ?? '' ) );
+				if ( '' !== $font ) {
+					$out['font'] = $font;
+				}
 				$number( 'weight', 100, 900 );
 				$size = $element['size'] ?? null;
 				if ( is_string( $size ) && 1 === preg_match( Text::FONT_SIZE, $size, $parts ) && '' !== ( $parts[2] ?? '' ) ) {
