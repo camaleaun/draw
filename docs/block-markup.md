@@ -55,6 +55,10 @@ types in the `names` option (`array( 'signature' => 'Signature', 'image:logo' =>
 `Design`; the model in memory, the cleaning and the drawing keep the short names. The shapes of the Draw plugin (`draw/rect`…) have the same attributes
 (`width`, `height`, `viewBox`).
 
+### The typography of a group
+
+A group may say `fontFamily`, `style.typography` (`fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `textTransform`, `align.text`) and `style.color.text`: the texts in it (and the groups in it, to pass it on) take what they do not say, `inheritText()` and `Svg::inherit_text()`. The model calls the alignment of the text of a group `textAlign` (its `align` is the flow's). A default is not written (0016).
+
 ### Lengths, radius and current color
 
 A length an element is anchored by (`layout`: `start`, `end`, `size`) is written in the unit it was written in (`px`, `mm`, `cm`, `in` or `%`; a length in `pt` is read, and written back in `px`: a pixel is a point here): moving or resizing

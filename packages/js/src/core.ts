@@ -264,8 +264,13 @@ export function fromCore( blockAttrs: Attrs, type: string, fonts?: string[] ): A
 	set( 'letterSpacing', spacingFrom( typography.letterSpacing ) );
 	// The text's alignment: `style.typography.align { text, vertical }` (docs/decisions/0012).
 	const alignment: Attrs = isObject( typography.align ) ? typography.align : {};
-	set( 'align', alignment.text );
-	set( 'verticalAlign', alignment.vertical );
+	if ( type === 'group' ) {
+		// A group's `align` is the flow's: the alignment of the text its texts inherit is `textAlign`.
+		set( 'textAlign', alignment.text );
+	} else {
+		set( 'align', alignment.text );
+		set( 'verticalAlign', alignment.vertical );
+	}
 	if ( typography.textTransform === 'uppercase' ) {
 		out.upper = true;
 	}
@@ -482,6 +487,8 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 			if ( value === 'center' || value === 'bottom' ) {
 				typography.align = { ...( isObject( typography.align ) && typography.align.text !== undefined ? { text: typography.align.text } : {} ), vertical: value };
 			}
+		} else if ( key === 'textAlign' && group ) {
+			typography.align = { text: value };
 		} else if ( key === 'upper' ) {
 			if ( value ) {
 				typography.textTransform = 'uppercase';

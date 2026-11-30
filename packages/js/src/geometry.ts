@@ -697,7 +697,40 @@ export function flowBoxes( group: FlowGroup, items: FlowItem[] ): Box[] {
  * What is in a group with its places resolved (x, y, w, h from the group's corner): in a row or a stack the flow places them (hidden ones take no room), in a
  * free group each by its own place or anchors, to the size of the group.
  */
-export function placeChildren< T extends Placeable & { hidden?: unknown; grow?: number } >( group: FlowGroup, children: T[] ): T[] {
+/** What a group says that the texts in it inherit: the typography and the alignment of the text (`textAlign`: a group's `align` is the flow's). */
+export type TextStyle = { font?: string; weight?: number; size?: number | string; color?: string; lh?: number | string; ls?: number | string; upper?: boolean; textAlign?: 'left' | 'center' | 'right' };
+const INHERITED = [ 'font', 'weight', 'size', 'color', 'lh', 'ls', 'upper' ] as const;
+
+/**
+ * What is in a group with the typography it inherits: a text takes what it does not say from its group (its `align` from the group's `textAlign`), and a group in it too, to pass it on
+ * (its own `textAlign`); what an element says stays, and the other blocks have none. The same as Svg::inherit_text() in PHP.
+ */
+export function inheritText< T extends { type?: string } >( group: TextStyle, children: T[] ): T[] {
+	const given = INHERITED.filter( ( key ) => group[ key ] !== undefined );
+	if ( ! given.length && group.textAlign === undefined ) {
+		return children;
+	}
+	return children.map( ( el ) => {
+		if ( el.type !== 'text' && el.type !== 'group' ) {
+			return el;
+		}
+		const own = el as Record< string, unknown >;
+		const next: Record< string, unknown > = { ...own };
+		for ( const key of given ) {
+			if ( own[ key ] === undefined ) {
+				next[ key ] = group[ key ];
+			}
+		}
+		const alignKey = el.type === 'text' ? 'align' : 'textAlign';
+		if ( group.textAlign !== undefined && own[ alignKey ] === undefined ) {
+			next[ alignKey ] = group.textAlign;
+		}
+		return next as T;
+	} );
+}
+
+export function placeChildren< T extends Placeable & { hidden?: unknown; grow?: number } >( group: FlowGroup & TextStyle, children: T[] ): T[] {
+	children = inheritText( group, children );
 	if ( group.arrange === 'row' || group.arrange === 'stack' || group.arrange === 'grid' ) {
 		// What is hidden in both places takes no room; what is hidden in one only (an object) is placed: the host says the place first (inContext).
 		const shown = children.filter( ( el ) => el.hidden !== true );

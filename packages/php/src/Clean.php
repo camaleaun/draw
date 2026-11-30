@@ -66,6 +66,23 @@ final class Clean {
 	}
 
 	/**
+	 * The font size of an element: a length with its unit is kept as it was written (up to eight decimals) when it is between 1 and 1000 points; a number is points.
+	 *
+	 * @param array<string, mixed> $element Element.
+	 * @return int|float|string|null
+	 */
+	private function font_size_of( array $element ) {
+		$size = $element['size'] ?? null;
+		if ( is_string( $size ) && 1 === preg_match( Text::FONT_SIZE, $size, $parts ) && '' !== ( $parts[2] ?? '' ) ) {
+			$points = Text::font_size( $size, 0 );
+
+			return $points >= 1 && $points <= 1000 ? ( round( (float) $parts[1], 8 ) + 0 ) . preg_replace( '/^pt$/', 'px', strtolower( $parts[2] ) ) : null;
+		}
+
+		return $this->clean_number( $size, 1, 1000 );
+	}
+
+	/**
 	 * A number in a range, or null when it is not a number. Whole numbers stay whole.
 	 *
 	 * @param mixed $value Value.
@@ -420,15 +437,9 @@ final class Clean {
 					$out['font'] = $font;
 				}
 				$number( 'weight', 100, 900 );
-				$size = $element['size'] ?? null;
-				if ( is_string( $size ) && 1 === preg_match( Text::FONT_SIZE, $size, $parts ) && '' !== ( $parts[2] ?? '' ) ) {
-					// A length with its unit is kept as it was written (up to eight decimals) when it is between 1 and 1000 points.
-					$points = Text::font_size( $size, 0 );
-					if ( $points >= 1 && $points <= 1000 ) {
-						$out['size'] = ( round( (float) $parts[1], 8 ) + 0 ) . preg_replace( '/^pt$/', 'px', strtolower( $parts[2] ) );
-					}
-				} else {
-					$number( 'size', 1, 1000 );
+				$size_out = $this->font_size_of( $element );
+				if ( null !== $size_out ) {
+					$out['size'] = $size_out;
 				}
 				$color( 'color' );
 				if ( in_array( $element['align'] ?? '', array( 'left', 'center', 'right' ), true ) ) {
@@ -448,6 +459,27 @@ final class Clean {
 				break;
 			case 'rect':
 			case 'group':
+				// A group says the typography its texts inherit (and the alignment of their text, `textAlign`, because its `align` is the flow's).
+				if ( 'group' === $type ) {
+					$font = call_user_func( $this->env['font_name'], (string) ( $element['font'] ?? '' ) );
+					if ( '' !== $font ) {
+						$out['font'] = $font;
+					}
+					$number( 'weight', 100, 900 );
+					$size_out = $this->font_size_of( $element );
+					if ( null !== $size_out ) {
+						$out['size'] = $size_out;
+					}
+					$color( 'color' );
+					$length( 'lh', 0, 10, 1000, 500 );
+					$length( 'ls', -50, 100, 100, 100 );
+					if ( ! empty( $element['upper'] ) ) {
+						$out['upper'] = true;
+					}
+					if ( in_array( $element['textAlign'] ?? '', array( 'left', 'center', 'right' ), true ) ) {
+						$out['textAlign'] = $element['textAlign'];
+					}
+				}
 				$color( 'fill' );
 				$color( 'stroke' );
 				$number( 'strokeWidth', 0, 500 );

@@ -1,0 +1,56 @@
+{
+	"$comment": "A group says the typography its texts inherit (font, size, weight, line height, letter spacing, uppercase, color, and the alignment of the text, `textAlign`, because `align` of a group is the flow's). Read, written and inherited the same in PHP and JavaScript. A default is not written: a child that says it follows the group.",
+	"markup": [
+		{
+			"name": "a group's typography is style.typography and style.color.text, and its text alignment is style.typography.align.text",
+			"element": { "type": "group", "x": 0, "y": 0, "w": 200, "h": 100, "arrange": "stack", "justify": "end", "align": "center", "font": "Sans", "size": 24, "weight": 700, "color": "#3858e9", "lh": 1.2, "ls": 2, "upper": true, "textAlign": "right" },
+			"attrs": {
+				"arrange": { "type": "flex", "orientation": "vertical", "justifyContent": "center", "verticalAlignment": "bottom" },
+				"fontFamily": "Sans",
+				"inline": { "start": "0px", "width": "200px" },
+				"block": { "start": "0px", "height": "100px" },
+				"style": {
+					"typography": { "fontSize": "24px", "fontWeight": "700", "lineHeight": "1.2", "letterSpacing": "2px", "textTransform": "uppercase", "align": { "text": "right" } },
+					"color": { "text": "#3858e9" }
+				}
+			}
+		},
+		{
+			"name": "a free group: only the text alignment",
+			"element": { "type": "group", "x": 0, "y": 0, "w": 10, "h": 10, "textAlign": "center" },
+			"attrs": { "inline": { "start": "0px", "width": "10px" }, "block": { "start": "0px", "height": "10px" }, "style": { "typography": { "align": { "text": "center" } } } }
+		}
+	],
+	"inherit": [
+		{
+			"name": "a text takes what it does not say from its group, and keeps what it says",
+			"group": { "type": "group", "x": 0, "y": 0, "w": 400, "h": 200, "font": "Sans", "size": 24, "weight": 700, "color": "#3858e9", "lh": 1.2, "ls": 2, "upper": true, "textAlign": "right" },
+			"children": [
+				{ "id": "a", "type": "text", "x": 0, "y": 0, "w": 100, "text": "A" },
+				{ "id": "b", "type": "text", "x": 0, "y": 40, "w": 100, "text": "B", "size": 12, "color": "#000000", "align": "left", "font": "Serif", "weight": 500, "lh": 2, "ls": 0, "upper": false }
+			],
+			"resolved": [
+				{ "id": "a", "type": "text", "x": 0, "y": 0, "w": 100, "text": "A", "font": "Sans", "size": 24, "weight": 700, "color": "#3858e9", "lh": 1.2, "ls": 2, "upper": true, "align": "right" },
+				{ "id": "b", "type": "text", "x": 0, "y": 40, "w": 100, "text": "B", "size": 12, "color": "#000000", "align": "left", "font": "Serif", "weight": 500, "lh": 2, "ls": 0, "upper": false }
+			]
+		},
+		{
+			"name": "a nested group takes it too (its text alignment is textAlign), and passes it on",
+			"group": { "type": "group", "x": 0, "y": 0, "w": 400, "h": 200, "size": 20, "textAlign": "center" },
+			"children": [
+				{ "id": "g", "type": "group", "x": 0, "y": 0, "w": 100, "h": 100, "weight": 700 },
+				{ "id": "r", "type": "rect", "x": 0, "y": 0, "w": 10, "h": 10 }
+			],
+			"resolved": [
+				{ "id": "g", "type": "group", "x": 0, "y": 0, "w": 100, "h": 100, "weight": 700, "size": 20, "textAlign": "center" },
+				{ "id": "r", "type": "rect", "x": 0, "y": 0, "w": 10, "h": 10 }
+			]
+		},
+		{
+			"name": "a group that says no typography gives nothing",
+			"group": { "type": "group", "x": 0, "y": 0, "w": 400, "h": 200, "justify": "center" },
+			"children": [ { "id": "a", "type": "text", "x": 0, "y": 0, "w": 100, "text": "A" } ],
+			"resolved": [ { "id": "a", "type": "text", "x": 0, "y": 0, "w": 100, "text": "A" } ]
+		}
+	]
+}

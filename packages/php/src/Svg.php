@@ -206,13 +206,51 @@ final class Svg {
 	}
 
 	/**
+	 * What is in a group with the typography it inherits: a text takes what it does not say from its group (its `align` from the group's `textAlign`), and a group in it too, to pass it on
+	 * (its own `textAlign`); what an element says stays, and the other blocks have none. The same as inheritText() in JavaScript.
+	 *
+	 * @param array<string, mixed>             $group    Group (font, weight, size, color, lh, ls, upper, textAlign).
+	 * @param array<int, array<string, mixed>> $children What is in it.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function inherit_text( array $group, array $children ) {
+		$given = array();
+		foreach ( array( 'font', 'weight', 'size', 'color', 'lh', 'ls', 'upper' ) as $key ) {
+			if ( array_key_exists( $key, $group ) && null !== $group[ $key ] ) {
+				$given[ $key ] = $group[ $key ];
+			}
+		}
+		$align = $group['textAlign'] ?? null;
+		if ( ! $given && null === $align ) {
+			return $children;
+		}
+		foreach ( $children as $i => $child ) {
+			$type = $child['type'] ?? '';
+			if ( 'text' !== $type && 'group' !== $type ) {
+				continue;
+			}
+			foreach ( $given as $key => $value ) {
+				if ( ! array_key_exists( $key, $child ) || null === $child[ $key ] ) {
+					$children[ $i ][ $key ] = $value;
+				}
+			}
+			$align_key = 'text' === $type ? 'align' : 'textAlign';
+			if ( null !== $align && ( ! array_key_exists( $align_key, $child ) || null === $child[ $align_key ] ) ) {
+				$children[ $i ][ $align_key ] = $align;
+			}
+		}
+
+		return $children;
+	}
+
+	/**
 	 * What is in a group, with its places: in a row or a stack the flow places them (what is hidden takes no room); in a free group each is where it says.
 	 *
 	 * @param array<string, mixed> $group Group.
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function place_children( array $group ) {
-		$children = array_values( array_filter( (array) ( $group['children'] ?? array() ), 'is_array' ) );
+		$children = self::inherit_text( $group, array_values( array_filter( (array) ( $group['children'] ?? array() ), 'is_array' ) ) );
 		if ( ! in_array( $group['arrange'] ?? '', array( 'row', 'stack', 'grid' ), true ) ) {
 			return $children;
 		}

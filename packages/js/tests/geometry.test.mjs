@@ -128,6 +128,15 @@ test( 'inside a group an element is placed from the corner of the group, and anc
 } );
 
 
+test( 'a text in a stack is as tall as its lines with the size it inherits from the group (the flow measures after the typography is inherited)', () => {
+	const text = { id: 't', type: 'text', x: 0, y: 0, w: 100, text: 'Hello' };
+	const plain = placeChildren( { w: 300, h: 300, arrange: 'stack' }, [ text ] )[ 0 ];
+	const big = placeChildren( { w: 300, h: 300, arrange: 'stack', size: 40 }, [ text ] )[ 0 ];
+	assert.ok( big.h > plain.h * 2, `inheriting 40 makes it taller: ${ big.h } against ${ plain.h }` );
+	assert.equal( big.size, 40, 'and it has the size it inherited' );
+	assert.equal( plain.size, undefined );
+} );
+
 test( 'a block anchored by a layout (a center offset, from the end, a percentage) has its size in a row, a stack or a grid: the flow does not make it 0 by 0', () => {
 	const group = { w: 300, h: 200, arrange: 'row', gap: 10 };
 	const anchored = { id: 'a', type: 'svg', layout: { ref: 'parent', h: { mode: 'center', start: '0px', size: '120px' }, v: { mode: 'end', end: '8px', size: '120px' } } };

@@ -376,8 +376,13 @@ final class Core {
 		$set( 'letterSpacing', isset( $typography['letterSpacing'] ) ? self::size_from( $typography['letterSpacing'] ) : null );
 		// The text's alignment: `style.typography.align { text, vertical }` (docs/decisions/0012).
 		$alignment = self::is_map( $typography['align'] ?? null ) ? $typography['align'] : array();
-		$set( 'align', $alignment['text'] ?? null );
-		$set( 'verticalAlign', $alignment['vertical'] ?? null );
+		if ( 'group' === $type ) {
+			// A group's `align` is the flow's: the alignment of the text its texts inherit is `textAlign`.
+			$set( 'textAlign', $alignment['text'] ?? null );
+		} else {
+			$set( 'align', $alignment['text'] ?? null );
+			$set( 'verticalAlign', $alignment['vertical'] ?? null );
+		}
 		if ( 'uppercase' === ( $typography['textTransform'] ?? null ) ) {
 			$out['upper'] = true;
 		}
@@ -681,6 +686,8 @@ final class Core {
 				if ( 'center' === $value || 'bottom' === $value ) {
 					$typography['align'] = ( isset( $typography['align']['text'] ) ? array( 'text' => $typography['align']['text'] ) : array() ) + array( 'vertical' => $value );
 				}
+			} elseif ( 'textAlign' === $key && $is_group ) {
+				$typography['align'] = array( 'text' => $value );
 			} elseif ( 'upper' === $key ) {
 				if ( $value ) {
 					$typography['textTransform'] = 'uppercase';
