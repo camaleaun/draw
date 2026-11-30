@@ -101,7 +101,7 @@ final class Paths {
 
 	/**
 	 * A drawing kept: its viewBox, its valid paths (each `d`, a `fill` that is a theme variable or a hex color, and `rule` evenodd) and the
-	 * size it prefers to be shown at (`w` and `h`, both or none, not the viewBox itself).
+	 * size it prefers to be shown at (`w` and `h`, both or none; also when it is the viewBox itself: it was given).
 	 *
 	 * @param mixed $drawing  JSON, or the decoded drawing.
 	 * @param int   $max_data Most characters of a path's data (0: MAX_DATA).
@@ -144,7 +144,7 @@ final class Paths {
 		);
 		$w   = (float) ( $drawing['w'] ?? 0 );
 		$h   = (float) ( $drawing['h'] ?? 0 );
-		if ( $w > 0 && $h > 0 && $w <= self::MAX_VIEWBOX && $h <= self::MAX_VIEWBOX && ( $w !== $vw || $h !== $vh ) ) {
+		if ( $w > 0 && $h > 0 && $w <= self::MAX_VIEWBOX && $h <= self::MAX_VIEWBOX ) {
 			$out['w'] = $w;
 			$out['h'] = $h;
 		}

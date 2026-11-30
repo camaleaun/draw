@@ -120,6 +120,11 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 The page, the colors and the palette of the root are unchanged. `elementsToMarkup()` and `elementsFromMarkup()` (and `Design::elements_to_markup()` / `elements_from_markup()`) write and read some elements with no root block.
 
+### The size a pasted SVG says (0.40.4)
+
+The `width` and `height` of the code of an SVG (pixels or no unit, both or none) are kept as the size it is shown at, also when they are the viewBox itself: `shownSize()` (TypeScript), `Paths::drawing()` (PHP). A code with no
+width and height has none, and the viewBox decides.
+
 ### The axes of a block (0.40)
 
 A block says its position, its size and its anchor in two objects, `inline` (`start`, `width`, `mode`, `modeStart`, `modeEnd`) and `block` (`start`, `height`, …), and its `reference` at the top. What is the

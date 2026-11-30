@@ -82,7 +82,10 @@ final class CleanTest extends TestCase {
 		$this->assertArrayNotHasKey( 'fill', $d['paths'][1] );
 		$this->assertSame( '$text', $d['paths'][2]['fill'] );
 		$this->assertEquals( 512, $d['w'] );
-		$this->assertArrayNotHasKey( 'w', Paths::drawing( array( 'vw' => 24, 'vh' => 24, 'w' => 24, 'h' => 24, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ) ) );
+		// The size that was given is kept, also when it is the viewBox itself (decision 0010); with only one of the two there is none.
+		$same = Paths::drawing( array( 'vw' => 24, 'vh' => 24, 'w' => 24, 'h' => 24, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ) );
+		$this->assertEquals( array( 24, 24 ), array( $same['w'], $same['h'] ) );
+		$this->assertArrayNotHasKey( 'w', Paths::drawing( array( 'vw' => 24, 'vh' => 24, 'w' => 24, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ) ) );
 		$this->assertNull( Paths::drawing( array( 'vw' => 99999, 'vh' => 4, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ) ) );
 	}
 

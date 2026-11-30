@@ -342,6 +342,20 @@ export function isFill( value: string ): boolean {
 }
 
 /**
+ * The size the code of an SVG says it is shown at: its `width` and `height` attributes, in pixels or with no unit, both or none, when they are a usable size (more than 0 and within the limits).
+ * It is kept also when it is the viewBox itself: the person who pasted it gave those numbers. Null when it says none.
+ */
+export function shownSize( width: string | null, height: string | null, vw: number, vh: number ): { w: number; h: number } | null {
+	const size = ( value: string | null ) => {
+		const given = /^\s*([\d.]+)(px)?\s*$/.exec( value || '' );
+		return given ? Number( given[ 1 ] ) : 0;
+	};
+	const w = size( width );
+	const h = size( height );
+	return w > 0 && h > 0 && w <= SVG_LIMITS.viewBox && h <= SVG_LIMITS.viewBox && vw > 0 && vh > 0 ? { w, h } : null;
+}
+
+/**
  * Reads SVG code into fields; returns the viewBox size and the paths, or null. A path that is too long (`options.pathData`, `SVG_LIMITS.pathData` by default), that is
  * not path data, or that is past the 50th, is left out: `skipped` says how many, so a drawing that lost some does not look whole.
  */
@@ -390,18 +404,12 @@ export function sanitizeSvg( code: string, options: { pathData?: number } = {} )
 	if ( ! ( vw > 0 && vh > 0 && vw <= SVG_LIMITS.viewBox && vh <= SVG_LIMITS.viewBox ) ) {
 		return null;
 	}
-	// The size the code says it is shown at (its width and height, in pixels or with no unit) is kept when it is not the viewBox itself.
-	const size = ( name: string ) => {
-		const given = /^\s*([\d.]+)(px)?\s*$/.exec( root.getAttribute( name ) || '' );
-		return given ? Number( given[ 1 ] ) : 0;
-	};
-	const w = size( 'width' );
-	const h = size( 'height' );
-	const shown = w > 0 && h > 0 && w <= SVG_LIMITS.viewBox && h <= SVG_LIMITS.viewBox && ( w !== vw || h !== vh );
+	// The size the code says it is shown at (its width and height, in pixels or with no unit) is kept, also when it is the viewBox itself (decision 0010).
+	const shown = shownSize( root.getAttribute( 'width' ), root.getAttribute( 'height' ), vw, vh );
 	// The origin of the viewBox, when it is not 0 0.
 	const vx = box.length === 4 && Number.isFinite( box[ 0 ] ) && Math.abs( box[ 0 ] ) <= SVG_LIMITS.viewBox ? box[ 0 ] : 0;
 	const vy = box.length === 4 && Number.isFinite( box[ 1 ] ) && Math.abs( box[ 1 ] ) <= SVG_LIMITS.viewBox ? box[ 1 ] : 0;
-	return { ...( vx ? { vx } : {} ), ...( vy ? { vy } : {} ), vw, vh, ...( shown ? { w, h } : {} ), paths, ...( skipped ? { skipped } : {} ) };
+	return { ...( vx ? { vx } : {} ), ...( vy ? { vy } : {} ), vw, vh, ...( shown ?? {} ), paths, ...( skipped ? { skipped } : {} ) };
 }
 
 
