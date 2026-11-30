@@ -57,7 +57,7 @@ types in the `names` option (`array( 'signature' => 'Signature', 'image:logo' =>
 
 ### The typography of a group
 
-A group may say `fontFamily`, `style.typography` (`fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `textTransform`, `align.text`) and `style.color.text`: the texts in it (and the groups in it, to pass it on) take what they do not say, `inheritText()` and `Svg::inherit_text()`. The model calls the alignment of the text of a group `textAlign` (its `align` is the flow's). A default is not written (0016).
+A group may say `fontFamily`, `style.typography` (`fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `textTransform`, `align.text`) and `style.color.text`: the texts in it (and the groups in it, to pass it on; a drawing takes only the color) take what they do not say, `inheritText()` and `Svg::inherit_text()`. The model calls the alignment of the text of a group `textAlign` (its `align` is the flow's). A default is not written (0016).
 
 ### Lengths, radius and current color
 

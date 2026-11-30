@@ -226,6 +226,13 @@ final class Svg {
 		}
 		foreach ( $children as $i => $child ) {
 			$type = $child['type'] ?? '';
+			// A drawing takes only the color (the one its paths that say currentColor are).
+			if ( 'svg' === $type ) {
+				if ( isset( $given['color'] ) && ( ! array_key_exists( 'color', $child ) || null === $child['color'] ) ) {
+					$children[ $i ]['color'] = $given['color'];
+				}
+				continue;
+			}
 			if ( 'text' !== $type && 'group' !== $type ) {
 				continue;
 			}

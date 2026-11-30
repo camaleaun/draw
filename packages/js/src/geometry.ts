@@ -711,6 +711,10 @@ export function inheritText< T extends { type?: string } >( group: TextStyle, ch
 		return children;
 	}
 	return children.map( ( el ) => {
+		// A drawing takes only the color (the one its paths that say currentColor are).
+		if ( el.type === 'svg' ) {
+			return group.color !== undefined && ( el as { color?: string } ).color === undefined ? { ...el, color: group.color } : el;
+		}
 		if ( el.type !== 'text' && el.type !== 'group' ) {
 			return el;
 		}
