@@ -93,7 +93,7 @@ test( 'the attributes of a core block, one by one', () => {
 	assert.equal( read( { style: { typography: { fontSize: 13 } } } ).size, 13 );
 	assert.equal( read( { size: 13 } ).size, 13, 'the form before is read as it was' );
 	assert.equal( read( { size: 9, style: { typography: { fontSize: '13pt' } } } ).size, 13, 'the new form wins' );
-	assert.equal( read( { align: 'left', style: { typography: { textAlign: 'center' } } } ).align, 'center' );
+	assert.equal( read( { align: 'left', style: { typography: { align: { text: 'center' } } } } ).align, 'center' );
 	assert.deepEqual( read( { lock: { move: true } } ).locked, { move: true } );
 	assert.deepEqual( read( { lock: { remove: true } } ).locked, { remove: true } );
 	assert.equal( read( { lock: 1.5 } ).lock, 1.5, 'the number is the ratio an element keeps' );

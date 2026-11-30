@@ -8,7 +8,7 @@ Status: accepted (0.40). 0.71 of the plugin is the first version of the format: 
 - **What is the default is not written:** `mode` `start`, `modeStart` and `modeEnd` `0px`, `reference` `page`, `verticalAlign` `top`; a text's font size 16 pt, line height 1.5 and weight 400; and the font the host says is its default (`defaultFont` option). A layout that says nothing but defaults is a box: `start` and size.
 - **A block with an anchor does not write its box** (`start`, and the size of a box): it is what the anchor came to. `inline.start` / `block.start` and the box's size are only for a block with no anchor.
 - The draw's own defaults for a text become **16 pt and 1.5** (`DEFAULT_FONT_SIZE`, `DEFAULT_LINE_HEIGHT`, `DEFAULT_FONT_WEIGHT`; PHP `Text::DEFAULT_*`), in the line box, the Auto height and the drawing.
-- `verticalAlign` is `style.typography.verticalAlign` (0009 said a block attribute of its own).
+- `verticalAlign` is `style.typography.align.vertical` (0009 said a block attribute of its own; 0012 says `align { text, vertical }`).
 - `style` stays as it is: `style.typography`, `style.color`, `style.border`, `style.spacing`, `style.dimensions`.
 
 ## Consequences

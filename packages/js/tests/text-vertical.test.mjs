@@ -9,8 +9,8 @@ test( 'the vertical position of a text is an attribute of its own, next to its t
 	for ( const c of cases.markup ) {
 		const attrs = toAttrs( c.element );
 		assert.equal( attrs.verticalAlign, undefined, 'it is not an attribute of its own' );
-		assert.equal( attrs.style?.typography?.verticalAlign, c.verticalAlign, JSON.stringify( c.element ) );
-		assert.equal( attrs.style?.typography?.textAlign, c.textAlign );
+		assert.equal( attrs.style?.typography?.align?.vertical, c.verticalAlign, JSON.stringify( c.element ) );
+		assert.equal( attrs.style?.typography?.align?.text, c.textAlign );
 		const back = fromAttrs( attrs, undefined, false, 'text' );
 		assert.equal( back.verticalAlign, c.verticalAlign );
 		assert.equal( back.align, c.element.align );

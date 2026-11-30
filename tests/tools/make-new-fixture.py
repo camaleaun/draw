@@ -85,10 +85,10 @@ def attrs(el):
         elif key == 'align':
             if t == 'group':
                 continue
-            style(out, 'typography', 'textAlign', value)
+            style(out, 'typography', 'align', 'text', value)
         elif key == 'verticalAlign':
             if value in ('center', 'bottom'):
-                style(out, 'typography', 'verticalAlign', value)
+                style(out, 'typography', 'align', 'vertical', value)
         elif key == 'upper':
             style(out, 'typography', 'textTransform', 'uppercase')
         elif key == 'color':

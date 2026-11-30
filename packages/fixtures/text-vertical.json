@@ -1,5 +1,5 @@
 {
-	"$comment": "A text with a height has a vertical position of its content: verticalAlign top (none), center or bottom. It is written as an attribute of its own next to style.typography.textAlign, and the content is moved down by (height - the lines) times 0, 0.5 or 1; it never moves up. Read and written the same in PHP and TypeScript.",
+	"$comment": "A text with a height has a vertical position of its content: verticalAlign top (none), center or bottom. It is written as style.typography.align.vertical, next to style.typography.align.text (decision 0012), and the content is moved down by (height - the lines) times 0, 0.5 or 1; it never moves up. Read and written the same in PHP and TypeScript.",
 	"markup": [
 		{
 			"element": {

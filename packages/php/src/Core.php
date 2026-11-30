@@ -1,6 +1,6 @@
 <?php
 /**
- * The attributes of an element as a core block says them: `style.typography` (fontSize, lineHeight, letterSpacing, fontWeight, textAlign, textTransform), `style.color` (text, background),
+ * The attributes of an element as a core block says them: `style.typography` (fontSize, lineHeight, letterSpacing, fontWeight, align { text, vertical }, textTransform), `style.color` (text, background),
  * `style.border`, `style.spacing`, `fontFamily`, `lock: { move, remove }`, `metadata`, `anchor`, and every length with its unit (`"13px"`, `"0px"`). This reads them as the names the file used
  * before (`Names` takes it from there), so both forms are read with the same code; a key of the new form wins over the old one.
  *
@@ -324,8 +324,10 @@ final class Core {
 		$set( 'size', isset( $typography['fontSize'] ) ? self::size_from( $typography['fontSize'] ) : null );
 		$set( 'lineHeight', isset( $typography['lineHeight'] ) ? self::numeric( $typography['lineHeight'] ) : null );
 		$set( 'letterSpacing', isset( $typography['letterSpacing'] ) ? self::size_from( $typography['letterSpacing'] ) : null );
-		$set( 'align', $typography['textAlign'] ?? null );
-		$set( 'verticalAlign', $typography['verticalAlign'] ?? null );
+		// The text's alignment: `style.typography.align { text, vertical }` (docs/decisions/0012).
+		$alignment = self::is_map( $typography['align'] ?? null ) ? $typography['align'] : array();
+		$set( 'align', $alignment['text'] ?? null );
+		$set( 'verticalAlign', $alignment['vertical'] ?? null );
 		if ( 'uppercase' === ( $typography['textTransform'] ?? null ) ) {
 			$out['upper'] = true;
 		}
@@ -356,8 +358,8 @@ final class Core {
 			unset( $out['arrange'] );
 			$out = array_merge( $out, self::arrange_from( $layout ) );
 		}
-		if ( 'verification' === $type && isset( $typography['textAlign'] ) ) {
-			$out['align'] = $typography['textAlign'];
+		if ( 'verification' === $type && self::is_map( $typography['align'] ?? null ) && isset( $typography['align']['text'] ) ) {
+			$out['align'] = $typography['align']['text'];
 		}
 		if ( isset( $spacing['blockGap'] ) ) {
 			$out['gap'] = self::length_pt( $spacing['blockGap'] );
@@ -623,11 +625,11 @@ final class Core {
 			} elseif ( 'letterSpacing' === $key ) {
 				$typography['letterSpacing'] = self::pt( $value );
 			} elseif ( 'align' === $key && ! $is_group ) {
-				$typography['textAlign'] = $value;
+				$typography['align'] = array( 'text' => $value ) + ( isset( $typography['align']['vertical'] ) ? array( 'vertical' => $typography['align']['vertical'] ) : array() );
 			} elseif ( 'verticalAlign' === $key && ! $is_group ) {
 				// The vertical position of the content of a text with a height; top is the default: not written.
 				if ( 'center' === $value || 'bottom' === $value ) {
-					$typography['verticalAlign'] = $value;
+					$typography['align'] = ( isset( $typography['align']['text'] ) ? array( 'text' => $typography['align']['text'] ) : array() ) + array( 'vertical' => $value );
 				}
 			} elseif ( 'upper' === $key ) {
 				if ( $value ) {

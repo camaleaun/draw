@@ -201,7 +201,7 @@ final class DesignTest extends TestCase {
 		$this->assertSame( '4.4mm', $read( array( 'style' => array( 'typography' => array( 'fontSize' => '4.4mm' ) ) ) )['size'] );
 		$this->assertSame( 13, $read( array( 'size' => 13 ) )['size'] );
 		$this->assertSame( 13, $read( array( 'size' => 9, 'style' => array( 'typography' => array( 'fontSize' => '13pt' ) ) ) )['size'], 'The new form wins.' );
-		$this->assertSame( 'center', $read( array( 'align' => 'left', 'style' => array( 'typography' => array( 'textAlign' => 'center' ) ) ) )['align'] );
+		$this->assertSame( 'center', $read( array( 'align' => 'left', 'style' => array( 'typography' => array( 'align' => array( 'text' => 'center' ) ) ) ) )['align'] );
 		$this->assertSame( array( 'move' => true ), $read( array( 'lock' => array( 'move' => true ) ) )['locked'] );
 		$this->assertSame( array( 'remove' => true ), $read( array( 'lock' => array( 'remove' => true ) ) )['locked'] );
 		$this->assertSame( 1.5, $read( array( 'lock' => 1.5 ) )['lock'] );

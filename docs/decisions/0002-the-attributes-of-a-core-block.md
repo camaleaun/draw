@@ -16,7 +16,7 @@ text editor, or read by a person, looked like nothing else in the block editor.
   `Clean`, the renderer and the editor use keeps `w`, `h`, `size`, `weight`, `font`.
 - **Both forms are read** with the same code (0.26), and a key of the new form wins over the old one. 0.27 writes the new form. A file is rewritten in it the next time it is saved; there is no migration.
 - A font is written as its slug when the host says it has the font (`fonts` option: `cert-sans` is `CertSans`), and as the name as written otherwise; the slug is read as the name of the host's font it matches.
-- The text alignment is only `style.typography.textAlign` (a top-level `align` of core means the alignment of the block, and a group's `align` is the other axis of its `arrange`).
+- The text alignment is only `style.typography.align.text` (0012; it was `style.typography.textAlign`) (a top-level `align` of core means the alignment of the block, and a group's `align` is the other axis of its `arrange`).
 - A group says its layout in `arrange` (the object core's layout has: `type`, `orientation`, `justifyContent`, `verticalAlignment`, `columnCount`), not in `layout`, which holds the anchors.
 - The tests read `tests/golden/markup/*.old.html` (what 0.25 wrote) and `*.new.html` (made by `tests/tools/make-new-fixture.py` from the table, not by the package) in both twins.
 

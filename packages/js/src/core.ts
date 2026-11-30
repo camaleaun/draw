@@ -1,5 +1,5 @@
 /**
- * The attributes of an element as a core block says them: `style.typography` (fontSize, lineHeight, letterSpacing, fontWeight, textAlign, textTransform), `style.color` (text, background),
+ * The attributes of an element as a core block says them: `style.typography` (fontSize, lineHeight, letterSpacing, fontWeight, align { text, vertical }, textTransform), `style.color` (text, background),
  * `style.border`, `style.spacing`, `fontFamily`, `lock: { move, remove }`, `metadata`, `anchor`, and every length with its unit (`"13px"`, `"0px"`). This reads them as the names the file used
  * before (`names.ts` takes it from there), so both forms are read with the same code; a key of the new form wins over the old one.
  *
@@ -237,8 +237,10 @@ export function fromCore( blockAttrs: Attrs, type: string, fonts?: string[] ): A
 	set( 'size', sizeFrom( typography.fontSize ) );
 	set( 'lineHeight', numeric( typography.lineHeight ) );
 	set( 'letterSpacing', spacingFrom( typography.letterSpacing ) );
-	set( 'align', typography.textAlign );
-	set( 'verticalAlign', typography.verticalAlign );
+	// The text's alignment: `style.typography.align { text, vertical }` (docs/decisions/0012).
+	const alignment: Attrs = isObject( typography.align ) ? typography.align : {};
+	set( 'align', alignment.text );
+	set( 'verticalAlign', alignment.vertical );
 	if ( typography.textTransform === 'uppercase' ) {
 		out.upper = true;
 	}
@@ -269,8 +271,8 @@ export function fromCore( blockAttrs: Attrs, type: string, fonts?: string[] ): A
 		delete out.arrange;
 		Object.assign( out, arrangeFrom( layout ) );
 	}
-	if ( type === 'verification' && typography.textAlign !== undefined ) {
-		out.align = typography.textAlign;
+	if ( type === 'verification' && isObject( typography.align ) && typography.align.text !== undefined ) {
+		out.align = typography.align.text;
 	}
 	if ( spacing.blockGap !== undefined ) {
 		out.gap = lengthPt( spacing.blockGap );
@@ -449,11 +451,11 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 		} else if ( key === 'letterSpacing' ) {
 			typography.letterSpacing = pt( value );
 		} else if ( key === 'align' && ! group ) {
-			typography.textAlign = value;
+			typography.align = { text: value, ...( isObject( typography.align ) && typography.align.vertical !== undefined ? { vertical: typography.align.vertical } : {} ) };
 		} else if ( key === 'verticalAlign' && ! group ) {
 			// The vertical position of the content of a text with a height; top is the default: not written.
 			if ( value === 'center' || value === 'bottom' ) {
-				typography.verticalAlign = value;
+				typography.align = { ...( isObject( typography.align ) && typography.align.text !== undefined ? { text: typography.align.text } : {} ), vertical: value };
 			}
 		} else if ( key === 'upper' ) {
 			if ( value ) {

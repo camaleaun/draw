@@ -111,7 +111,7 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 | text `runs`, `variants` | `text` (`[[field]]`, `**bold**`, `*italic*`), `textVariants: [ { "pt_BR": "…", "es_ES": "…" } ]` (an object a language is read too) |
 | `font`, `weight` | `fontFamily` (the slug of a font the host has, else the name as written; `fonts` option), `style.typography.fontWeight` (not written when it is 400) |
 | `size` | `style.typography.fontSize`: `"13px"`, another unit as written (`"4.4mm"`); read `"13pt"` is 13 too (a file writes px) |
-| `lh`, `ls`, `align`, `upper` | `style.typography.lineHeight` (a number, or `1.4lh`, is written `"1.4"`: a multiplier has no unit; `em`, `%` and lengths stay), `.letterSpacing`, `.textAlign`, `.textTransform: "uppercase"` |
+| `lh`, `ls`, `align`, `upper` | `style.typography.lineHeight` (a number, or `1.4lh`, is written `"1.4"`: a multiplier has no unit; `em`, `%` and lengths stay), `.letterSpacing`, `.align.text` (`left`, `center`, `right`), `.textTransform: "uppercase"` |
 | `color`, `fit`, `min` | `style.color.text`, `fitText`, `minFontSize` |
 | `fill`, `stroke`, `strokeWidth`, `dash`, `radius` | `style.color.background`, `style.border.color`, `.width`, `.style`, `.radius` (one length, or `{ topLeft, topRight, bottomRight, bottomLeft }`) |
 | group `arrange`, `justify`, `align`, `columns` | `arrange: { type: "flex", orientation, justifyContent, verticalAlignment }` or `{ type: "grid", columnCount }` (the main axis of a row is horizontal, of a stack vertical) |
@@ -152,7 +152,7 @@ A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / 
 
 ### The vertical position of a text with a height (0.39)
 
-A text with a height (Fixed) may say where its content goes in the box: `verticalAlign` `center` or `bottom` (top, the default, is not written). It is `style.typography.verticalAlign`, next to `style.typography.textAlign`, which is the horizontal one: together they are the content position of a Cover block. The content moves down by the room the lines leave times 0, 0.5 or 1 (`textVerticalOffset()` / `Text::vertical_offset()`, decision 0009), and never up. A text with no height has no room, so nothing moves.
+A text with a height (Fixed) may say where its content goes in the box: `verticalAlign` `center` or `bottom` (top, the default, is not written). It is `style.typography.align.vertical`, next to `style.typography.align.text`, which is the horizontal one: together they are `style.typography.align { text, vertical }` (decision 0012). The content moves down by the room the lines leave times 0, 0.5 or 1 (`textVerticalOffset()` / `Text::vertical_offset()`, decision 0009), and never up. A text with no height has no room, so nothing moves.
 
 ### Key order
 

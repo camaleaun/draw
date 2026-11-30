@@ -18,8 +18,8 @@ final class TextVerticalTest extends TestCase {
 		foreach ( $this->cases()['markup'] as $case ) {
 			$attrs = Names::to_attrs( $case['element'] );
 			$this->assertArrayNotHasKey( 'verticalAlign', $attrs, 'it is not an attribute of its own' );
-			$this->assertSame( $case['verticalAlign'] ?? null, $attrs['style']['typography']['verticalAlign'] ?? null );
-			$this->assertSame( $case['textAlign'] ?? null, $attrs['style']['typography']['textAlign'] ?? null );
+			$this->assertSame( $case['verticalAlign'] ?? null, $attrs['style']['typography']['align']['vertical'] ?? null );
+			$this->assertSame( $case['textAlign'] ?? null, $attrs['style']['typography']['align']['text'] ?? null );
 			$back = Names::from_attrs( $attrs, null, false, 'text' );
 			$this->assertSame( $case['verticalAlign'] ?? null, $back['verticalAlign'] ?? null );
 		}
