@@ -24,6 +24,10 @@ final class Svg {
 			if ( 1 === preg_match( '/^\s*(-?\d*\.?\d+)\s*%\s*$/', $value, $m ) ) {
 				return max( 0.0, min( (float) $m[1], 50.0 ) ) / 100 * min( $w, $h );
 			}
+			// A length in rem is 16 points for each (the CSS default); the corner is cut to half the shorter side when it is drawn.
+			if ( 1 === preg_match( '/^\s*(-?\d*\.?\d+)\s*rem\s*$/i', $value, $m ) ) {
+				return max( 0.0, (float) $m[1] ) * 16.0;
+			}
 
 			return 0.0;
 		}

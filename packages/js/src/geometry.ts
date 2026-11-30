@@ -236,13 +236,18 @@ export function placed< T extends Placeable >( stored: T, b: Box, page: PageBox,
 
 
 /**
- * A corner radius in points: a number is points, "25%" is that share of the shorter side (0 to 50%: 50% makes a pill or a circle). Anything else is 0.
+ * A corner radius in points: a number is points, "25%" is that share of the shorter side (0 to 50%: 50% makes a pill or a circle), "2rem" is 16 points for each rem
+ * (the CSS default: a page has no root font size; a radius larger than half the shorter side is cut to it when the corner is drawn). Anything else is 0.
  * The same as Svg::radius() in PHP.
  */
+export const REM = 16;
 export function radiusPt( value: number | string | undefined, w: number, h: number ): number {
 	if ( typeof value === 'string' ) {
-		const m = /^\s*(-?\d*\.?\d+)\s*%\s*$/.exec( value );
-		return m ? ( Math.max( 0, Math.min( Number( m[ 1 ] ), 50 ) ) / 100 ) * Math.min( w, h ) : 0;
+		const m = /^\s*(-?\d*\.?\d+)\s*(%|rem)\s*$/i.exec( value );
+		if ( ! m ) {
+			return 0;
+		}
+		return m[ 2 ] === '%' ? ( Math.max( 0, Math.min( Number( m[ 1 ] ), 50 ) ) / 100 ) * Math.min( w, h ) : Math.max( 0, Number( m[ 1 ] ) ) * REM;
 	}
 	return typeof value === 'number' && Number.isFinite( value ) ? value : 0;
 }
