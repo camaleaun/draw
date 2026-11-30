@@ -413,7 +413,7 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 			out.textVariants = [ value ];
 		} else if ( key === 'font' ) {
 			// The font the host says is its default is not written (decision 0010).
-			if ( value !== defaultFont || defaultFont === undefined ) {
+			if ( value !== '' && ( value !== defaultFont || defaultFont === undefined ) ) {
 				out.fontFamily = typeof value === 'string' && fonts?.includes( value ) ? slug( value ) : value;
 			}
 		} else if ( key === 'weight' ) {

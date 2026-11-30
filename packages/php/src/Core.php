@@ -588,7 +588,7 @@ final class Core {
 				$out['textVariants'] = array( $value );
 			} elseif ( 'font' === $key ) {
 				// The font the host says is its default is not written (decision 0010).
-				if ( null === $default_font || $value !== $default_font ) {
+				if ( '' !== $value && ( null === $default_font || $value !== $default_font ) ) {
 					$out['fontFamily'] = is_string( $value ) && is_array( $fonts ) && in_array( $value, $fonts, true ) ? self::slug( $value ) : $value;
 				}
 			} elseif ( 'weight' === $key ) {
