@@ -307,3 +307,14 @@ test( 'the same design written with its keys in another order gives the same byt
 	const b = { elements: [ { fill: '#fff', h: 10, w: 10, y: 6, x: 5, id: 'r', type: 'rect' } ], page: { h: 100, w: 100 } };
 	assert.equal( toMarkup( a ), toMarkup( b ) );
 } );
+
+test( 'the block of the paths of an svg is the one the host says (`blocks["svg-path"]`), and the draw one by default', () => {
+	const design = { page: { w: 100, h: 100 }, elements: [ { type: 'svg', id: 's', x: 0, y: 0, w: 24, h: 24, vw: 24, vh: 24, paths: [ { d: 'M0 0L10 10Z' }, { d: 'M1 1L5 5Z' } ] } ] };
+	const options = { blocks: { 'svg-path': 'events-certificates/certificate-path' } };
+	const markup = toMarkup( design, options );
+	assert.equal( ( markup.match( /wp:events-certificates\/certificate-path/g ) || [] ).length, 2 );
+	assert.ok( ! markup.includes( 'draw/svg-path' ) );
+	const back = fromMarkup( markup, options );
+	assert.deepEqual( back.elements[ 0 ].paths.map( ( p ) => p.d ), [ 'M0 0L10 10Z', 'M1 1L5 5Z' ] );
+	assert.ok( toMarkup( design ).includes( 'wp:draw/svg-path' ), 'by default it is the draw block' );
+} );

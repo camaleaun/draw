@@ -4,7 +4,7 @@
 |---|---|---|
 | `draw/frame` | The drawing: `width`, `height` (lengths) and `colors` (variable → color) | the shapes |
 | `draw/rect` `draw/ellipse` `draw/line` `draw/path` `draw/image` `draw/text` | a shape, with `x y w h` in points and its own attributes (`fill`, `stroke`, `text`, `src`…) | — |
-| `draw/svg` | a group drawn as a nested SVG (`vw`, `vh`, and `w`, `h` when it prefers a size) | `draw/svg-path` |
+| `draw/svg` | a group drawn as a nested SVG (`vw`, `vh`, and `w`, `h` when it prefers a size) | `draw/svg-path` (or the block the host says: `blocks: { 'svg-path': 'events-certificates/certificate-path' }`) |
 | `draw/group` | a box like `draw/rect` (`fill`, `stroke`, `strokeWidth`, `radius`, `corner`) that holds other shapes; they are placed from its top-left corner, and clipped to it only when `clip` is `true` | the shapes (any, but `-qr`, `-verification` and a signature; up to 3 groups deep, 300 elements in all) |
 | `draw/svg-path` | one filled path: `d`, `fill`, `rule` (written in that order; a stroke, or any other attribute, is not drawn and not written) | — |
 | `events-certificates/certificate` | the root of a certificate (page, colors, palette, sample…) | the shapes, `-qr`, `-verification`, `-back` |

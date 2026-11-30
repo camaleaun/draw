@@ -72,7 +72,7 @@ function blocks( elements: unknown, o: Resolved ): Block[] {
 		}
 		if ( kind === 'svg' && o.paths === 'inner' && Array.isArray( element.paths ) ) {
 			delete attrs.paths;
-			children = element.paths.map( ( path ) => ( { name: PATH, attrs: pathAttrs( isObject( path ) ? path : {} ), children: [] } ) );
+			children = element.paths.map( ( path ) => ( { name: o.blocks[ 'svg-path' ] ?? PATH, attrs: pathAttrs( isObject( path ) ? path : {} ), children: [] } ) );
 		}
 		if ( ! o.blocks[ special ] ) {
 			// A type this version does not know keeps its place as a generic block.
@@ -95,7 +95,7 @@ function element( block: Block, o: Resolved ): Attrs {
 		out.children = block.children.map( ( child ) => element( child, o ) );
 	}
 	if ( type === 'svg' && o.paths === 'inner' && out.markup === undefined ) {
-		out.paths = block.children.filter( ( child ) => child.name === PATH ).map( ( child ) => pathAttrs( child.attrs ) );
+		out.paths = block.children.filter( ( child ) => child.name === ( o.blocks[ 'svg-path' ] ?? PATH ) ).map( ( child ) => pathAttrs( child.attrs ) );
 	}
 	return out;
 }

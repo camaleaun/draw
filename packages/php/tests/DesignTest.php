@@ -496,4 +496,21 @@ final class DesignTest extends TestCase {
 		$b = array( 'elements' => array( array( 'fill' => '#fff', 'h' => 10, 'w' => 10, 'y' => 6, 'x' => 5, 'id' => 'r', 'type' => 'rect' ) ), 'page' => array( 'h' => 100, 'w' => 100 ) );
 		$this->assertSame( Design::to_markup( $a ), Design::to_markup( $b ) );
 	}
+
+	/**
+	 * The block of the paths of an svg is the one the host says (`blocks['svg-path']`), and the draw one by default.
+	 */
+	public function test_the_block_of_the_paths_is_the_one_the_host_says() {
+		$design  = array(
+			'page'     => array( 'w' => 100, 'h' => 100 ),
+			'elements' => array( array( 'type' => 'svg', 'id' => 's', 'x' => 0, 'y' => 0, 'w' => 24, 'h' => 24, 'vw' => 24, 'vh' => 24, 'paths' => array( array( 'd' => 'M0 0L10 10Z' ), array( 'd' => 'M1 1L5 5Z' ) ) ) ),
+		);
+		$options = array( 'blocks' => array( 'svg-path' => 'events-certificates/certificate-path' ) );
+		$markup  = Design::to_markup( $design, $options );
+		$this->assertSame( 2, substr_count( $markup, 'wp:events-certificates/certificate-path' ) );
+		$this->assertStringNotContainsString( 'draw/svg-path', $markup );
+		$back = Design::from_markup( $markup, $options );
+		$this->assertSame( array( 'M0 0L10 10Z', 'M1 1L5 5Z' ), array_column( $back['elements'][0]['paths'], 'd' ) );
+		$this->assertStringContainsString( 'wp:draw/svg-path', Design::to_markup( $design ) );
+	}
 }

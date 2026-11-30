@@ -9,7 +9,7 @@
  * A text is written as text (`text`: `Dear [name], *welcome*`; `Runs`), and read back as runs: the keys that are fields come as the `fields` option.
  *
  * That is the default, the native way of the blocks. A second argument changes it (the same for both directions):
- *   - `blocks`:   the block of a type, over the defaults (`array( 'svg' => 'events-certificates/certificate-svg' )`);
+ *   - `blocks`:   the block of a type, over the defaults (`array( 'svg' => 'events-certificates/certificate-svg' )`); `svg-path` is the block of the paths of an SVG (`draw/svg-path`);
  *   - `fallback`: the block that keeps the elements of a type this version does not know (`draw/element` by default);
  *   - `paths`:    `inner` (default: one `draw/svg-path` inner block for each path) or `attribute` (the SVG is one block with the
  *   - `names`:    the default names a host adds (by type or `type:slot`), not written in a file (`array( 'signature' => 'Signature' )`);
@@ -220,7 +220,7 @@ final class Design {
 				unset( $attrs['paths'] );
 				foreach ( $element['paths'] as $path ) {
 					$children[] = array(
-						'name'     => self::PATH,
+						'name'     => $options['blocks']['svg-path'] ?? self::PATH,
 						'attrs'    => self::path_attrs( is_array( $path ) ? $path : array() ),
 						'children' => array(),
 					);
@@ -302,7 +302,7 @@ final class Design {
 		if ( 'svg' === $type && 'inner' === $options['paths'] && ! isset( $element['markup'] ) ) {
 			$element['paths'] = array();
 			foreach ( $block['children'] as $path ) {
-				if ( self::PATH === $path['name'] ) {
+				if ( ( $options['blocks']['svg-path'] ?? self::PATH ) === $path['name'] ) {
 					$element['paths'][] = self::path_attrs( $path['attrs'] );
 				}
 			}
