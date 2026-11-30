@@ -239,10 +239,17 @@ final class Core {
 
 		// What every element has.
 		if ( self::is_map( $out['lock'] ?? null ) ) {
+			// The lock is `lock { move, remove }`; the model keeps `locked { move?, remove? }`, with only what is true (nothing when neither).
 			$lock = $out['lock'];
 			unset( $out['lock'] );
-			if ( ! empty( $lock['move'] ) || ! empty( $lock['remove'] ) ) {
-				$out['locked'] = true;
+			$locked = array_filter(
+				array(
+					'move'   => ! empty( $lock['move'] ) ? true : null,
+					'remove' => ! empty( $lock['remove'] ) ? true : null,
+				)
+			);
+			if ( $locked ) {
+				$out['locked'] = $locked;
 			}
 		}
 		if ( isset( $dimensions['aspectRatio'] ) ) {
@@ -530,11 +537,15 @@ final class Core {
 			} elseif ( 'attachment' === $key ) {
 				$out['id'] = $value;
 			} elseif ( 'locked' === $key ) {
-				if ( $value ) {
-					$out['lock'] = array(
-						'move'   => true,
-						'remove' => true,
-					);
+				// A boolean is no lock: only `{ move?, remove? }` is written (nothing wrote the boolean before 0.71).
+				$lock = is_array( $value ) ? array_filter(
+					array(
+						'move'   => ! empty( $value['move'] ) ? true : null,
+						'remove' => ! empty( $value['remove'] ) ? true : null,
+					)
+				) : array();
+				if ( $lock ) {
+					$out['lock'] = $lock;
 				}
 			} elseif ( 'lock' === $key ) {
 				$dimensions['aspectRatio'] = is_int( $value ) || is_float( $value ) ? self::num_text( $value ) : (string) $value;

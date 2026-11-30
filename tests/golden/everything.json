@@ -31,7 +31,7 @@
 			"y": 0,
 			"w": 473.5,
 			"h": 54,
-			"locked": true,
+			"locked": { "move": true, "remove": true },
 			"layout": {
 				"h": {
 					"mode": "stretch",

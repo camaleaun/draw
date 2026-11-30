@@ -296,9 +296,19 @@ final class Clean {
 				$out[ $key ] = $number;
 			}
 		}
-		foreach ( array( 'locked', 'hidden' ) as $flag ) {
-			if ( ! empty( $element[ $flag ] ) ) {
-				$out[ $flag ] = true;
+		if ( ! empty( $element['hidden'] ) ) {
+			$out['hidden'] = true;
+		}
+		// The lock is `{ move, remove }`: only those two, only when true; a boolean or anything else is no lock.
+		if ( is_array( $element['locked'] ?? null ) ) {
+			$locked = array_filter(
+				array(
+					'move'   => ! empty( $element['locked']['move'] ) ? true : null,
+					'remove' => ! empty( $element['locked']['remove'] ) ? true : null,
+				)
+			);
+			if ( $locked ) {
+				$out['locked'] = $locked;
 			}
 		}
 		if ( is_array( $element['layout'] ?? null ) && $this->clean_layout( $element['layout'] ) ) {

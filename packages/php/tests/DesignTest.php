@@ -203,8 +203,8 @@ final class DesignTest extends TestCase {
 		$this->assertSame( 13, $read( array( 'size' => 13 ) )['size'] );
 		$this->assertSame( 13, $read( array( 'size' => 9, 'style' => array( 'typography' => array( 'fontSize' => '13pt' ) ) ) )['size'], 'The new form wins.' );
 		$this->assertSame( 'center', $read( array( 'align' => 'left', 'style' => array( 'typography' => array( 'textAlign' => 'center' ) ) ) )['align'] );
-		$this->assertTrue( $read( array( 'lock' => array( 'move' => true ) ) )['locked'] );
-		$this->assertTrue( $read( array( 'lock' => array( 'remove' => true ) ) )['locked'] );
+		$this->assertSame( array( 'move' => true ), $read( array( 'lock' => array( 'move' => true ) ) )['locked'] );
+		$this->assertSame( array( 'remove' => true ), $read( array( 'lock' => array( 'remove' => true ) ) )['locked'] );
 		$this->assertSame( 1.5, $read( array( 'lock' => 1.5 ) )['lock'] );
 		$this->assertSame( 1.5, $read( array( 'style' => array( 'dimensions' => array( 'aspectRatio' => '1.5' ) ) ) )['lock'] );
 		$this->assertSame( 28.3465, $read( array( 'inlineStart' => '10mm' ) )['x'] );

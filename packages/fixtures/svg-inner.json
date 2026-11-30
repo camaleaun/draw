@@ -1,0 +1,18 @@
+{
+	"$comment": "The paths of an svg block are inner blocks (draw/svg-path): only d, fill and rule are written, in that order; anything else on a path (stroke...) is dropped, in the file and when it is read. Read and written the same in PHP and TypeScript.",
+	"write": [
+		{
+			"element": { "id": "s1", "type": "svg", "w": 10, "h": 10, "vw": 10, "vh": 10, "paths": [ { "rule": "evenodd", "stroke": "#000000", "fill": "#ffffff", "d": "M0 0L10 10Z" }, { "d": "M1 1Z", "strokeWidth": 2 } ] },
+			"children": [
+				"<!-- wp:draw/svg-path {\"d\":\"M0 0L10 10Z\",\"fill\":\"#ffffff\",\"rule\":\"evenodd\"} /-->",
+				"<!-- wp:draw/svg-path {\"d\":\"M1 1Z\"} /-->"
+			]
+		}
+	],
+	"read": [
+		{
+			"markup": "<!-- wp:draw/svg {\"height\":\"10pt\",\"viewBox\":\"0 0 10 10\",\"width\":\"10pt\"} -->\n<!-- wp:draw/svg-path {\"stroke\":\"#000000\",\"d\":\"M0 0L10 10Z\",\"fill\":\"#ffffff\"} /-->\n<!-- /wp:draw/svg -->",
+			"paths": [ { "d": "M0 0L10 10Z", "fill": "#ffffff" } ]
+		}
+	]
+}

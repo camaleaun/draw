@@ -6,7 +6,7 @@
 | `draw/rect` `draw/ellipse` `draw/line` `draw/path` `draw/image` `draw/text` | a shape, with `x y w h` in points and its own attributes (`fill`, `stroke`, `text`, `src`…) | — |
 | `draw/svg` | a group drawn as a nested SVG (`vw`, `vh`, and `w`, `h` when it prefers a size) | `draw/svg-path` |
 | `draw/group` | a box like `draw/rect` (`fill`, `stroke`, `strokeWidth`, `radius`, `corner`) that holds other shapes; they are placed from its top-left corner, and clipped to it only when `clip` is `true` | the shapes (any, but `-qr`, `-verification` and a signature; up to 3 groups deep, 300 elements in all) |
-| `draw/svg-path` | one filled path: `d`, `fill`, `rule` | — |
+| `draw/svg-path` | one filled path: `d`, `fill`, `rule` (written in that order; a stroke, or any other attribute, is not drawn and not written) | — |
 | `events-certificates/certificate` | the root of a certificate (page, colors, palette, sample…) | the shapes, `-qr`, `-verification`, `-back` |
 
 A shape can only be inside a frame, or a group in one (the editor enforces it, and the plugin draws nothing for a shape that is not in one).
@@ -101,7 +101,7 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 |---|---|
 | `x`, `y`, `w`, `h`, `x1`…`y2`, `qr` | `inlineStart`, `blockStart`, `width`, `height`, `x1`…`y2`, `qr`, each with its unit: `"0pt"`, `"473.5pt"` (read: pt, px, mm, cm, in, or a number of points) |
 | `layout.h`, `layout.v`, `layout.ref` | `layout.horizontal`, `layout.vertical`, `layout.reference` |
-| `locked` | `lock: { move, remove }` (read: either one is `locked`) |
+| `locked: { move?, remove? }` | `lock: { move, remove }`, only what is true; the model keeps `locked` with the same two keys (nothing when neither is true; a boolean is no lock) |
 | `lock` (a number: the ratio kept) | `style.dimensions.aspectRatio` |
 | `name`, `hidden` | `metadata.name`, `metadata.blockVisibility: false` |
 | an `id` that means something | `anchor` (an id that only counts is not written) |

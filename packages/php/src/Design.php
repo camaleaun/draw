@@ -221,7 +221,7 @@ final class Design {
 				foreach ( $element['paths'] as $path ) {
 					$children[] = array(
 						'name'     => self::PATH,
-						'attrs'    => is_array( $path ) ? $path : array(),
+						'attrs'    => self::path_attrs( is_array( $path ) ? $path : array() ),
 						'children' => array(),
 					);
 				}
@@ -243,6 +243,23 @@ final class Design {
 		}
 
 		return $blocks;
+	}
+
+	/**
+	 * The attributes of a path block: only `d`, `fill` and `rule`, in that order (a stroke, or anything else, is not drawn and not written).
+	 *
+	 * @param array<string, mixed> $path Attributes.
+	 * @return array<string, mixed>
+	 */
+	private static function path_attrs( array $path ) {
+		$out = array();
+		foreach ( array( 'd', 'fill', 'rule' ) as $key ) {
+			if ( isset( $path[ $key ] ) ) {
+				$out[ $key ] = $path[ $key ];
+			}
+		}
+
+		return $out;
 	}
 
 	/**
@@ -286,7 +303,7 @@ final class Design {
 			$element['paths'] = array();
 			foreach ( $block['children'] as $path ) {
 				if ( self::PATH === $path['name'] ) {
-					$element['paths'][] = $path['attrs'];
+					$element['paths'][] = self::path_attrs( $path['attrs'] );
 				}
 			}
 		}

@@ -48,6 +48,9 @@ const resolve = ( options: Options = {} ): Resolved => ( {
 
 const isObject = ( value: unknown ): value is Attrs => !! value && typeof value === 'object' && ! Array.isArray( value );
 
+/** The attributes of a path block: only `d`, `fill` and `rule`, in that order (a stroke, or anything else, is not drawn and not written). */
+const pathAttrs = ( path: Attrs ): Attrs => Object.fromEntries( [ 'd', 'fill', 'rule' ].filter( ( key ) => path[ key ] !== undefined && path[ key ] !== null ).map( ( key ) => [ key, path[ key ] ] ) );
+
 function blocks( elements: unknown, o: Resolved ): Block[] {
 	const out: Block[] = [];
 	for ( const element of Array.isArray( elements ) ? elements : [] ) {
@@ -69,7 +72,7 @@ function blocks( elements: unknown, o: Resolved ): Block[] {
 		}
 		if ( kind === 'svg' && o.paths === 'inner' && Array.isArray( element.paths ) ) {
 			delete attrs.paths;
-			children = element.paths.map( ( path ) => ( { name: PATH, attrs: isObject( path ) ? path : {}, children: [] } ) );
+			children = element.paths.map( ( path ) => ( { name: PATH, attrs: pathAttrs( isObject( path ) ? path : {} ), children: [] } ) );
 		}
 		if ( ! o.blocks[ special ] ) {
 			// A type this version does not know keeps its place as a generic block.
@@ -92,7 +95,7 @@ function element( block: Block, o: Resolved ): Attrs {
 		out.children = block.children.map( ( child ) => element( child, o ) );
 	}
 	if ( type === 'svg' && o.paths === 'inner' && out.markup === undefined ) {
-		out.paths = block.children.filter( ( child ) => child.name === PATH ).map( ( child ) => child.attrs );
+		out.paths = block.children.filter( ( child ) => child.name === PATH ).map( ( child ) => pathAttrs( child.attrs ) );
 	}
 	return out;
 }

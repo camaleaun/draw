@@ -127,8 +127,9 @@ export function fromCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs 
 	if ( isObject( out.lock ) ) {
 		const lock = out.lock;
 		delete out.lock;
+		// The lock is `lock { move, remove }`; the model keeps `locked { move?, remove? }`, with only what is true (nothing when neither).
 		if ( lock.move || lock.remove ) {
-			out.locked = true;
+			out.locked = { ...( lock.move ? { move: true } : {} ), ...( lock.remove ? { remove: true } : {} ) };
 		}
 	}
 	if ( dimensions.aspectRatio !== undefined ) {
@@ -332,8 +333,9 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
 		} else if ( key === 'attachment' ) {
 			out.id = value;
 		} else if ( key === 'locked' ) {
-			if ( value ) {
-				out.lock = { move: true, remove: true };
+			// A boolean is no lock: only `{ move?, remove? }` is written (nothing wrote the boolean before 0.71).
+			if ( isObject( value ) && ( value.move || value.remove ) ) {
+				out.lock = { ...( value.move ? { move: true } : {} ), ...( value.remove ? { remove: true } : {} ) };
 			}
 		} else if ( key === 'lock' ) {
 			dimensions.aspectRatio = typeof value === 'number' ? String( round8( value ) ) : String( value );

@@ -1,0 +1,28 @@
+{
+	"$comment": "The lock of a block, as the core says it: lock { move, remove }. The model keeps locked { move?: true, remove?: true } (nothing when neither). Read by fromCore / from_core and written by toCore / to_core: the same here and in PHP.",
+	"read": [
+		{ "attrs": { "lock": { "move": true, "remove": true } }, "model": { "locked": { "move": true, "remove": true } } },
+		{ "attrs": { "lock": { "move": true } }, "model": { "locked": { "move": true } } },
+		{ "attrs": { "lock": { "remove": true } }, "model": { "locked": { "remove": true } } },
+		{ "attrs": { "lock": { "move": true, "remove": false } }, "model": { "locked": { "move": true } } },
+		{ "attrs": { "lock": { "move": false, "remove": false } }, "model": {} },
+		{ "attrs": { "lock": {} }, "model": {} },
+		{ "attrs": {}, "model": {} }
+	],
+	"write": [
+		{ "model": { "locked": { "move": true, "remove": true } }, "attrs": { "lock": { "move": true, "remove": true } } },
+		{ "model": { "locked": { "move": true } }, "attrs": { "lock": { "move": true } } },
+		{ "model": { "locked": { "remove": true } }, "attrs": { "lock": { "remove": true } } },
+		{ "model": { "locked": {} }, "attrs": {} },
+		{ "model": { "locked": true }, "attrs": {}, "$comment": "a boolean is no lock: 0.71 is the first version, nothing wrote it before" },
+		{ "model": {}, "attrs": {} }
+	],
+	"clean": [
+		{ "element": { "locked": { "move": true, "remove": true } }, "locked": { "move": true, "remove": true } },
+		{ "element": { "locked": { "move": 1 } }, "locked": { "move": true } },
+		{ "element": { "locked": { "remove": "yes", "other": true } }, "locked": { "remove": true } },
+		{ "element": { "locked": { "move": false } }, "locked": null },
+		{ "element": { "locked": true }, "locked": null },
+		{ "element": {}, "locked": null }
+	]
+}
