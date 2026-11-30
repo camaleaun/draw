@@ -701,7 +701,14 @@ export function placeChildren< T extends Placeable & { hidden?: unknown; grow?: 
 	if ( group.arrange === 'row' || group.arrange === 'stack' || group.arrange === 'grid' ) {
 		// What is hidden in both places takes no room; what is hidden in one only (an object) is placed: the host says the place first (inContext).
 		const shown = children.filter( ( el ) => el.hidden !== true );
-		const boxes = flowBoxes( group, shown.map( ( el ) => ( { w: el.w || 0, h: el.h || ( el.type === 'text' ? textAutoHeight( el ) : 0 ), grow: el.grow } ) ) );
+		// The flow places by the size of what is in it. A block that says its size in its anchors (a center offset, from the end, a percentage: it has a layout and no `w` and `h`)
+		// has the size they say in the box of the group (resolve), so it is not 0 by 0.
+		const inner = { w: group.w, h: group.h, safe: 0 };
+		const sized = ( el: T ): T => ( ( el as { layout?: Layout } ).layout ? resolve( el, inner, { x: 0, y: 0, w: group.w, h: group.h } ) : el );
+		const boxes = flowBoxes( group, shown.map( ( el ) => {
+			const own = sized( el );
+			return { w: own.w || 0, h: own.h || ( own.type === 'text' ? textAutoHeight( own ) : 0 ), grow: el.grow };
+		} ) );
 		return children.map( ( el ) => {
 			const at = shown.indexOf( el );
 			return at < 0 ? el : { ...el, ...boxes[ at ] };

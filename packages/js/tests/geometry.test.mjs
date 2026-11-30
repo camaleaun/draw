@@ -128,6 +128,17 @@ test( 'inside a group an element is placed from the corner of the group, and anc
 } );
 
 
+test( 'a block anchored by a layout (a center offset, from the end, a percentage) has its size in a row, a stack or a grid: the flow does not make it 0 by 0', () => {
+	const group = { w: 300, h: 200, arrange: 'row', gap: 10 };
+	const anchored = { id: 'a', type: 'svg', layout: { ref: 'parent', h: { mode: 'center', start: '0px', size: '120px' }, v: { mode: 'end', end: '8px', size: '120px' } } };
+	const percent = { id: 'b', type: 'rect', layout: { ref: 'parent', h: { mode: 'start', start: '0px', size: '50%' }, v: { mode: 'start', start: '0px', size: '25%' } } };
+	const plain = { id: 'c', type: 'rect', x: 0, y: 0, w: 30, h: 40 };
+	const placed = placeChildren( group, [ anchored, percent, plain ] );
+	assert.deepEqual( placed.map( ( el ) => [ el.w, el.h ] ), [ [ 120, 120 ], [ 150, 50 ], [ 30, 40 ] ], 'each has the size its layout says, in the box of the group' );
+	assert.deepEqual( placed.map( ( el ) => el.x ), [ 0, 130, 290 ], 'and the flow puts them one after the other by those sizes' );
+	assert.ok( placed[ 0 ].layout, 'the anchors are still there (the flow decides the place)' );
+} );
+
 test( 'a row and a stack place what is in them one after the other, justified and aligned', () => {
 	const items = [ { w: 40, h: 10 }, { w: 60, h: 20 }, { w: 20, h: 30 } ];
 	const row = { w: 300, h: 100, arrange: 'row', gap: 10, padding: 5 };
