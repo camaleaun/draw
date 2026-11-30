@@ -459,11 +459,29 @@ final class Clean {
 							$out['radius'][] = (string) ( round( min( (float) $m[1], 50.0 ), 2 ) + 0 ) . '%';
 							continue;
 						}
+						// Or a length in rem (16 points each; the corner is cut to half the shorter side when it is drawn).
+						if ( is_string( $radius ) && 1 === preg_match( '/^\s*(-?\d*\.?\d+)\s*rem\s*$/i', $radius, $m ) ) {
+							$out['radius'][] = (float) $m[1] > 0 ? (string) ( round( min( (float) $m[1], 5000.0 ), 4 ) + 0 ) . 'rem' : 0;
+							continue;
+						}
 						$out['radius'][] = $this->clean_number( $radius, 0, 5000 ) ?? 0;
 					}
 				}
-				if ( in_array( $element['corner'] ?? '', array( 'round', 'scoop', 'bevel', 'notch', 'squircle' ), true ) ) {
+				// The shape of the corners: one for all of them, or an object by corner (only the corners that are not round, in the order of the corners).
+				$shapes = array( 'round', 'scoop', 'bevel', 'notch', 'squircle' );
+				if ( is_string( $element['corner'] ?? null ) && in_array( $element['corner'], $shapes, true ) ) {
 					$out['corner'] = $element['corner'];
+				} elseif ( is_array( $element['corner'] ?? null ) ) {
+					$by_corner = array();
+					foreach ( array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ) as $corner ) {
+						$shape = $element['corner'][ $corner ] ?? 'round';
+						if ( is_string( $shape ) && 'round' !== $shape && in_array( $shape, $shapes, true ) ) {
+							$by_corner[ $corner ] = $shape;
+						}
+					}
+					if ( $by_corner ) {
+						$out['corner'] = $by_corner;
+					}
 				}
 				if ( 'group' === $type ) {
 					// A group does not clip what is in it (it shows what goes out of its box), unless it says it does (only the exception is written).

@@ -217,6 +217,26 @@ final class CleanTest extends TestCase {
 		$this->assertSame( '#00000000', $rect['stroke'] );
 	}
 
+	public function test_a_corner_radius_may_be_a_length_in_rem() {
+		$design = array(
+			'page'     => array( 'width' => '100mm', 'height' => '100mm' ),
+			'elements' => array(
+				array( 'id' => 'r', 'type' => 'rect', 'x' => 0, 'y' => 0, 'w' => 10, 'h' => 10, 'radius' => array( 0, '1.5rem', '50rem', '-2rem' ) ),
+			),
+		);
+		$this->assertSame( array( 0, '1.5rem', '50rem', 0 ), $this->clean()->design( $design )['elements'][0]['radius'], 'A length in rem is kept as it is said; a negative one is 0.' );
+	}
+
+	public function test_a_corner_shape_is_one_for_all_corners_or_one_for_each() {
+		$shape = function ( $corner ) {
+			return $this->clean()->element( array( 'id' => 'r', 'type' => 'rect', 'x' => 0, 'y' => 0, 'w' => 10, 'h' => 10, 'corner' => $corner ) );
+		};
+		$this->assertSame( 'bevel', $shape( 'bevel' )['corner'] );
+		$this->assertArrayNotHasKey( 'corner', $shape( 'wavy' ) );
+		$this->assertSame( array( 'bottomRight' => 'scoop', 'bottomLeft' => 'notch' ), $shape( array( 'bottomLeft' => 'notch', 'bottomRight' => 'scoop', 'topLeft' => 'round', 'topRight' => 'wavy', 'center' => 'bevel' ) )['corner'], 'By corner: only the corners that are not round, in the order of the corners, and only the shapes there are.' );
+		$this->assertArrayNotHasKey( 'corner', $shape( array( 'topLeft' => 'round' ) ), 'All round says nothing.' );
+	}
+
 	private function group( $id, array $children = array(), array $more = array() ) {
 		return array(
 			'id'       => $id,

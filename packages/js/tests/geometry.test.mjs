@@ -93,6 +93,14 @@ test( 'a length is written back in the unit it was written in, to two decimals (
 	assert.equal( calc.h.start, '10px', 'a calc() becomes px' );
 } );
 
+test( 'each corner has its own shape: a shape for all, or an object by corner (a corner that is not named is round)', () => {
+	const all = rectPath( 0, 0, 100, 100, [ 10, 10, 10, 10 ], 'bevel' );
+	assert.equal( rectPath( 0, 0, 100, 100, [ 10, 10, 10, 10 ], { topLeft: 'bevel', topRight: 'bevel', bottomRight: 'bevel', bottomLeft: 'bevel' } ), all, 'the same shape in each corner is the shape for all' );
+	const mixed = rectPath( 0, 0, 100, 100, [ 10, 10, 10, 10 ], { bottomRight: 'bevel' } );
+	assert.equal( mixed, 'M0 10A10 10 0 0 1 10 0L90 0A10 10 0 0 1 100 10L100 90L90 100L10 100A10 10 0 0 1 0 90Z', 'only the bottom right is a bevel' );
+	assert.equal( rectPath( 0, 0, 100, 100, [ 10, 10, 10, 10 ], {} ), rectPath( 0, 0, 100, 100, [ 10, 10, 10, 10 ] ), 'an object that says nothing is round' );
+} );
+
 test( 'a corner radius is points or a percentage of the shorter side, 0 to 50%', () => {
 	assert.equal( radiusPt( 12, 100, 40 ), 12 );
 	assert.equal( radiusPt( '25%', 100, 40 ), 10 );

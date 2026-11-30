@@ -15,6 +15,11 @@ export type PageBox = { w: number; h: number; safe: number };
 export type Placeable = { type: string; x?: number; y?: number; w?: number; h?: number; vx?: number; vy?: number; vw?: number; vh?: number; layout?: Layout; lock?: number; ratio?: string; size?: unknown; lh?: number | string; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: unknown };
 
 export type CornerShape = 'round' | 'scoop' | 'bevel' | 'notch' | 'squircle';
+/** The shape of the corners: one for all of them, or one for each (a corner that is not named is round). */
+export type CornerShapes = CornerShape | Partial< Record< 'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft', CornerShape > >;
+const CORNER_NAMES = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ] as const;
+/** The shape of the corner `i` (top left, top right, bottom right, bottom left). */
+export const cornerShapeAt = ( shape: CornerShapes | undefined, i: number ): CornerShape => ( typeof shape === 'string' ? shape : shape?.[ CORNER_NAMES[ i ] ] ?? 'round' );
 export type SvgPath = { d: string; fill?: string; rule?: 'nonzero' | 'evenodd' };
 
 export type AxisMode = 'start' | 'center' | 'end' | 'stretch';
@@ -258,7 +263,7 @@ export function radiusPt( value: number | string | undefined, w: number, h: numb
  * draws exactly what the editor shows. Radii: [top-left, top-right,
  * bottom-right, bottom-left], clamped to half the shorter side.
  */
-export function rectPath( x: number, y: number, w: number, h: number, radius: Array< number | string > = [], shape: CornerShape = 'round' ): string {
+export function rectPath( x: number, y: number, w: number, h: number, radius: Array< number | string > = [], shape: CornerShapes = 'round' ): string {
 	const r = [ 0, 1, 2, 3 ].map( ( i ) => Math.max( 0, Math.min( radiusPt( radius[ i ], w, h ), w / 2, h / 2 ) ) );
 	const f = ( n: number ) => Math.round( n * 100 ) / 100;
 	// Corner points and the directions along the edges into and out of each corner.
@@ -277,7 +282,7 @@ export function rectPath( x: number, y: number, w: number, h: number, radius: Ar
 		if ( ! rr ) {
 			return;
 		}
-		switch ( shape ) {
+		switch ( cornerShapeAt( shape, i ) ) {
 			case 'scoop':
 				d += `A${ f( rr ) } ${ f( rr ) } 0 0 0 ${ f( end[ 0 ] ) } ${ f( end[ 1 ] ) }`;
 				break;
