@@ -105,7 +105,8 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 | `x1`, `y1`, `x2`, `y2`, `qr` | `inline1`, `block1`, `inline2`, `block2`, `qr`, each with its unit |
 | `locked: { move?, remove? }` | `lock: { move, remove }`, only what is true; the model keeps `locked` with the same two keys (nothing when neither is true; a boolean is no lock) |
 | `lock` (a number: the ratio kept) | `style.dimensions.aspectRatio` |
-| `name`, `hidden` | `metadata.name`, `metadata.blockVisibility: false` |
+| `name` | `metadata.name` |
+| `hidden: true` (hidden in the editor and in the published content), `hidden: { edit?: true, view?: true }` (in one of them) | `metadata.blockVisibility: false`; `{ editor: false }` or `{ published: false }` for one (both: `false`) |
 | an `id` that means something | `anchor` (an id that only counts is not written) |
 | text `runs`, `variants` | `text` (`[[field]]`, `**bold**`, `*italic*`), `textVariants: [ { "pt_BR": "…", "es_ES": "…" } ]` (an object a language is read too) |
 | `font`, `weight` | `fontFamily` (the slug of a font the host has, else the name as written; `fonts` option), `style.typography.fontWeight` (not written when it is 400) |

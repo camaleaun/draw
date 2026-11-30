@@ -1,0 +1,48 @@
+{
+	"$comment": "A block hidden in the editor, in the published content, or in both: metadata.blockVisibility. false is hidden everywhere, as the core says it (its PHP drops the block); an object says where: { editor: false } hides it in the editor, { published: false } in the published content (the core ignores keys it does not know). The model keeps hidden: true (both) or hidden: { edit?: true, view?: true }. Read by fromCore / from_core, written by toCore / to_core, cleaned by Clean, projected by inContext / in_context: the same here and in PHP.",
+	"read": [
+		{ "attrs": { "metadata": { "blockVisibility": false } }, "model": { "hidden": true } },
+		{ "attrs": { "metadata": { "blockVisibility": { "editor": false } } }, "model": { "hidden": { "edit": true } } },
+		{ "attrs": { "metadata": { "blockVisibility": { "published": false } } }, "model": { "hidden": { "view": true } } },
+		{ "attrs": { "metadata": { "blockVisibility": { "editor": false, "published": false } } }, "model": { "hidden": true } },
+		{ "attrs": { "metadata": { "blockVisibility": { "editor": true, "published": false } } }, "model": { "hidden": { "view": true } } },
+		{ "attrs": { "metadata": { "blockVisibility": { "viewport": { "mobile": false } } } }, "model": {}, "$comment": "the core's own viewport form is not ours: the block is shown" },
+		{ "attrs": { "metadata": { "blockVisibility": true } }, "model": {} },
+		{ "attrs": { "metadata": { "name": "Logo", "blockVisibility": { "published": false } } }, "model": { "name": "Logo", "hidden": { "view": true } } },
+		{ "attrs": {}, "model": {} }
+	],
+	"write": [
+		{ "model": { "hidden": true }, "attrs": { "metadata": { "blockVisibility": false } } },
+		{ "model": { "hidden": { "edit": true } }, "attrs": { "metadata": { "blockVisibility": { "editor": false } } } },
+		{ "model": { "hidden": { "view": true } }, "attrs": { "metadata": { "blockVisibility": { "published": false } } } },
+		{ "model": { "hidden": { "edit": true, "view": true } }, "attrs": { "metadata": { "blockVisibility": false } } },
+		{ "model": { "name": "Logo", "hidden": { "view": true } }, "attrs": { "metadata": { "name": "Logo", "blockVisibility": { "published": false } } } },
+		{ "model": { "hidden": {} }, "attrs": {} },
+		{ "model": { "hidden": false }, "attrs": {} },
+		{ "model": {}, "attrs": {} }
+	],
+	"clean": [
+		{ "element": { "hidden": true }, "hidden": true },
+		{ "element": { "hidden": { "edit": true } }, "hidden": { "edit": true } },
+		{ "element": { "hidden": { "view": 1, "other": true } }, "hidden": { "view": true } },
+		{ "element": { "hidden": { "edit": true, "view": true } }, "hidden": true },
+		{ "element": { "hidden": { "edit": false } }, "hidden": null },
+		{ "element": { "hidden": {} }, "hidden": null },
+		{ "element": { "hidden": false }, "hidden": null },
+		{ "element": {}, "hidden": null }
+	],
+	"context": [
+		{
+			"$comment": "what is hidden in a place: true in both, edit or view in one; a group's children too",
+			"elements": [
+				{ "id": "a", "hidden": true },
+				{ "id": "b", "hidden": { "edit": true } },
+				{ "id": "c", "hidden": { "view": true } },
+				{ "id": "d" },
+				{ "id": "g", "type": "group", "children": [ { "id": "e", "hidden": { "view": true } }, { "id": "f", "hidden": { "edit": true } }, { "id": "h" } ] }
+			],
+			"edit": [ "a", "b", "f" ],
+			"view": [ "a", "c", "e" ]
+		}
+	]
+}

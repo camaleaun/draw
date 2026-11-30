@@ -44,9 +44,11 @@ final class Svg {
 	public static function render( array $elements, $width, $height, array $colors = array(), $image = null ) {
 		$width  = max( 1.0, (float) $width );
 		$height = max( 1.0, (float) $height );
+		// The drawing is the published content: what is hidden there is out (and takes no room in a flow).
+		$elements = Visibility::in_context( $elements, 'view' );
 		$out    = sprintf( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s" role="img">', self::n( $width ), self::n( $height ), self::n( $width ), self::n( $height ) );
 		foreach ( $elements as $element ) {
-			if ( is_array( $element ) && empty( $element['hidden'] ) ) {
+			if ( is_array( $element ) && ! Visibility::hidden_in( $element, 'view' ) ) {
 				$out .= self::element( $element, $colors, $image );
 			}
 		}
@@ -138,7 +140,7 @@ final class Svg {
 						$inner = $el['inner'];
 					} else {
 						foreach ( self::place_children( $el ) as $child ) {
-							$inner .= empty( $child['hidden'] ) ? self::element( $child, $colors, $image ) : '';
+							$inner .= Visibility::hidden_in( $child, 'view' ) ? '' : self::element( $child, $colors, $image );
 						}
 					}
 					$inside .= sprintf( '<svg x="%s" y="%s" width="%s" height="%s" overflow="%s">%s</svg>', self::n( $x ), self::n( $y ), self::n( $w ), self::n( $h ), ! empty( $el['clip'] ) ? 'hidden' : 'visible', $inner );
@@ -211,7 +213,8 @@ final class Svg {
 			return $children;
 		}
 		$shown = array_keys( array_filter( $children, static function ( $c ) {
-			return empty( $c['hidden'] );
+			// What is hidden in both places takes no room; what is hidden in one only is placed (the host says the place first: Visibility::in_context).
+			return true !== ( $c['hidden'] ?? null );
 		} ) );
 		$boxes = Flow::boxes( $group, array_map( static function ( $i ) use ( $children ) {
 			$child = $children[ $i ];

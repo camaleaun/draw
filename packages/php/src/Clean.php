@@ -298,7 +298,16 @@ final class Clean {
 				$out[ $key ] = $number;
 			}
 		}
-		if ( ! empty( $element['hidden'] ) ) {
+		// Hidden in both places (true), or in one: { edit: true } / { view: true } (both keys: hidden in both).
+		if ( is_array( $element['hidden'] ?? null ) ) {
+			$edit = ! empty( $element['hidden']['edit'] );
+			$view = ! empty( $element['hidden']['view'] );
+			if ( $edit && $view ) {
+				$out['hidden'] = true;
+			} elseif ( $edit || $view ) {
+				$out['hidden'] = $edit ? array( 'edit' => true ) : array( 'view' => true );
+			}
+		} elseif ( ! empty( $element['hidden'] ) ) {
 			$out['hidden'] = true;
 		}
 		// The lock is `{ move, remove }`: only those two, only when true; a boolean or anything else is no lock.

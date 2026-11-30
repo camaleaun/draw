@@ -5,3 +5,4 @@ export * from './names';
 export * from './typography';
 export * from './runs';
 export * from './patch';
+export * from './visibility';

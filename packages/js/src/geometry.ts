@@ -674,9 +674,10 @@ export function flowBoxes( group: FlowGroup, items: FlowItem[] ): Box[] {
  * What is in a group with its places resolved (x, y, w, h from the group's corner): in a row or a stack the flow places them (hidden ones take no room), in a
  * free group each by its own place or anchors, to the size of the group.
  */
-export function placeChildren< T extends Placeable & { hidden?: boolean; grow?: number } >( group: FlowGroup, children: T[] ): T[] {
+export function placeChildren< T extends Placeable & { hidden?: unknown; grow?: number } >( group: FlowGroup, children: T[] ): T[] {
 	if ( group.arrange === 'row' || group.arrange === 'stack' || group.arrange === 'grid' ) {
-		const shown = children.filter( ( el ) => ! el.hidden );
+		// What is hidden in both places takes no room; what is hidden in one only (an object) is placed: the host says the place first (inContext).
+		const shown = children.filter( ( el ) => el.hidden !== true );
 		const boxes = flowBoxes( group, shown.map( ( el ) => ( { w: el.w || 0, h: el.h || ( el.type === 'text' ? textAutoHeight( el ) : 0 ), grow: el.grow } ) ) );
 		return children.map( ( el ) => {
 			const at = shown.indexOf( el );

@@ -192,8 +192,18 @@ export function fromCore( blockAttrs: Attrs, type: string, fonts?: string[] ): A
 		const metadata = out.metadata;
 		delete out.metadata;
 		set( 'name', metadata.name );
-		if ( metadata.blockVisibility === false ) {
+		// false: hidden in both; { editor: false } and / or { published: false }: hidden in that place (both: hidden in both).
+		const visibility = metadata.blockVisibility;
+		if ( visibility === false ) {
 			out.hidden = true;
+		} else if ( isObject( visibility ) ) {
+			const edit = visibility.editor === false;
+			const view = visibility.published === false;
+			if ( edit && view ) {
+				out.hidden = true;
+			} else if ( edit || view ) {
+				out.hidden = edit ? { edit: true } : { view: true };
+			}
 		}
 	}
 	if ( out.anchor !== undefined ) {
@@ -401,7 +411,13 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 		} else if ( key === 'name' ) {
 			metadata.name = value;
 		} else if ( key === 'hidden' ) {
-			if ( value ) {
+			const edit = isObject( value ) && !! value.edit;
+			const view = isObject( value ) && !! value.view;
+			if ( value === true || ( edit && view ) ) {
+				metadata.blockVisibility = false;
+			} else if ( edit || view ) {
+				metadata.blockVisibility = edit ? { editor: false } : { published: false };
+			} else if ( value && ! isObject( value ) ) {
 				metadata.blockVisibility = false;
 			}
 		} else if ( [ 'x', 'y', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'qr', 'minFontSize' ].includes( key ) ) {

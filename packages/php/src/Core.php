@@ -270,8 +270,18 @@ final class Core {
 			$metadata = $out['metadata'];
 			unset( $out['metadata'] );
 			$set( 'name', $metadata['name'] ?? null );
-			if ( false === ( $metadata['blockVisibility'] ?? null ) ) {
+			// false: hidden in both; { editor: false } and / or { published: false }: hidden in that place (both: hidden in both).
+			$visibility = $metadata['blockVisibility'] ?? null;
+			if ( false === $visibility ) {
 				$out['hidden'] = true;
+			} elseif ( self::is_map( $visibility ) ) {
+				$edit = false === ( $visibility['editor'] ?? null );
+				$view = false === ( $visibility['published'] ?? null );
+				if ( $edit && $view ) {
+					$out['hidden'] = true;
+				} elseif ( $edit || $view ) {
+					$out['hidden'] = $edit ? array( 'edit' => true ) : array( 'view' => true );
+				}
 			}
 		}
 		if ( isset( $out['anchor'] ) ) {
@@ -571,7 +581,13 @@ final class Core {
 			} elseif ( 'name' === $key ) {
 				$metadata['name'] = $value;
 			} elseif ( 'hidden' === $key ) {
-				if ( $value ) {
+				$edit = is_array( $value ) && ! empty( $value['edit'] );
+				$view = is_array( $value ) && ! empty( $value['view'] );
+				if ( true === $value || ( $edit && $view ) ) {
+					$metadata['blockVisibility'] = false;
+				} elseif ( $edit || $view ) {
+					$metadata['blockVisibility'] = $edit ? array( 'editor' => false ) : array( 'published' => false );
+				} elseif ( $value && ! is_array( $value ) ) {
 					$metadata['blockVisibility'] = false;
 				}
 			} elseif ( in_array( $key, $lengths, true ) ) {
