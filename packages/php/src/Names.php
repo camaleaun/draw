@@ -171,9 +171,10 @@ class Names {
 	 * @param array<string, string> $names   The default names a host adds (by type or `type:slot`).
 	 * @param array<int, string>|null $fields The keys that are fields (not used to write: a field is written as it is).
 	 * @param array<int, string>|null $fonts The families the host has (a font of them is written as its slug).
+	 * @param string|null             $default_font The font that is the host's default: it is not written.
 	 * @return array<string, mixed>
 	 */
-	public static function to_attrs( array $element, array $names = array(), $fields = null, $fonts = null ) {
+	public static function to_attrs( array $element, array $names = array(), $fields = null, $fonts = null, $default_font = null ) {
 		$default = self::default_name( $element, $names );
 		$element = self::names( $element, true, $fields );
 		$out     = array();
@@ -200,7 +201,7 @@ class Names {
 		}
 
 		// The attributes of a core block: `style.typography`, `fontFamily`, a length with its unit.
-		return Core::to_core( $out, (string) ( $element['type'] ?? '' ), $fonts );
+		return Core::to_core( $out, (string) ( $element['type'] ?? '' ), $fonts, $default_font );
 	}
 
 	/**

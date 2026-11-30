@@ -159,13 +159,13 @@ final class DesignTest extends TestCase {
 				),
 			)
 		);
-		foreach ( array( '"inlineStart":"9.28px"', '"blockStart":"473.5px"', '"width":"0px"', '"height":"57.83px"', '"width":"0.3px"', '"aspectRatio":"1.43781068"', '"start":"200px"', '"size":"0px"', '"end":"39.61px"', '"size":"50%"' ) as $part ) {
+		foreach ( array( '"start":"9.28px"', '"start":"473.5px"', '"width":"0px"', '"width":"0.3px"', '"aspectRatio":"1.43781068"', '"modeStart":"200px"', '"modeEnd":"39.61px"', '"height":"50%"' ) as $part ) {
 			$this->assertStringContainsString( $part, $markup );
 		}
 		$this->assertSame( 0, preg_match( '/\d{9,}|e-\d/', $markup ), 'No long number left.' );
 		$back = Design::from_markup( $markup )['elements'][0];
 		$this->assertSame( 9.28, $back['x'] );
-		$this->assertSame( 57.83, $back['h'] );
+		$this->assertSame( '50%', $back['layout']['v']['size'] );
 		$this->assertSame( '200px', $back['layout']['h']['start'] );
 	}
 
@@ -384,8 +384,8 @@ final class DesignTest extends TestCase {
 			'page'     => array( 'width' => '100mm', 'height' => '50mm' ),
 			'elements' => array(
 				array(
-					'id' => 'rect-2', 'type' => 'rect', 'x' => 1, 'y' => 2, 'w' => 30, 'h' => 20,
-					'layout' => array( 'h' => array( 'mode' => 'stretch' ), 'v' => array( 'mode' => 'start' ), 'ref' => 'safe' ),
+					'id' => 'rect-2', 'type' => 'rect', 'x' => 1, 'y' => 2, 'h' => 20,
+					'layout' => array( 'h' => array( 'mode' => 'stretch', 'start' => '0px', 'end' => '0px' ), 'v' => array( 'mode' => 'start', 'start' => '0px', 'size' => '20px' ), 'ref' => 'safe' ),
 				),
 				array( 'id' => 'svg-mwzbwe9c-1', 'type' => 'svg', 'w' => 96, 'h' => 96, 'vw' => 24, 'vh' => 24, 'paths' => array( array( 'd' => 'M0 0L1 1Z' ) ) ),
 				array( 'id' => 'title', 'type' => 'text', 'lh' => 1.2, 'ls' => 0.5, 'runs' => array( array( 'text' => 'a', 'b' => true ), array( 'field' => 'name', 'i' => true ) ) ),
@@ -395,13 +395,14 @@ final class DesignTest extends TestCase {
 		$markup = Design::to_markup( $design );
 
 		$this->assertStringContainsString( '"height":"20px"', $markup );
-		$this->assertStringContainsString( '"width":"30px"', $markup );
-		$this->assertStringContainsString( '"layout":{"horizontal":{"mode":"stretch"},"reference":"safe","vertical":{"mode":"start"}}', $markup );
+		$this->assertStringContainsString( '"inline":{"mode":"stretch","start":"1px"}', $markup );
+		$this->assertStringContainsString( '"reference":"safe"', $markup );
+		$this->assertStringNotContainsString( '"layout"', $markup );
 		$this->assertStringContainsString( '"viewBox":"0 0 24 24"', $markup );
 		$this->assertStringContainsString( '"typography":{"letterSpacing":"0.5px","lineHeight":"1.2"}', $markup );
 		$this->assertStringContainsString( '"text":"**a***[[name]]*"', $markup, 'A text is written as text.' );
 		$this->assertStringNotContainsString( '"runs"', $markup );
-		$this->assertStringContainsString( '"x1":"0px"', $markup, 'The coordinates of a line are lengths with their unit.' );
+		$this->assertStringContainsString( '"inline1":"0px"', $markup, 'The coordinates of a line are lengths with their unit.' );
 		$this->assertStringContainsString( '"anchor":"title"', $markup, 'An id that means something is the anchor.' );
 		$this->assertSame( 0, preg_match( '/"id":"(rect-2|svg-)/', $markup ), 'An id that only counts is not written.' );
 		$this->assertSame( 0, preg_match( '/"(w|h|vw|vh|lh|ls|b|i)":/', $markup ), 'No short name.' );
@@ -458,7 +459,7 @@ final class DesignTest extends TestCase {
 		);
 		$markup = Design::to_markup( $design );
 		$this->assertStringContainsString( '<!-- wp:draw/group ', $markup );
-		$this->assertStringContainsString( '<!-- wp:draw/rect {"height":"5px","width":"5px"} /-->', $markup );
+		$this->assertStringContainsString( '<!-- wp:draw/rect {"block":{"height":"5px"},"inline":{"width":"5px"}} /-->', $markup );
 		$this->assertStringNotContainsString( '"children"', $markup );
 		$back = Design::from_markup( $markup );
 		$this->assertSame( 'group', $back['elements'][1]['type'] );
@@ -479,8 +480,8 @@ final class DesignTest extends TestCase {
 	public function test_the_position_is_written_inline_start_and_block_start() {
 		$design = array( 'page' => array( 'w' => 100, 'h' => 100 ), 'elements' => array( array( 'type' => 'rect', 'id' => 'r', 'x' => 5, 'y' => 6, 'w' => 10, 'h' => 10 ) ) );
 		$markup = Design::to_markup( $design );
-		$this->assertStringContainsString( '"inlineStart":"5px"', $markup );
-		$this->assertStringContainsString( '"blockStart":"6px"', $markup );
+		$this->assertStringContainsString( '"inline":{"start":"5px","width":"10px"}', $markup );
+		$this->assertStringContainsString( '"block":{"height":"10px","start":"6px"}', $markup );
 		$this->assertDoesNotMatchRegularExpression( '/"[xy]":/', $markup );
 		$back = Design::from_markup( $markup );
 		$this->assertSame( 5, $back['elements'][0]['x'] );

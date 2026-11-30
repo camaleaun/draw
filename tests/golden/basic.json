@@ -83,8 +83,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
-			"size": 16,
 			"color": "$muted",
 			"align": "center",
 			"lh": 1.0
@@ -132,7 +130,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 18,
 			"color": "$text",
 			"align": "center",
@@ -156,7 +153,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 11,
 			"color": "$muted",
 			"align": "center",
@@ -245,7 +241,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 10.5,
 			"color": "$muted",
 			"align": "center",
@@ -265,7 +260,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 8.5,
 			"color": "$muted",
 			"align": "center",

@@ -8,7 +8,8 @@ const cases = JSON.parse( readFileSync( new URL( '../../fixtures/text-vertical.j
 test( 'the vertical position of a text is an attribute of its own, next to its text alignment (the fixtures PHP reads too)', () => {
 	for ( const c of cases.markup ) {
 		const attrs = toAttrs( c.element );
-		assert.equal( attrs.verticalAlign, c.verticalAlign, JSON.stringify( c.element ) );
+		assert.equal( attrs.verticalAlign, undefined, 'it is not an attribute of its own' );
+		assert.equal( attrs.style?.typography?.verticalAlign, c.verticalAlign, JSON.stringify( c.element ) );
 		assert.equal( attrs.style?.typography?.textAlign, c.textAlign );
 		const back = fromAttrs( attrs, undefined, false, 'text' );
 		assert.equal( back.verticalAlign, c.verticalAlign );

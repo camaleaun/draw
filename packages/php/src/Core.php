@@ -16,6 +16,16 @@ namespace Camaleaun\Draw;
  */
 final class Core {
 
+	/** The names a block gives a position and the two ends of a line (the model keeps x, y, x1, y1, x2, y2). */
+	const LINE_NAMES = array(
+		'x'  => 'inlineStart',
+		'y'  => 'blockStart',
+		'x1' => 'inline1',
+		'y1' => 'block1',
+		'x2' => 'inline2',
+		'y2' => 'block2',
+	);
+
 	const LENGTH = '/^\s*(-?\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i';
 
 	/**
@@ -209,14 +219,15 @@ final class Core {
 	 * @param array<int, string>|null $fonts The families the host has.
 	 * @return array<string, mixed>
 	 */
-	public static function from_core( array $attrs, $type = '', $fonts = null ) {
+	public static function from_core( array $block_attrs, $type = '', $fonts = null ) {
+		$attrs = self::axes_from( $block_attrs );
 		// The position is written `inlineStart` and `blockStart` (the logical names, which follow the writing direction); a plain `x` or `y` is no position.
 		$out = array();
 		foreach ( $attrs as $key => $value ) {
 			if ( 'x' === $key || 'y' === $key ) {
 				continue;
 			}
-			$out[ 'inlineStart' === $key ? 'x' : ( 'blockStart' === $key ? 'y' : $key ) ] = $value;
+			$out[ array_search( $key, self::LINE_NAMES, true ) ?: $key ] = $value;
 		}
 		$style      = self::is_map( $out['style'] ?? null ) ? $out['style'] : array();
 		unset( $out['style'] );
@@ -304,6 +315,7 @@ final class Core {
 		$set( 'lineHeight', isset( $typography['lineHeight'] ) ? self::numeric( $typography['lineHeight'] ) : null );
 		$set( 'letterSpacing', isset( $typography['letterSpacing'] ) ? self::size_from( $typography['letterSpacing'] ) : null );
 		$set( 'align', $typography['textAlign'] ?? null );
+		$set( 'verticalAlign', $typography['verticalAlign'] ?? null );
 		if ( 'uppercase' === ( $typography['textTransform'] ?? null ) ) {
 			$out['upper'] = true;
 		}
@@ -525,9 +537,10 @@ final class Core {
 	 * @param array<string, mixed>    $attrs Attributes.
 	 * @param string                  $type  The type of the element.
 	 * @param array<int, string>|null $fonts The families the host has.
+	 * @param string|null             $default_font The font that is the host's default: it is not written.
 	 * @return array<string, mixed>
 	 */
-	public static function to_core( array $attrs, $type = '', $fonts = null ) {
+	public static function to_core( array $attrs, $type = '', $fonts = null, $default_font = null ) {
 		$out        = array();
 		$typography = array();
 		$color      = array();
@@ -562,7 +575,7 @@ final class Core {
 					$metadata['blockVisibility'] = false;
 				}
 			} elseif ( in_array( $key, $lengths, true ) ) {
-				$out[ 'x' === $key ? 'inlineStart' : ( 'y' === $key ? 'blockStart' : $key ) ] = self::pt( $value );
+				$out[ self::LINE_NAMES[ $key ] ?? $key ] = self::pt( $value );
 			} elseif ( 'min' === $key ) {
 				$out['minFontSize'] = self::pt( $value );
 			} elseif ( 'layout' === $key && is_array( $value ) ) {
@@ -574,17 +587,32 @@ final class Core {
 			} elseif ( 'variants' === $key && is_array( $value ) ) {
 				$out['textVariants'] = array( $value );
 			} elseif ( 'font' === $key ) {
-				$out['fontFamily'] = is_string( $value ) && is_array( $fonts ) && in_array( $value, $fonts, true ) ? self::slug( $value ) : $value;
+				// The font the host says is its default is not written (decision 0010).
+				if ( null === $default_font || $value !== $default_font ) {
+					$out['fontFamily'] = is_string( $value ) && is_array( $fonts ) && in_array( $value, $fonts, true ) ? self::slug( $value ) : $value;
+				}
 			} elseif ( 'weight' === $key ) {
-				$typography['fontWeight'] = (string) $value;
+				if ( (float) $value !== (float) Text::DEFAULT_FONT_WEIGHT ) {
+					$typography['fontWeight'] = (string) $value;
+				}
 			} elseif ( 'size' === $key ) {
-				$typography['fontSize'] = self::pt( $value );
+				// A size of 16 pt is the default: not written.
+				if ( self::length_pt( $value ) !== Text::DEFAULT_FONT_SIZE && self::length_pt( $value ) !== (int) Text::DEFAULT_FONT_SIZE ) {
+					$typography['fontSize'] = self::pt( $value );
+				}
 			} elseif ( 'lineHeight' === $key ) {
-				$typography['lineHeight'] = self::line_height_to( $value );
+				if ( self::line_height_to( $value ) !== (string) Text::DEFAULT_LINE_HEIGHT ) {
+					$typography['lineHeight'] = self::line_height_to( $value );
+				}
 			} elseif ( 'letterSpacing' === $key ) {
 				$typography['letterSpacing'] = self::pt( $value );
 			} elseif ( 'align' === $key && ! $is_group ) {
 				$typography['textAlign'] = $value;
+			} elseif ( 'verticalAlign' === $key && ! $is_group ) {
+				// The vertical position of the content of a text with a height; top is the default: not written.
+				if ( 'center' === $value || 'bottom' === $value ) {
+					$typography['verticalAlign'] = $value;
+				}
 			} elseif ( 'upper' === $key ) {
 				if ( $value ) {
 					$typography['textTransform'] = 'uppercase';
@@ -646,11 +674,139 @@ final class Core {
 				$style[ $name ] = $part;
 			}
 		}
+		$out = self::axes_to( $out, $type );
 		if ( $metadata ) {
 			$out['metadata'] = $metadata;
 		}
 		if ( $style ) {
 			$out['style'] = $style;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * A distance that is nothing: not said, 0, or `0px`.
+	 *
+	 * @param mixed $value Value.
+	 * @return bool
+	 */
+	private static function is_zero( $value ) {
+		return null === $value || 0 === $value || 0.0 === $value || ( is_string( $value ) && 1 === preg_match( '/^\s*0*\.?0*\s*(px|pt|mm|cm|in|%)?\s*$/i', $value ) && 1 === preg_match( '/\d/', $value ) );
+	}
+
+	/**
+	 * Whether a value is a plain length (a number, or a number with a unit that is not a percentage).
+	 *
+	 * @param mixed $value Value.
+	 * @return bool
+	 */
+	private static function is_length( $value ) {
+		return is_int( $value ) || is_float( $value ) || ( is_string( $value ) && 1 === preg_match( '/^\s*(-?\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i', $value ) );
+	}
+
+	/**
+	 * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, …), and `reference`
+	 * at the top; what is the default (`mode` start, `modeStart` and `modeEnd` 0px, `reference` page) is not written. The size of an anchor is the width (the height): it wins over a box's.
+	 *
+	 * @param array<string, mixed> $out  The attributes in the form `to_core` builds.
+	 * @param string               $type The type of the element.
+	 * @return array<string, mixed>
+	 */
+	private static function axes_to( array $out, $type = '' ) {
+		$layout = self::is_map( $out['layout'] ?? null ) ? $out['layout'] : null;
+		$result = $out;
+		unset( $result['inlineStart'], $result['blockStart'], $result['width'], $result['height'], $result['layout'] );
+		$axes = array(
+			'inline' => array( $out['inlineStart'] ?? null, $out['width'] ?? null, $layout['horizontal'] ?? null, 'width' ),
+			'block'  => array( $out['blockStart'] ?? null, $out['height'] ?? null, $layout['vertical'] ?? null, 'height' ),
+		);
+		foreach ( $axes as $name => $parts ) {
+			list( $start, $size, $from, $size_key ) = $parts;
+			$at   = self::is_map( $from ) ? $from : array();
+			$axis = array();
+			if ( isset( $at['mode'] ) && is_string( $at['mode'] ) && 'start' !== $at['mode'] ) {
+				$axis['mode'] = $at['mode'];
+			}
+			if ( ! self::is_zero( $at['start'] ?? null ) ) {
+				$axis['modeStart'] = $at['start'];
+			}
+			if ( ! self::is_zero( $at['end'] ?? null ) ) {
+				$axis['modeEnd'] = $at['end'];
+			}
+			if ( null !== $start ) {
+				$axis['start'] = $start;
+			}
+			// An anchor says its size (`size`) or has none: a box's width is not written next to a layout that stretches nor for the height of a text that is as tall as its lines.
+			$stale = $at && ! isset( $at['size'] ) && ( 'stretch' === ( $at['mode'] ?? '' ) || ( 'text' === $type && 'block' === $name ) );
+			$wide  = $stale ? null : ( $at['size'] ?? $size );
+			if ( null !== $wide ) {
+				$axis[ $size_key ] = $wide;
+			}
+			if ( $axis ) {
+				$result[ $name ] = $axis;
+			}
+		}
+		if ( $layout && isset( $layout['reference'] ) && 'page' !== $layout['reference'] ) {
+			$result['reference'] = $layout['reference'];
+		}
+
+		return $result;
+	}
+
+	/**
+	 * The position, the size and the anchor of a block read from the two objects it says them in (`inline`, `block`, `reference`), as the keys `from_core` reads below: `inlineStart`,
+	 * `blockStart`, `width`, `height` and a `layout` of `horizontal`, `vertical` and `reference`. A block has a layout when it says an anchor (`mode`, `modeStart`, `modeEnd`), a reference, or a
+	 * size that is not a plain length (`100%`); else it is a box (start and size).
+	 *
+	 * @param array<string, mixed> $attrs Attributes of the block.
+	 * @return array<string, mixed>
+	 */
+	private static function axes_from( array $attrs ) {
+		if ( ! self::is_map( $attrs['inline'] ?? null ) && ! self::is_map( $attrs['block'] ?? null ) && ! isset( $attrs['reference'] ) ) {
+			return $attrs;
+		}
+		$out = $attrs;
+		unset( $out['inline'], $out['block'], $out['reference'] );
+		$axes     = array(
+			array( self::is_map( $attrs['inline'] ?? null ) ? $attrs['inline'] : array(), 'inlineStart', 'width', 'horizontal' ),
+			array( self::is_map( $attrs['block'] ?? null ) ? $attrs['block'] : array(), 'blockStart', 'height', 'vertical' ),
+		);
+		$anchored = isset( $attrs['reference'] );
+		foreach ( $axes as $parts ) {
+			list( $axis, , $size ) = $parts;
+			$anchored = $anchored || isset( $axis['mode'] ) || isset( $axis['modeStart'] ) || isset( $axis['modeEnd'] ) || ( isset( $axis[ $size ] ) && ! self::is_length( $axis[ $size ] ) );
+		}
+		$layout = array();
+		foreach ( $axes as $parts ) {
+			list( $axis, $start, $size, $name ) = $parts;
+			if ( isset( $axis['start'] ) ) {
+				$out[ $start ] = $axis['start'];
+			}
+			if ( isset( $axis[ $size ] ) && self::is_length( $axis[ $size ] ) ) {
+				$out[ $size ] = $axis[ $size ];
+			}
+			if ( $anchored ) {
+				$mode = isset( $axis['mode'] ) && is_string( $axis['mode'] ) ? $axis['mode'] : 'start';
+				$one  = array( 'mode' => $mode );
+				$edges = array(
+					'start'   => array( 'start' ),
+					'center'  => array( 'start' ),
+					'end'     => array( 'end' ),
+					'stretch' => array( 'start', 'end' ),
+				);
+				foreach ( $edges[ $mode ] ?? array( 'start' ) as $edge ) {
+					$one[ $edge ] = ( 'start' === $edge ? ( $axis['modeStart'] ?? null ) : ( $axis['modeEnd'] ?? null ) ) ?? '0px';
+				}
+				if ( isset( $axis[ $size ] ) ) {
+					$one['size'] = $axis[ $size ];
+				}
+				$layout[ $name ] = $one;
+			}
+		}
+		if ( $anchored ) {
+			$layout['reference'] = is_string( $attrs['reference'] ?? null ) ? $attrs['reference'] : 'page';
+			$out['layout']       = $layout;
 		}
 
 		return $out;

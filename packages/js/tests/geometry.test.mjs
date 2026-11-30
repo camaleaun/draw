@@ -183,7 +183,7 @@ test( 'a drawing with no size on an axis keeps it so when it is moved, and has o
 } );
 
 test( 'a line height and a letter spacing are read with their unit, and a number is what files wrote before', () => {
-	assert.equal( lineHeightFactor( undefined, 10 ), 1.2 );
+	assert.equal( lineHeightFactor( undefined, 10 ), 1.5 );
 	assert.equal( lineHeightFactor( 1.4, 10 ), 1.4 );
 	assert.equal( lineHeightFactor( '150%', 10 ), 1.5 );
 	assert.equal( lineHeightFactor( '16px', 10 ), 1.6 );
@@ -191,7 +191,7 @@ test( 'a line height and a letter spacing are read with their unit, and a number
 	assert.equal( lineHeightFactor( '1.4em', 10 ), 1.4 );
 	assert.equal( letterSpacingPt( '0.05em', 20 ), 1 );
 	assert.equal( letterSpacingPt( '-0.1em', 10 ), -1 );
-	assert.equal( lineHeightFactor( 'nope', 10 ), 1.2 );
+	assert.equal( lineHeightFactor( 'nope', 10 ), 1.5 );
 	assert.equal( letterSpacingPt( 0.5, 10 ), 0.5, 'a number is points' );
 	assert.equal( letterSpacingPt( '5%', 10 ), 0.5 );
 	assert.equal( letterSpacingPt( '5', 10 ), 0.5, 'no unit: a percentage' );
@@ -223,11 +223,11 @@ test( 'a font size is points, or a length with its unit (px, pt, mm, cm, in): fo
 	assert.equal( fontSizePt( '0.5in' ), 36 );
 	assert.equal( fontSizePt( '1cm' ), 28.3465 );
 	assert.equal( fontSizePt( '4.12345678mm' ), 11.68855676 );
-	assert.equal( fontSizePt( undefined ), 14, 'none is the default size' );
+	assert.equal( fontSizePt( undefined ), 16, 'none is the default size' );
 	assert.equal( fontSizePt( 'abc', 10 ), 10, 'what is not a length is the fallback' );
-	assert.equal( fontSizePt( '1.5em' ), 14, 'em is not a unit of a font size' );
-	assert.equal( fontSizePt( 0 ), 14 );
-	assert.equal( fontSizePt( '-3mm' ), 14 );
+	assert.equal( fontSizePt( '1.5em' ), 16, 'em is not a unit of a font size' );
+	assert.equal( fontSizePt( 0 ), 16 );
+	assert.equal( fontSizePt( '-3mm' ), 16 );
 } );
 
 test( 'a block with no position (a file that writes x and y) is at the corner: x and y are numbers, never undefined', () => {

@@ -186,7 +186,7 @@ final class Svg {
 				if ( '' === $text && isset( $el['text'] ) && is_string( $el['text'] ) ) {
 					$text = $el['text'];
 				}
-				$size   = max( 1.0, (float) ( $el['size'] ?? 14 ) );
+				$size   = max( 1.0, (float) ( $el['size'] ?? Text::DEFAULT_FONT_SIZE ) );
 				$align  = (string) ( $el['align'] ?? 'left' );
 				$anchor = 'center' === $align ? 'middle' : ( 'right' === $align ? 'end' : 'start' );
 				$tx     = 'center' === $align ? $x + $w / 2 : ( 'right' === $align ? $x + $w : $x );

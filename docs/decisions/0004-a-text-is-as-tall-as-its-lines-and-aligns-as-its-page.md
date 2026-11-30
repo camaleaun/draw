@@ -11,7 +11,7 @@ wants a paragraph to be as tall as what it says and to take its alignment from w
 
 - **A text that says no height is as tall as its lines (Auto):** no `h` (no layout), or no `size` on the vertical axis of its layout (a mode other than `stretch`). Its height is
   `lines × font size × line height` (`textAutoHeight()` in TypeScript, `Text::auto_height()` in PHP): the lines are one plus a line break in its words (a field is one line, a text that shrinks to fit is
-  one), the font size is `fontSizePt()` and the line height `lineHeightFactor()` (14 pt and 1.2 when none is said). Lines the width wraps are not counted, and nothing is cut off.
+  one), the font size is `fontSizePt()` and the line height `lineHeightFactor()` (16 pt and 1.5 when none is said). Lines the width wraps are not counted, and nothing is cut off.
 - **Fixed** is a height (`h`, or `size` on the axis) and **Fill** is `stretch`: what files wrote before is Fixed, so no file changes.
 - `resolve()` gives an Auto text its height (and uses it as the forced size of the vertical axis, so a center or end anchor is right); `placed()` keeps it Auto when it is only moved or made wider and its
   height is still its lines'; any other height makes it Fixed. A row, a stack and a grid (`placeChildren()`, `Svg::place_children()`) take the Auto height of a text.

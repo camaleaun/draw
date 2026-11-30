@@ -19,8 +19,36 @@ def style(out, *path_value):
         node = node.setdefault(key, {})
     node[path[-1]] = value
 
+def zero(v):
+    return v is None or str(v).strip() in ('0', '0px', '0pt')
+
+def axes(out, box, anchor, t):
+    """The position, the size and the anchor as `inline` and `block` (decision 0010): the defaults are not written, a stretch or the height of a text that is as tall as its lines has no box size."""
+    for name, start, size, key in (('inline', 'x', 'w', 'h'), ('block', 'y', 'h', 'v')):
+        axis = {}
+        at = (anchor or {}).get(key)
+        if at:
+            if at.get('mode', 'start') != 'start':
+                axis['mode'] = at['mode']
+            if not zero(at.get('start')):
+                axis['modeStart'] = at['start']
+            if not zero(at.get('end')):
+                axis['modeEnd'] = at['end']
+        if start in box:
+            axis['start'] = box[start]
+        stale = bool(at) and 'size' not in at and (at.get('mode') == 'stretch' or (t == 'text' and name == 'block'))
+        wide = None if stale else (at.get('size') if at and 'size' in at else box.get(size))
+        if wide is not None:
+            axis['width' if name == 'inline' else 'height'] = wide
+        if axis:
+            out[name] = axis
+    if anchor and anchor.get('ref', 'page') != 'page':
+        out['reference'] = anchor['ref']
+
 def attrs(el):
     out = {}
+    box = {}
+    anchor = None
     t = el['type']
     for key, value in el.items():
         if key in ('type', 'children', 'runs', 'variants') or key.startswith('_'):
@@ -36,24 +64,32 @@ def attrs(el):
             out['lock'] = {'move': True, 'remove': True}
         elif key == 'lock':
             style(out, 'dimensions', 'aspectRatio', num(value))
-        elif key in ('x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2'):
-            out[{'w': 'width', 'h': 'height', 'x': 'inlineStart', 'y': 'blockStart'}.get(key, key)] = pt(value)
+        elif key in ('x', 'y', 'w', 'h'):
+            box[key] = pt(value)
+        elif key in ('x1', 'y1', 'x2', 'y2'):
+            out[{'x1': 'inline1', 'y1': 'block1', 'x2': 'inline2', 'y2': 'block2'}[key]] = pt(value)
         elif key == 'layout':
-            out['layout'] = {{'h': 'horizontal', 'v': 'vertical', 'ref': 'reference'}.get(k, k): v for k, v in value.items()}
+            anchor = value
         elif key == 'font':
             out['fontFamily'] = value.lower().replace(' ', '-')
         elif key == 'weight':
-            style(out, 'typography', 'fontWeight', str(value))
+            if value != 400:
+                style(out, 'typography', 'fontWeight', str(value))
         elif key == 'size':
-            style(out, 'typography', 'fontSize', pt(value))
+            if value != 16:
+                style(out, 'typography', 'fontSize', pt(value))
         elif key == 'lh':
-            style(out, 'typography', 'lineHeight', num(value) if isinstance(value, (int, float)) else value)
+            if value != 1.5:
+                style(out, 'typography', 'lineHeight', num(value) if isinstance(value, (int, float)) else value)
         elif key == 'ls':
             style(out, 'typography', 'letterSpacing', pt(value))
         elif key == 'align':
             if t == 'group':
                 continue
             style(out, 'typography', 'textAlign', value)
+        elif key == 'verticalAlign':
+            if value in ('center', 'bottom'):
+                style(out, 'typography', 'verticalAlign', value)
         elif key == 'upper':
             style(out, 'typography', 'textTransform', 'uppercase')
         elif key == 'color':
@@ -109,6 +145,7 @@ def attrs(el):
             out[key] = o
         else:
             out[key] = value
+    axes(out, box, anchor, t)
     if t == 'text':
         out['text'] = el['_text']
         if el.get('variants'):

@@ -90,7 +90,7 @@ export function defaultName( element: Attrs, hostNames: Record< string, string >
 }
 
 /** An element as the attributes of its block. */
-export function toAttrs( element: Attrs, hostNames: Record< string, string > = {}, fields?: string[], fonts?: string[] ): Attrs {
+export function toAttrs( element: Attrs, hostNames: Record< string, string > = {}, fields?: string[], fonts?: string[], defaultFont?: string ): Attrs {
 	const fallback = defaultName( element, hostNames );
 	const el = names( element, true, fields );
 	const out: Attrs = {};
@@ -116,7 +116,7 @@ export function toAttrs( element: Attrs, hostNames: Record< string, string > = {
 		}
 	}
 	// The attributes of a core block: `style.typography`, `fontFamily`, a length with its unit.
-	return toCore( out, String( element.type ?? '' ), fonts );
+	return toCore( out, String( element.type ?? '' ), fonts, defaultFont );
 }
 
 /** The attributes of a block as an element, with no id when the block said none. */

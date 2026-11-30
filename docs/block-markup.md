@@ -47,8 +47,8 @@ array( 'color' ) ) ) )`; what an element has beside those keys is what every ele
 ### The names of an element
 
 An element is written with the names a block says, never abbreviated: `width` and `height` (the model's `w` and `h`), `viewBox` (`vx vy vw vh`: the origin `vx` and `vy` is only in the model when it is not 0, and a viewBox with a 0 origin is written `0 0 vw vh`),
-`lineHeight` and `letterSpacing` (`lh` and `ls`, also in the hint and the code of a verification), `horizontal` and `vertical` in a `layout` (`h` and `v`),
-and the text of a `draw/text` written as text (`runs`, a list of `{ text, b, i }` and `{ field, format, b, i }` in the model). `x` and `y` are written `inlineStart` and `blockStart` (a plain `x` or `y` in a file is no position); the coordinates of a line (`x1 y1 x2 y2`) stay. An `id` that only counts the
+`lineHeight` and `letterSpacing` (`lh` and `ls`, also in the hint and the code of a verification), `inline` and `block` for `layout.h` and `layout.v` (decision 0010),
+and the text of a `draw/text` written as text (`runs`, a list of `{ text, b, i }` and `{ field, format, b, i }` in the model). the position and the size of a block are written in `inline` and `block` (`start`, `width` and `height`; a plain `x` or `y` in a file is no position), and the two ends of a line `inline1`, `block1`, `inline2`, `block2`; the coordinates of a line (`x1 y1 x2 y2`) stay. An `id` that only counts the
 elements (`rect-2`, or the editor's `svg-mwzbwe9c-1`) is not written: it is made again by position (`<type>-<position>`) when the markup is read; an id
 that means something (`title`, `logo`) stays. The name an element has when it is made (`Text`, `Rectangle`, `SVG`…) is not written either: `Names::DEFAULT_NAMES`, and the host's own
 types in the `names` option (`array( 'signature' => 'Signature', 'image:logo' => 'Community logo' )`). The default name is looked up by `type:slot`, then, for a group, by its layout (`group:row`, `group:stack`, `group:grid`: Row, Stack, Grid), then by type (Group): a group's name that is the default of its own layout is not written. `Names::to_attrs()` / `Names::from_attrs()` (PHP) and `toAttrs()` / `fromAttrs()` (TypeScript) do it, inside
@@ -99,14 +99,16 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 | Model | Block attribute |
 |---|---|
-| `x`, `y`, `w`, `h`, `x1`…`y2`, `qr` | `inlineStart`, `blockStart`, `width`, `height`, `x1`…`y2`, `qr`, each with its unit: `"0px"`, `"473.5px"` (read: pt, px, mm, cm, in, or a number of points) |
-| `layout.h`, `layout.v`, `layout.ref` | `layout.horizontal`, `layout.vertical`, `layout.reference` |
+| `x`, `w`, `layout.h` | `inline`: `start`, `width`, and the anchor: `mode` (start, center, end, stretch), `modeStart`, `modeEnd`; each length with its unit: `"0px"`, `"473.5px"` (read: pt, px, mm, cm, in, or a number of points) |
+| `y`, `h`, `layout.v` | `block`: `start`, `height`, `mode`, `modeStart`, `modeEnd` |
+| `layout.ref` | `reference` (at the top of the block) |
+| `x1`, `y1`, `x2`, `y2`, `qr` | `inline1`, `block1`, `inline2`, `block2`, `qr`, each with its unit |
 | `locked: { move?, remove? }` | `lock: { move, remove }`, only what is true; the model keeps `locked` with the same two keys (nothing when neither is true; a boolean is no lock) |
 | `lock` (a number: the ratio kept) | `style.dimensions.aspectRatio` |
 | `name`, `hidden` | `metadata.name`, `metadata.blockVisibility: false` |
 | an `id` that means something | `anchor` (an id that only counts is not written) |
 | text `runs`, `variants` | `text` (`[[field]]`, `**bold**`, `*italic*`), `textVariants: [ { "pt_BR": "…", "es_ES": "…" } ]` (an object a language is read too) |
-| `font`, `weight` | `fontFamily` (the slug of a font the host has, else the name as written; `fonts` option), `style.typography.fontWeight` |
+| `font`, `weight` | `fontFamily` (the slug of a font the host has, else the name as written; `fonts` option), `style.typography.fontWeight` (not written when it is 400) |
 | `size` | `style.typography.fontSize`: `"13px"`, another unit as written (`"4.4mm"`); read `"13pt"` is 13 too (a file writes px) |
 | `lh`, `ls`, `align`, `upper` | `style.typography.lineHeight` (a number, or `1.4lh`, is written `"1.4"`: a multiplier has no unit; `em`, `%` and lengths stay), `.letterSpacing`, `.textAlign`, `.textTransform: "uppercase"` |
 | `color`, `fit`, `min` | `style.color.text`, `fitText`, `minFontSize` |
@@ -118,6 +120,19 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 The page, the colors and the palette of the root are unchanged. `elementsToMarkup()` and `elementsFromMarkup()` (and `Design::elements_to_markup()` / `elements_from_markup()`) write and read some elements with no root block.
 
+### The axes of a block (0.40)
+
+A block says its position, its size and its anchor in two objects, `inline` (`start`, `width`, `mode`, `modeStart`, `modeEnd`) and `block` (`start`, `height`, …), and its `reference` at the top. What is the
+default is **not written**: `mode` `start`, `modeStart` and `modeEnd` `0px`, `reference` `page`. A block has a layout (`layout.h`, `layout.v`, `layout.ref` in the model) when it says an anchor (`mode`,
+`modeStart`, `modeEnd`), a `reference`, or a size that is not a plain length (`100%`); else it is a box (`start` and its size). The size of an anchor is the `width` (the `height`): it wins over a box's, and a
+box size is not written next to a layout that stretches (`start` and `end` say it) nor for the height of a text that is as tall as its lines (Auto). Decision 0010.
+
+### What a text has when it says none (0.40)
+
+A text says none of its font size, line height and weight: it is **16 pt**, **1.5** times its size and weight **400**, and the block does not write them when they are those (`DEFAULT_FONT_SIZE`,
+`DEFAULT_LINE_HEIGHT`, `DEFAULT_FONT_WEIGHT`; `Text::DEFAULT_FONT_SIZE` …). The font that is the host's default is not written either: the `defaultFont` option of `Design` (a host that has none writes every font).
+A key that is absent stays absent when a block is read.
+
 ### The height of a text and its alignment (0.29, 0.30)
 
 A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / `Text::auto_height()` (decision 0004). A height (`height`, or the size of the vertical axis of its layout) makes it Fixed, and
@@ -125,7 +140,7 @@ A text that says no height is as tall as its lines (Auto): `textAutoHeight()` / 
 
 ### The vertical position of a text with a height (0.39)
 
-A text with a height (Fixed) may say where its content goes in the box: `verticalAlign` `center` or `bottom` (top, the default, is not written). It is a block attribute of its own (`verticalAlign`), next to `style.typography.textAlign`, which is the horizontal one: together they are the content position of a Cover block. The content moves down by the room the lines leave times 0, 0.5 or 1 (`textVerticalOffset()` / `Text::vertical_offset()`, decision 0009), and never up. A text with no height has no room, so nothing moves.
+A text with a height (Fixed) may say where its content goes in the box: `verticalAlign` `center` or `bottom` (top, the default, is not written). It is `style.typography.verticalAlign`, next to `style.typography.textAlign`, which is the horizontal one: together they are the content position of a Cover block. The content moves down by the room the lines leave times 0, 0.5 or 1 (`textVerticalOffset()` / `Text::vertical_offset()`, decision 0009), and never up. A text with no height has no room, so nothing moves.
 
 ### Key order
 

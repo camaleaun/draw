@@ -457,7 +457,7 @@ final class CleanTest extends TestCase {
 		$this->assertSame( 1000, $this->clean()->design( $text( 5000 ) )['elements'][0]['size'] );
 		// What is read back: points.
 		$this->assertSame( 12.47246, Text::font_size( '4.4mm' ) );
-		$this->assertSame( 14.0, Text::font_size( null ) );
+		$this->assertSame( 16.0, Text::font_size( null ) );
 		$this->assertSame( 12.5, Text::font_size( 12.5 ) );
 		$this->assertSame( 36.0, Text::font_size( '0.5in' ) );
 		$this->assertSame( 10.0, Text::font_size( '2em', 10 ) );

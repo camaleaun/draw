@@ -17,7 +17,8 @@ final class TextVerticalTest extends TestCase {
 	public function test_the_vertical_position_is_an_attribute_of_its_own() {
 		foreach ( $this->cases()['markup'] as $case ) {
 			$attrs = Names::to_attrs( $case['element'] );
-			$this->assertSame( $case['verticalAlign'] ?? null, $attrs['verticalAlign'] ?? null );
+			$this->assertArrayNotHasKey( 'verticalAlign', $attrs, 'it is not an attribute of its own' );
+			$this->assertSame( $case['verticalAlign'] ?? null, $attrs['style']['typography']['verticalAlign'] ?? null );
 			$this->assertSame( $case['textAlign'] ?? null, $attrs['style']['typography']['textAlign'] ?? null );
 			$back = Names::from_attrs( $attrs, null, false, 'text' );
 			$this->assertSame( $case['verticalAlign'] ?? null, $back['verticalAlign'] ?? null );

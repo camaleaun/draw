@@ -152,7 +152,6 @@
 				}
 			],
 			"font": "CertSerif",
-			"weight": 400,
 			"size": 34,
 			"color": "$text",
 			"align": "left",
@@ -173,7 +172,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 11,
 			"color": "$muted",
 			"align": "left",
@@ -193,7 +191,6 @@
 				}
 			],
 			"font": "CertSerif",
-			"weight": 400,
 			"size": 40,
 			"color": "$text",
 			"align": "left",
@@ -232,7 +229,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 11,
 			"color": "$muted",
 			"align": "left",
@@ -311,7 +307,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 10,
 			"color": "$text",
 			"align": "left",
@@ -353,7 +348,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 10,
 			"color": "$text",
 			"align": "left",
@@ -394,7 +388,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 10,
 			"color": "$text",
 			"align": "left",
@@ -435,7 +428,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 10,
 			"color": "$text",
 			"align": "left",
@@ -511,7 +503,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 8.5,
 			"color": "$muted",
 			"align": "left",
@@ -531,7 +522,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 8.5,
 			"color": "$muted",
 			"align": "right",
@@ -551,7 +541,6 @@
 				}
 			],
 			"font": "CertSans",
-			"weight": 400,
 			"size": 8.5,
 			"color": "$muted",
 			"align": "right",

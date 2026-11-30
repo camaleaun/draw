@@ -34,12 +34,13 @@ export const BLOCKS: Record< string, string > = {
 	verification: 'events-certificates/certificate-verification',
 };
 
-export type Options = { fields?: string[]; fonts?: string[]; blocks?: Record< string, string >; fallback?: string; paths?: 'inner' | 'attribute'; names?: Record< string, string > };
-type Resolved = { fields?: string[]; fonts?: string[]; blocks: Record< string, string >; fallback: string; paths: 'inner' | 'attribute'; names: Record< string, string > };
+export type Options = { fields?: string[]; fonts?: string[]; defaultFont?: string; blocks?: Record< string, string >; fallback?: string; paths?: 'inner' | 'attribute'; names?: Record< string, string > };
+type Resolved = { fields?: string[]; fonts?: string[]; defaultFont?: string; blocks: Record< string, string >; fallback: string; paths: 'inner' | 'attribute'; names: Record< string, string > };
 
 const resolve = ( options: Options = {} ): Resolved => ( {
 	fields: Array.isArray( options.fields ) ? options.fields.map( String ) : undefined,
 	fonts: Array.isArray( options.fonts ) ? options.fonts.map( String ) : undefined,
+	defaultFont: typeof options.defaultFont === 'string' && options.defaultFont !== '' ? options.defaultFont : undefined,
 	blocks: { ...BLOCKS, ...( options.blocks || {} ) },
 	fallback: options.fallback || FALLBACK,
 	paths: options.paths === 'attribute' ? 'attribute' : 'inner',
@@ -57,7 +58,7 @@ function blocks( elements: unknown, o: Resolved ): Block[] {
 		if ( ! isObject( element ) ) {
 			continue;
 		}
-		const { type, ...attrs } = toAttrs( element, o.names, o.fields, o.fonts );
+		const { type, ...attrs } = toAttrs( element, o.names, o.fields, o.fonts, o.defaultFont );
 		const kind = String( element.type ?? '' );
 		// A block of its own for a type with a slot (`text:date-of-emission`): the slot is what the block says, so it is not written.
 		const special = element.slot !== undefined && o.blocks[ `${ kind }:${ String( element.slot ) }` ] ? `${ kind }:${ String( element.slot ) }` : kind;

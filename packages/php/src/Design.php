@@ -60,6 +60,7 @@ final class Design {
 		return array(
 			'fields'   => is_array( $options['fields'] ?? null ) ? array_values( array_map( 'strval', $options['fields'] ) ) : null,
 			'fonts'    => is_array( $options['fonts'] ?? null ) ? array_values( array_map( 'strval', $options['fonts'] ) ) : null,
+			'defaultFont' => is_string( $options['defaultFont'] ?? null ) && '' !== $options['defaultFont'] ? $options['defaultFont'] : null,
 			'blocks'   => array_merge( self::BLOCKS, is_array( $options['blocks'] ?? null ) ? $options['blocks'] : array() ),
 			'fallback' => is_string( $options['fallback'] ?? null ) ? $options['fallback'] : self::FALLBACK,
 			'paths'    => 'attribute' === ( $options['paths'] ?? '' ) ? 'attribute' : 'inner',
@@ -203,7 +204,7 @@ final class Design {
 				continue;
 			}
 			$type  = (string) ( $element['type'] ?? '' );
-			$attrs = Names::to_attrs( $element, $options['names'], $options['fields'], $options['fonts'] );
+			$attrs = Names::to_attrs( $element, $options['names'], $options['fields'], $options['fonts'], $options['defaultFont'] );
 			unset( $attrs['type'] );
 			// A block of its own for a type with a slot (`text:date-of-emission`): the slot is what the block says, so it is not written.
 			$special = isset( $element['slot'] ) && isset( $options['blocks'][ $type . ':' . $element['slot'] ] ) ? $type . ':' . $element['slot'] : $type;

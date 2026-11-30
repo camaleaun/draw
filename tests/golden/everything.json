@@ -29,9 +29,10 @@
 			"type": "text",
 			"x": 0,
 			"y": 0,
-			"w": 473.5,
-			"h": 54,
-			"locked": { "move": true, "remove": true },
+			"locked": {
+				"move": true,
+				"remove": true
+			},
 			"layout": {
 				"h": {
 					"mode": "stretch",
@@ -93,7 +94,6 @@
 				]
 			},
 			"font": "Inter",
-			"weight": 400,
 			"size": 13,
 			"color": "#1a1919",
 			"lh": 1.4,

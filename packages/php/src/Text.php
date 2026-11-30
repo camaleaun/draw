@@ -2,7 +2,7 @@
 /**
  * The line height and the letter spacing of a text, which may have a unit: the same as `typography.ts` of the TypeScript package.
  *
- * A number is the line height a multiplier of the font size (1.2), the letter spacing points. A text is a length with its unit: `em` (the font size: 1.4em is 1.4, 0.05em is 5%), `lh` (a
+ * A number is the line height a multiplier of the font size (1.5), the letter spacing points. A text is a length with its unit: `em` (the font size: 1.4em is 1.4, 0.05em is 5%), `lh` (a
  * multiplier, the line height's own), `%` (of the font size), px, pt, mm, cm, in; with no unit a letter spacing is a percentage and a line height a multiplier.
  *
  * @package Camaleaun\Draw
@@ -14,6 +14,11 @@ namespace Camaleaun\Draw;
  * Typography lengths.
  */
 final class Text {
+
+	/** What a text has when it says none (decision 0010): 16 pt and 1.5 times its size, and the weight 400; the file does not write them. */
+	const DEFAULT_FONT_SIZE   = 16.0;
+	const DEFAULT_LINE_HEIGHT = 1.5;
+	const DEFAULT_FONT_WEIGHT = 400;
 
 	const PARSE = '/^\s*(-?\d*\.?\d+)\s*(lh|em|%|px|pt|mm|cm|in)?\s*$/i';
 
@@ -41,7 +46,7 @@ final class Text {
 	 * @param float $fallback What none is.
 	 * @return float
 	 */
-	public static function font_size( $value, $fallback = 14.0 ) {
+	public static function font_size( $value, $fallback = self::DEFAULT_FONT_SIZE ) {
 		if ( is_int( $value ) || is_float( $value ) ) {
 			return $value > 0 ? (float) $value : (float) $fallback;
 		}
@@ -60,7 +65,7 @@ final class Text {
 	 * @param float $fallback What none is.
 	 * @return float
 	 */
-	public static function line_height( $value, $size, $fallback = 1.2 ) {
+	public static function line_height( $value, $size, $fallback = self::DEFAULT_LINE_HEIGHT ) {
 		if ( is_int( $value ) || is_float( $value ) ) {
 			return $value > 0 ? (float) $value : (float) $fallback;
 		}
@@ -105,7 +110,7 @@ final class Text {
 	}
 
 	/**
-	 * A line of a text: the font size times the line height, in points (14 pt and 1.2 when none is said).
+	 * A line of a text: the font size times the line height, in points (16 pt and 1.5 when none is said).
 	 *
 	 * @param mixed $size Size (a number of points, or a length with its unit).
 	 * @param mixed $lh   Line height.

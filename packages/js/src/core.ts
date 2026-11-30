@@ -6,6 +6,7 @@
  * The same as `Core` of the PHP package.
  */
 import { UNITS } from './geometry';
+import { DEFAULT_FONT_SIZE, DEFAULT_FONT_WEIGHT, DEFAULT_LINE_HEIGHT } from './typography';
 
 type Attrs = Record< string, unknown >;
 
@@ -96,13 +97,64 @@ function familyFrom( value: unknown, fonts?: string[] ): unknown {
 	return typeof value === 'string' && fonts ? fonts.find( ( name ) => slug( name ) === value ) ?? value : value;
 }
 
+/** The names a block gives a position and the two ends of a line: `inlineStart`, `blockStart`, `inline1`, `block1`, `inline2`, `block2` (the model keeps x, y, x1, y1, x2, y2). */
+const LINE_NAMES: Record< string, string > = { x: 'inlineStart', y: 'blockStart', x1: 'inline1', y1: 'block1', x2: 'inline2', y2: 'block2' };
+const FILE_NAMES: Record< string, string > = Object.fromEntries( Object.entries( LINE_NAMES ).map( ( [ model, file ] ) => [ file, model ] ) );
+
+const ZERO = /^\s*0*\.?0*\s*(px|pt|mm|cm|in|%)?\s*$/i;
+/** A distance that is nothing: not said, 0, or `0px`. */
+const isZero = ( value: unknown ): boolean => value === undefined || value === 0 || ( typeof value === 'string' && ZERO.test( value ) && /\d|^\s*$/.test( value ) );
+const isLength = ( value: unknown ): boolean => typeof value === 'number' || ( typeof value === 'string' && LENGTH.test( value ) );
+const AXIS_START: Record< string, string[] > = { start: [ 'start' ], center: [ 'start' ], end: [ 'end' ], stretch: [ 'start', 'end' ] };
+
+/**
+ * The position, the size and the anchor of a block read from the two objects it says them in, `inline` and `block` (and `reference`), as the keys of the form `fromCore` reads below:
+ * `inlineStart`, `blockStart`, `width`, `height` and a `layout` of `horizontal`, `vertical` and `reference`. A block has a layout when it says an anchor (`mode`, `modeStart`, `modeEnd`),
+ * a reference, or a size that is not a plain length (`100%`); else it is a box (start and size).
+ */
+function axesFrom( attrs: Attrs ): Attrs {
+	if ( ! isObject( attrs.inline ) && ! isObject( attrs.block ) && attrs.reference === undefined ) {
+		return attrs;
+	}
+	const { inline, block, reference, ...rest } = attrs;
+	const axes = [ [ isObject( inline ) ? inline : {}, 'inlineStart', 'width', 'horizontal' ], [ isObject( block ) ? block : {}, 'blockStart', 'height', 'vertical' ] ] as const;
+	const out: Attrs = { ...rest };
+	const anchored = reference !== undefined || axes.some( ( [ axis, , size ] ) => axis.mode !== undefined || axis.modeStart !== undefined || axis.modeEnd !== undefined || ( axis[ size ] !== undefined && ! isLength( axis[ size ] ) ) );
+	const layout: Attrs = {};
+	for ( const [ axis, start, size, name ] of axes ) {
+		if ( axis.start !== undefined ) {
+			out[ start ] = axis.start;
+		}
+		if ( axis[ size ] !== undefined && isLength( axis[ size ] ) ) {
+			out[ size ] = axis[ size ];
+		}
+		if ( anchored ) {
+			const mode = typeof axis.mode === 'string' ? axis.mode : 'start';
+			const one: Attrs = { mode };
+			for ( const edge of AXIS_START[ mode ] ?? [ 'start' ] ) {
+				one[ edge ] = ( edge === 'start' ? axis.modeStart : axis.modeEnd ) ?? '0px';
+			}
+			if ( axis[ size ] !== undefined ) {
+				one.size = axis[ size ];
+			}
+			layout[ name ] = one;
+		}
+	}
+	if ( anchored ) {
+		layout.reference = typeof reference === 'string' ? reference : 'page';
+		out.layout = layout;
+	}
+	return out;
+}
+
 /** The attributes of a block read as the names the file used before; what is not in the new form passes through. */
-export function fromCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
+export function fromCore( blockAttrs: Attrs, type: string, fonts?: string[] ): Attrs {
+	const attrs = axesFrom( blockAttrs );
 	// The position is written `inlineStart` and `blockStart` (the logical names, which follow the writing direction); a plain `x` or `y` is no position.
 	const out: Attrs = Object.fromEntries(
 		Object.entries( attrs )
 			.filter( ( [ key ] ) => key !== 'x' && key !== 'y' )
-			.map( ( [ key, value ] ) => [ key === 'inlineStart' ? 'x' : key === 'blockStart' ? 'y' : key, value ] )
+			.map( ( [ key, value ] ) => [ FILE_NAMES[ key ] ?? key, value ] )
 	);
 	const set = ( key: string, value: unknown ) => {
 		if ( value !== undefined ) {
@@ -175,6 +227,7 @@ export function fromCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs 
 	set( 'lineHeight', numeric( typography.lineHeight ) );
 	set( 'letterSpacing', spacingFrom( typography.letterSpacing ) );
 	set( 'align', typography.textAlign );
+	set( 'verticalAlign', typography.verticalAlign );
 	if ( typography.textTransform === 'uppercase' ) {
 		out.upper = true;
 	}
@@ -323,7 +376,7 @@ function partTo( value: unknown ): unknown {
 }
 
 /** The attributes of an element (with the names a block says in full: `width`, `lineHeight`, `text`…) as the attributes of a core block; what has no core name is as it is. */
-export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
+export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFont?: string ): Attrs {
 	const out: Attrs = {};
 	const typography: Attrs = {};
 	const color: Attrs = {};
@@ -351,7 +404,7 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
 				metadata.blockVisibility = false;
 			}
 		} else if ( [ 'x', 'y', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'qr', 'minFontSize' ].includes( key ) ) {
-			out[ key === 'x' ? 'inlineStart' : key === 'y' ? 'blockStart' : key ] = pt( value );
+			out[ LINE_NAMES[ key ] ?? key ] = pt( value );
 		} else if ( key === 'min' ) {
 			out.minFontSize = pt( value );
 		} else if ( key === 'layout' && isObject( value ) ) {
@@ -359,17 +412,32 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
 		} else if ( key === 'variants' && isObject( value ) ) {
 			out.textVariants = [ value ];
 		} else if ( key === 'font' ) {
-			out.fontFamily = typeof value === 'string' && fonts?.includes( value ) ? slug( value ) : value;
+			// The font the host says is its default is not written (decision 0010).
+			if ( value !== defaultFont || defaultFont === undefined ) {
+				out.fontFamily = typeof value === 'string' && fonts?.includes( value ) ? slug( value ) : value;
+			}
 		} else if ( key === 'weight' ) {
-			typography.fontWeight = String( value );
+			if ( Number( value ) !== DEFAULT_FONT_WEIGHT ) {
+				typography.fontWeight = String( value );
+			}
 		} else if ( key === 'size' ) {
-			typography.fontSize = pt( value );
+			// A size of 16 pt is the default: not written.
+			if ( lengthPt( value ) !== DEFAULT_FONT_SIZE ) {
+				typography.fontSize = pt( value );
+			}
 		} else if ( key === 'lineHeight' ) {
-			typography.lineHeight = lineHeightTo( value );
+			if ( lineHeightTo( value ) !== String( DEFAULT_LINE_HEIGHT ) ) {
+				typography.lineHeight = lineHeightTo( value );
+			}
 		} else if ( key === 'letterSpacing' ) {
 			typography.letterSpacing = pt( value );
 		} else if ( key === 'align' && ! group ) {
 			typography.textAlign = value;
+		} else if ( key === 'verticalAlign' && ! group ) {
+			// The vertical position of the content of a text with a height; top is the default: not written.
+			if ( value === 'center' || value === 'bottom' ) {
+				typography.verticalAlign = value;
+			}
 		} else if ( key === 'upper' ) {
 			if ( value ) {
 				typography.textTransform = 'uppercase';
@@ -415,8 +483,51 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[] ): Attrs {
 		}
 	}
 	return {
-		...out,
+		...axesTo( out, type ),
 		...( Object.keys( metadata ).length ? { metadata } : {} ),
 		...( Object.keys( style ).length ? { style } : {} ),
 	};
+}
+
+/**
+ * The position, the size and the anchor of a block as the two objects that say them: `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, …), and `reference`
+ * at the top; what is the default (`mode` start, `modeStart` and `modeEnd` 0px, `reference` page) is not written. The size of an anchor is the width (the height): it wins over a box's.
+ */
+function axesTo( out: Attrs, type: string ): Attrs {
+	const { inlineStart, blockStart, width, height, layout, ...rest } = out;
+	const anchor = isObject( layout ) ? layout : null;
+	const axisOf = ( start: unknown, size: unknown, from: unknown, vertical: boolean ): { axis: Attrs; size: unknown } => {
+		const axis: Attrs = {};
+		const at = isObject( from ) ? from : {};
+		if ( typeof at.mode === 'string' && at.mode !== 'start' ) {
+			axis.mode = at.mode;
+		}
+		if ( ! isZero( at.start ) ) {
+			axis.modeStart = at.start;
+		}
+		if ( ! isZero( at.end ) ) {
+			axis.modeEnd = at.end;
+		}
+		if ( start !== undefined ) {
+			axis.start = start;
+		}
+		// An anchor says its size (`size`) or has none: a box's width is not written next to a layout that stretches (its start and end say it) nor for the height of a text that is as tall as its lines.
+		const stale = isObject( from ) && at.size === undefined && ( at.mode === 'stretch' || ( type === 'text' && vertical ) );
+		return { axis, size: stale ? undefined : at.size ?? size };
+	};
+	const result: Attrs = { ...rest };
+	const axes: Array< [ string, unknown, unknown, unknown, string ] > = [ [ 'inline', inlineStart, width, anchor?.horizontal, 'width' ], [ 'block', blockStart, height, anchor?.vertical, 'height' ] ];
+	for ( const [ name, start, size, from, sizeKey ] of axes ) {
+		const { axis, size: wide } = axisOf( start, size, from, name === 'block' );
+		if ( wide !== undefined ) {
+			axis[ sizeKey ] = wide;
+		}
+		if ( Object.keys( axis ).length ) {
+			result[ name ] = axis;
+		}
+	}
+	if ( anchor && anchor.reference !== undefined && anchor.reference !== 'page' ) {
+		result.reference = anchor.reference;
+	}
+	return result;
 }

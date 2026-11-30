@@ -90,7 +90,9 @@
     return m ? { n: Number(m[1]), unit: (m[2] || "").toLowerCase() } : null;
   }
   var FONT_SIZE = /^\s*(\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i;
-  function fontSizePt(value, fallback = 14) {
+  var DEFAULT_FONT_SIZE = 16;
+  var DEFAULT_LINE_HEIGHT = 1.5;
+  function fontSizePt(value, fallback = DEFAULT_FONT_SIZE) {
     if (typeof value === "number") {
       return value > 0 ? value : fallback;
     }
@@ -98,7 +100,7 @@
     const n = m ? Number(m[1]) : 0;
     return m && n > 0 ? Math.round(n * (UNITS[(m[2] || "pt").toLowerCase()] || 1) * 1e8) / 1e8 : fallback;
   }
-  function lineHeightFactor(value, size, fallback = 1.2) {
+  function lineHeightFactor(value, size, fallback = DEFAULT_LINE_HEIGHT) {
     if (typeof value === "number") {
       return value > 0 ? value : fallback;
     }
@@ -354,6 +356,10 @@
     return { x, y, w, h };
   }
 
+  // packages/js/src/core.ts
+  var LINE_NAMES = { x: "inlineStart", y: "blockStart", x1: "inline1", y1: "block1", x2: "inline2", y2: "block2" };
+  var FILE_NAMES = Object.fromEntries(Object.entries(LINE_NAMES).map(([model, file]) => [file, model]));
+
   // packages/editor/src/shapes.tsx
   var import_element = __toESM(require_element(), 1);
   function paint(value, colors, other = "none") {
@@ -396,7 +402,7 @@
         break;
       case "draw/text": {
         const text = (Array.isArray(a.runs) ? a.runs.map((r) => r.text || "").join("") : "") || a.text || "";
-        const size = Math.max(1, Number(a.size) || 14);
+        const size = Math.max(1, Number(a.size) || DEFAULT_FONT_SIZE);
         const align = a.align === "center" ? "middle" : a.align === "right" ? "end" : "start";
         const tx = a.align === "center" ? x + w / 2 : a.align === "right" ? x + w : x;
         inside = /* @__PURE__ */ (0, import_element.createElement)("text", { x: tx, y: y + size + (a.h ? textVerticalOffset({ ...a, type: "text", runs: Array.isArray(a.runs) ? a.runs : void 0 }, h) : 0), fontSize: size, textAnchor: align, fill: paint(a.color, colors, "currentColor"), fontWeight: a.weight || void 0 }, String(text));

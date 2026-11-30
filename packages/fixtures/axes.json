@@ -1,0 +1,103 @@
+{
+	"$comment": "The position, the size and the anchor of a block are one object for each axis (decision 0010): `inline` (start, width, mode, modeStart, modeEnd) and `block` (start, height, mode, modeStart, modeEnd), with `reference` at the top. What is the default is not written: `mode` start, `modeStart` and `modeEnd` 0px, `reference` page. The `layout` of the model is {h, v, ref}; its size is the width (the height); a block with no anchor keeps its box (start and width). Read and written the same in PHP and TypeScript.",
+	"pairs": [
+		{
+			"name": "a box with no layout",
+			"element": {
+				"type": "rect",
+				"id": "r",
+				"x": 10,
+				"y": 20,
+				"w": 30,
+				"h": 40,
+				"fill": "#000000"
+			},
+			"attrs": {
+				"anchor": "r",
+				"type": "rect",
+				"inline": {
+					"start": "10px",
+					"width": "30px"
+				},
+				"block": {
+					"start": "20px",
+					"height": "40px"
+				},
+				"style": {
+					"color": {
+						"background": "#000000"
+					}
+				}
+			}
+		},
+		{
+			"name": "an anchor at the center, with the page as the reference (not written)",
+			"element": {
+				"type": "rect",
+				"id": "r",
+				"x": 10,
+				"y": 20,
+				"layout": {
+					"h": {
+						"mode": "center",
+						"start": "12px",
+						"size": "100px"
+					},
+					"v": {
+						"mode": "start",
+						"start": "0px",
+						"size": "40px"
+					},
+					"ref": "page"
+				}
+			},
+			"attrs": {
+				"anchor": "r",
+				"type": "rect",
+				"inline": {
+					"mode": "center",
+					"modeStart": "12px",
+					"start": "10px",
+					"width": "100px"
+				},
+				"block": {
+					"height": "40px",
+					"start": "20px"
+				}
+			}
+		},
+		{
+			"name": "fill the page and a reference that is not the page",
+			"element": {
+				"type": "rect",
+				"id": "r",
+				"layout": {
+					"h": {
+						"mode": "stretch",
+						"start": "0px",
+						"end": "0px"
+					},
+					"v": {
+						"mode": "end",
+						"end": "8px",
+						"size": "10%"
+					},
+					"ref": "safe"
+				}
+			},
+			"attrs": {
+				"anchor": "r",
+				"type": "rect",
+				"inline": {
+					"mode": "stretch"
+				},
+				"block": {
+					"mode": "end",
+					"modeEnd": "8px",
+					"height": "10%"
+				},
+				"reference": "safe"
+			}
+		}
+	]
+}

@@ -11,14 +11,14 @@ use PHPUnit\Framework\TestCase;
 final class TextTest extends TestCase {
 
 	public function test_a_line_box_is_the_font_size_times_the_line_height() {
-		$this->assertSame( 16.8, Text::line_box( null, null ) );
+		$this->assertSame( 24.0, Text::line_box( null, null ) );
 		$this->assertSame( 30.0, Text::line_box( 20, 1.5 ) );
-		$this->assertSame( 16.8, Text::auto_height( array( 'type' => 'text' ) ) );
+		$this->assertSame( 24.0, Text::auto_height( array( 'type' => 'text' ) ) );
 		$this->assertSame( 30.0, Text::auto_height( array( 'type' => 'text', 'size' => 20, 'lh' => 1.5 ) ) );
-		$this->assertSame( 33.6, Text::auto_height( array( 'type' => 'text', 'runs' => array( array( 'text' => "a\nb" ) ) ) ) );
-		$this->assertSame( 50.4, Text::auto_height( array( 'type' => 'text', 'text' => "a\nb\nc" ) ) );
-		$this->assertSame( 16.8, Text::auto_height( array( 'type' => 'text', 'runs' => array( array( 'field' => 'name' ), array( 'text' => ' ' ) ) ) ) );
-		$this->assertSame( 16.8, Text::auto_height( array( 'type' => 'text', 'runs' => array( array( 'text' => "a\nb" ) ), 'fit' => true ) ) );
+		$this->assertSame( 48.0, Text::auto_height( array( 'type' => 'text', 'runs' => array( array( 'text' => "a\nb" ) ) ) ) );
+		$this->assertSame( 72.0, Text::auto_height( array( 'type' => 'text', 'text' => "a\nb\nc" ) ) );
+		$this->assertSame( 24.0, Text::auto_height( array( 'type' => 'text', 'runs' => array( array( 'field' => 'name' ), array( 'text' => ' ' ) ) ) ) );
+		$this->assertSame( 24.0, Text::auto_height( array( 'type' => 'text', 'runs' => array( array( 'text' => "a\nb" ) ), 'fit' => true ) ) );
 	}
 
 	public function test_a_text_is_auto_when_it_says_no_height() {
@@ -37,8 +37,8 @@ final class TextTest extends TestCase {
 			array( 'type' => 'text', 'w' => 100, 'h' => 10 ),
 		) );
 		$out = Svg::place_children( $group );
-		$this->assertSame( array( 0.0, 20.8, 41.6 ), array_map( static function ( $c ) { return (float) $c['y']; }, $out ) );
-		$this->assertSame( array( 16.8, 16.8, 10.0 ), array_map( static function ( $c ) { return (float) $c['h']; }, $out ) );
+		$this->assertSame( array( 0.0, 28.0, 56.0 ), array_map( static function ( $c ) { return (float) $c['y']; }, $out ) );
+		$this->assertSame( array( 24.0, 24.0, 10.0 ), array_map( static function ( $c ) { return (float) $c['h']; }, $out ) );
 	}
 
 	public function test_the_alignment_of_a_text_is_its_own_else_the_pages_else_left() {

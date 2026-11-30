@@ -1,5 +1,5 @@
 /**
- * The line height and the letter spacing of a text, which may have a unit. A number is the line height a multiplier of the font size (1.2),
+ * The line height and the letter spacing of a text, which may have a unit. A number is the line height a multiplier of the font size (1.5),
  * the letter spacing points. A text is a length with its unit: `lh` (a multiplier, the line height's own), `em` (the font size: 1.4em is 1.4, 0.05em is 5%), `%` (of the font size), px, pt, mm, cm, in; with no unit a letter
  * spacing is a percentage and a line height a multiplier. The same as `Text` in PHP.
  */
@@ -22,11 +22,17 @@ const FONT_SIZE = /^\s*(\d*\.?\d+)\s*(px|pt|mm|cm|in)?\s*$/i;
 /** The units a font size may be written in (a number is points). */
 export const FONT_SIZE_UNITS = [ 'px', 'mm', 'cm', 'in' ] as const;
 
+/** What a text has when it says none (decision 0010): 16 pt (px) and 1.5 times its size; the file does not write them. */
+export const DEFAULT_FONT_SIZE = 16;
+export const DEFAULT_LINE_HEIGHT = 1.5;
+/** The weight a text has when it says none: the file does not write it. */
+export const DEFAULT_FONT_WEIGHT = 400;
+
 /**
- * A font size in points: a number is points, a text is a length with its unit (`12.5pt`, `4.4mm`, `16px`; no unit is points) rounded to eight decimals. `fallback` (14) for none or
+ * A font size in points: a number is points, a text is a length with its unit (`12.5pt`, `4.4mm`, `16px`; no unit is points) rounded to eight decimals. `fallback` (16) for none or
  * for what is not a size (an `em` is not one: it is a multiple of the font size).
  */
-export function fontSizePt( value: unknown, fallback = 14 ): number {
+export function fontSizePt( value: unknown, fallback = DEFAULT_FONT_SIZE ): number {
 	if ( typeof value === 'number' ) {
 		return value > 0 ? value : fallback;
 	}
@@ -35,8 +41,8 @@ export function fontSizePt( value: unknown, fallback = 14 ): number {
 	return m && n > 0 ? Math.round( n * ( UNITS[ ( m[ 2 ] || 'pt' ).toLowerCase() ] || 1 ) * 1e8 ) / 1e8 : fallback;
 }
 
-/** The line height as a multiplier of the font size: 1.2 for none (or what is not a length). */
-export function lineHeightFactor( value: TextLength | undefined, size: number, fallback = 1.2 ): number {
+/** The line height as a multiplier of the font size: 1.5 for none (or what is not a length). */
+export function lineHeightFactor( value: TextLength | undefined, size: number, fallback = DEFAULT_LINE_HEIGHT ): number {
 	if ( typeof value === 'number' ) {
 		return value > 0 ? value : fallback;
 	}
@@ -73,7 +79,7 @@ const round8 = ( n: number ) => Math.round( n * 1e8 ) / 1e8;
 
 type TextLike = { type?: string; size?: unknown; lh?: TextLength; runs?: Array< { text?: string; field?: string } >; text?: string; fit?: unknown; h?: number; layout?: { v?: { mode?: string; size?: string } } };
 
-/** A line of a text: the font size times the line height, in points (14 pt and 1.2 when none is said). */
+/** A line of a text: the font size times the line height, in points (16 pt and 1.5 when none is said). */
 export function textLineBox( size?: unknown, lh?: TextLength ): number {
 	const s = fontSizePt( size );
 	return round8( s * lineHeightFactor( lh, s ) );
