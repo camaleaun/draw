@@ -357,6 +357,30 @@ export function shownSize( width: string | null, height: string | null, vw: numb
 }
 
 /**
+ * A `fill` with the `fill-opacity` of the code: a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) becomes a hex with alpha (`#3858E9` at `0.15` is `#3858E926`; with an alpha of its own the two multiply). The
+ * opacity is a number from 0 to 1 or a percentage (more than 1 is 1). What is not a hex color (`none`, `rgb()`, a color of the theme) or an opacity that is not one is left as it is.
+ */
+export function fillWithOpacity( fill: string, opacity: string | null ): string {
+	const given = /^\s*(\d*\.?\d+)\s*(%)?\s*$/.exec( opacity || '' );
+	const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec( fill.trim() );
+	if ( ! given || ! hex ) {
+		return fill;
+	}
+	const alpha = Math.min( 1, Number( given[ 1 ] ) / ( given[ 2 ] ? 100 : 1 ) );
+	let digits = hex[ 1 ];
+	if ( digits.length <= 4 ) {
+		digits = digits.replace( /./g, ( c ) => c + c );
+	}
+	const own = digits.length === 8 ? parseInt( digits.slice( 6 ), 16 ) / 255 : 1;
+	const value = Math.round( alpha * own * 255 );
+	if ( value >= 255 ) {
+		return '#' + digits.slice( 0, 6 );
+	}
+	const text = value.toString( 16 ).padStart( 2, '0' );
+	return '#' + digits.slice( 0, 6 ) + ( /[A-F]/.test( digits ) ? text.toUpperCase() : text );
+}
+
+/**
  * What each side of an SVG's code says, as the length it is: `width="30mm"` is "30mm", `width="117"` is "117px", `width="100%"` is "100%" (a Fill). A side that says none, `auto`, a length
  * that is not one (`2em`) or 0 says none: that side is as big as the viewBox. Each side is its own (a width 100% with no height is a Fill with an auto height), and the unit is kept: it is
  * shown as it was written, and `shownSize()` is the same in points for a drawing that is stored.
@@ -410,7 +434,9 @@ export function sanitizeSvg( code: string, options: { pathData?: number } = {} )
 			skipped++;
 			continue;
 		}
-		const fill = inherited( node, 'fill' );
+		const colour = inherited( node, 'fill' );
+		// A fill-opacity makes a hex color a hex with alpha.
+		const fill = colour ? fillWithOpacity( colour, inherited( node, 'fill-opacity' ) ) : colour;
 		const rule = inherited( node, 'fill-rule' );
 		paths.push( { d, ...( fill && isFill( fill ) && fill.toLowerCase() !== 'currentcolor' ? { fill } : {} ), ...( rule === 'evenodd' ? { rule: 'evenodd' as const } : {} ) } );
 	}

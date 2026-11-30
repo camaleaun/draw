@@ -120,6 +120,11 @@ is the form 0.25 wrote and `*.new.html` the new one (made by `tests/tools/make-n
 
 The page, the colors and the palette of the root are unchanged. `elementsToMarkup()` and `elementsFromMarkup()` (and `Design::elements_to_markup()` / `elements_from_markup()`) write and read some elements with no root block.
 
+### The opacity of a pasted fill (0.40.7)
+
+A path of the code of an SVG that says `fill="#3858E9" fill-opacity="0.15"` is kept with the fill `#3858E926`: `fillWithOpacity()` turns a hex color and an opacity (a number, or a percentage) into a hex with alpha, and
+an alpha of the color's own is multiplied. What is not a hex color (`none`, `rgb()`, a color of the theme) is left as it is.
+
 ### The size a pasted SVG says (0.40.6)
 
 Each side of the code of an SVG says its own size, and a host that puts it on a block keeps what was meant (`sizeLengths()`): `width="30mm"` is `30mm` (shown with its unit), `width="117"` is `117px`, `width="100%"` is a
