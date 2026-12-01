@@ -814,9 +814,8 @@ final class Core {
 			// `start` is always the start edge; `mode` only a label. A box says its start (also 0px); an anchor does not say a start of nothing, and the box that was drawn from it (x, y, w, h)
 			// is what it came to, not what the block says, so it is not written.
 			$edge = $at ? ( $at['start'] ?? null ) : $start;
-			// From the center, the end or the inset the start is said even when it is 0px.
-			$from_edge = isset( $at['mode'] ) && is_string( $at['mode'] ) && 'start' !== $at['mode'];
-			if ( null !== $edge && ( ! $at || ! self::is_zero( $edge ) || $from_edge ) ) {
+			// The start is always said, also 0px.
+			if ( null !== $edge ) {
 				$axis['start'] = $edge;
 			}
 			$wide = $at ? ( $at['size'] ?? null ) : $size;

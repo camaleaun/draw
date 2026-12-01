@@ -30,7 +30,7 @@ def axes(out, box, anchor, t):
         if at:
             if at.get('mode', 'start') != 'start':
                 axis['mode'] = at['mode']
-            if not zero(at.get('start')):
+            if at.get('start') is not None:
                 axis['start'] = at['start']
         if start in box and not at:
             axis['start'] = box[start]

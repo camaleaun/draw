@@ -58,7 +58,8 @@
 					"width": "100px"
 				},
 				"block": {
-					"height": "40px"
+					"height": "40px",
+					"start": "0px"
 				}
 			}
 		},
@@ -85,7 +86,8 @@
 				"anchor": "r",
 				"type": "rect",
 				"inline": {
-					"width": "100%"
+					"width": "100%",
+					"start": "0px"
 				},
 				"block": {
 					"mode": "end",
@@ -123,7 +125,8 @@
 					"width": "calc(100% - 32px)"
 				},
 				"block": {
-					"height": "40px"
+					"height": "40px",
+					"start": "0px"
 				}
 			}
 		}

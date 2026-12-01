@@ -200,7 +200,7 @@ test( 'an element is written with the names of a block, and read back with the m
 	};
 	const markup = toMarkup( design );
 	assert.ok( markup.includes( '"height":"20px"' ) );
-	assert.ok( markup.includes( '"inline":{"width":"100%"}' ) && markup.includes( '"reference":"safe"' ) && ! markup.includes( '"layout"' ) );
+	assert.ok( markup.includes( '"inline":{"start":"0px","width":"100%"}' ) && markup.includes( '"reference":"safe"' ) && ! markup.includes( '"layout"' ) );
 	assert.ok( markup.includes( '"viewBox":"0 0 24 24"' ) );
 	assert.ok( markup.includes( '"typography":{"letterSpacing":"0.5px","lineHeight":"1.2"}' ) );
 	assert.ok( markup.includes( '"text":"**a***[[name]]*"' ) && ! markup.includes( '"runs"' ), 'A text is written as text.' );
@@ -319,7 +319,7 @@ test( 'the block of the paths of an svg is the one the host says (`blocks["svg-p
 } );
 
 // What is the default is not written: an opacity of 1, no turn, square corners (docs/decisions/0021); a start of 0px is said from the center, the end and the inset.
-test( 'the defaults of opacity, rotation and radius are not written; a start of 0px is, from the center', () => {
+test( 'the defaults of opacity, rotation and radius are not written; a start of 0px is always', () => {
 	const design = { page: { w: 400, h: 300, bg: '#ffffff' }, elements: [
 		{ id: 'a', type: 'rect', fill: '#000000', x: 0, y: 0, w: 100, h: 50, opacity: 1, rotation: 0, radius: [ 0, 0, 0, 0 ], layout: { horizontal: { mode: 'center', start: '0px', size: '100%' } } },
 	] };

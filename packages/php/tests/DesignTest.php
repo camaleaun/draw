@@ -394,7 +394,7 @@ final class DesignTest extends TestCase {
 		$markup = Design::to_markup( $design );
 
 		$this->assertStringContainsString( '"height":"20px"', $markup );
-		$this->assertStringContainsString( '"inline":{"width":"100%"}', $markup );
+		$this->assertStringContainsString( '"inline":{"start":"0px","width":"100%"}', $markup );
 		$this->assertStringContainsString( '"reference":"safe"', $markup );
 		$this->assertStringNotContainsString( '"layout"', $markup );
 		$this->assertStringContainsString( '"viewBox":"0 0 24 24"', $markup );

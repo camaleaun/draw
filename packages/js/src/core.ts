@@ -128,7 +128,6 @@ const FILE_NAMES: Record< string, string > = Object.fromEntries( Object.entries(
 
 const ZERO = /^\s*0*\.?0*\s*(px|pt|mm|cm|in|%)?\s*$/i;
 /** A distance that is nothing: not said, 0, or `0px`. */
-const isZero = ( value: unknown ): boolean => value === undefined || value === 0 || ( typeof value === 'string' && ZERO.test( value ) && /\d|^\s*$/.test( value ) );
 const isLength = ( value: unknown ): boolean => typeof value === 'number' || ( typeof value === 'string' && LENGTH.test( value ) );
 
 /**
@@ -558,10 +557,9 @@ function axesTo( out: Attrs ): Attrs {
 		if ( typeof at.mode === 'string' && at.mode !== 'start' ) {
 			axis.mode = at.mode;
 		}
-		// A box says its start (also 0px); an anchor does not say a start of nothing.
+		// The start is always said, also 0px.
 		const edge = isObject( from ) ? at.start : start;
-		// An anchor does not say a start of nothing from the start; from the center, the end or the inset the start is said even when it is 0px.
-		if ( edge !== undefined && ( ! isObject( from ) || ! isZero( edge ) || ( typeof at.mode === 'string' && at.mode !== 'start' ) ) ) {
+		if ( edge !== undefined ) {
 			axis.start = edge;
 		}
 		return { axis, size: isObject( from ) ? at.size : size };
