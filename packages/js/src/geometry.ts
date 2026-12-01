@@ -127,10 +127,10 @@ export function axisOffset( axis: Axis, size: number, total: number ): number {
 
 const round2 = ( n: number ): number => Math.round( n * 100 ) / 100;
 
-/** An axis that is the same distance (`v`, in px) from both edges of its box: the start is `v` and the size is the box less `v` twice, said as a calc() so it follows the box (100% when `v` is 0). */
+/** An axis that is the same distance (`v`, in px) from both edges of its box: the start is `v` and the size is the box less `v` twice, written in px as it resolves (100% when `v` is 0). The file has no calc(): when the box changes, `reanchored()` writes it again. */
 export function insetAxis( v: number, total: number ): Axis {
 	const d = Math.min( Math.max( 0, v ), Math.max( 0, ( total - 1 ) / 2 ) );
-	return { mode: 'inset', start: `${ round2( d ) }px`, size: d === 0 ? '100%' : `calc(100% - ${ round2( d * 2 ) }px)` };
+	return { mode: 'inset', start: `${ round2( d ) }px`, size: d === 0 ? '100%' : `${ round2( total - d * 2 ) }px` };
 }
 
 /** Whether an inset still is one: its size, as it resolves, is the box less the start twice (a size written by hand in px counts when it is). */

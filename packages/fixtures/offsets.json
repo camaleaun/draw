@@ -97,7 +97,7 @@
 			"size": 100,
 			"total": 842,
 			"start": "16px",
-			"sizeText": "calc(100% - 32px)"
+			"sizeText": "810px"
 		},
 		{
 			"name": "inset 0 fills",
@@ -133,7 +133,7 @@
 			"size": 100,
 			"total": 842,
 			"start": "420.5px",
-			"sizeText": "calc(100% - 841px)"
+			"sizeText": "1px"
 		}
 	],
 	"reanchored": [
@@ -201,7 +201,7 @@
 			"oldTotal": 842,
 			"newTotal": 612,
 			"start": "16px",
-			"sizeText": "calc(100% - 32px)"
+			"sizeText": "580px"
 		}
 	],
 	"resolve": [
@@ -471,7 +471,7 @@
 			"h": {
 				"mode": "inset",
 				"start": "20px",
-				"size": "calc(100% - 40px)"
+				"size": "802px"
 			}
 		},
 		{
