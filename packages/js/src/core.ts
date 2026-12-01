@@ -502,6 +502,9 @@ export function toCore( attrs: Attrs, type: string, fonts?: string[], defaultFon
 			border.width = pt( value );
 		} else if ( key === 'dash' ) {
 			border.style = value;
+		} else if ( ( key === 'opacity' && Number( value ) === 1 ) || ( key === 'rotation' && Number( value ) === 0 ) || ( key === 'radius' && Array.isArray( value ) && value.length === 4 && value.every( ( corner ) => Number.parseFloat( String( corner ) ) === 0 ) ) ) {
+			// What is the default (opaque, not turned, square corners) is not written.
+			continue;
 		} else if ( key === 'radius' && Array.isArray( value ) && value.length === 4 ) {
 			border.radius = value.every( ( corner ) => corner === value[ 0 ] ) ? pt( value[ 0 ] ) : Object.fromEntries( [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ].map( ( name, i ) => [ name, pt( value[ i ] ) ] ) );
 		} else if ( key === 'arrange' && group ) {
@@ -557,7 +560,8 @@ function axesTo( out: Attrs ): Attrs {
 		}
 		// A box says its start (also 0px); an anchor does not say a start of nothing.
 		const edge = isObject( from ) ? at.start : start;
-		if ( edge !== undefined && ( ! isObject( from ) || ! isZero( edge ) ) ) {
+		// An anchor does not say a start of nothing from the start; from the center, the end or the inset the start is said even when it is 0px.
+		if ( edge !== undefined && ( ! isObject( from ) || ! isZero( edge ) || ( typeof at.mode === 'string' && at.mode !== 'start' ) ) ) {
 			axis.start = edge;
 		}
 		return { axis, size: isObject( from ) ? at.size : size };

@@ -317,3 +317,13 @@ test( 'the block of the paths of an svg is the one the host says (`blocks["svg-p
 	assert.deepEqual( back.elements[ 0 ].paths.map( ( p ) => p.d ), [ 'M0 0L10 10Z', 'M1 1L5 5Z' ] );
 	assert.ok( toMarkup( design ).includes( 'wp:draw/svg-path' ), 'by default it is the draw block' );
 } );
+
+// What is the default is not written: an opacity of 1, no turn, square corners (docs/decisions/0021); a start of 0px is said from the center, the end and the inset.
+test( 'the defaults of opacity, rotation and radius are not written; a start of 0px is, from the center', () => {
+	const design = { page: { w: 400, h: 300, bg: '#ffffff' }, elements: [
+		{ id: 'a', type: 'rect', fill: '#000000', x: 0, y: 0, w: 100, h: 50, opacity: 1, rotation: 0, radius: [ 0, 0, 0, 0 ], layout: { horizontal: { mode: 'center', start: '0px', size: '100%' } } },
+	] };
+	const markup = toMarkup( design );
+	assert.ok( ! /"opacity"|"rotation"|"radius"/.test( markup ), markup );
+	assert.match( markup, /"inline":\{[^}]*"start":"0px"/, markup );
+} );

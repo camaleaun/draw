@@ -704,6 +704,11 @@ final class Core {
 				$border['width'] = self::pt( $value );
 			} elseif ( 'dash' === $key ) {
 				$border['style'] = $value;
+			} elseif ( ( 'opacity' === $key && 1.0 === (float) $value ) || ( 'rotation' === $key && 0.0 === (float) $value ) || ( 'radius' === $key && is_array( $value ) && 4 === count( $value ) && 0 === count( array_filter( $value, static function ( $corner ) {
+				return 0.0 !== (float) $corner;
+			} ) ) ) ) {
+				// What is the default (opaque, not turned, square corners) is not written.
+				continue;
 			} elseif ( 'radius' === $key && is_array( $value ) && 4 === count( $value ) ) {
 				$same = true;
 				foreach ( $value as $corner ) {
@@ -809,7 +814,9 @@ final class Core {
 			// `start` is always the start edge; `mode` only a label. A box says its start (also 0px); an anchor does not say a start of nothing, and the box that was drawn from it (x, y, w, h)
 			// is what it came to, not what the block says, so it is not written.
 			$edge = $at ? ( $at['start'] ?? null ) : $start;
-			if ( null !== $edge && ( ! $at || ! self::is_zero( $edge ) ) ) {
+			// From the center, the end or the inset the start is said even when it is 0px.
+			$from_edge = isset( $at['mode'] ) && is_string( $at['mode'] ) && 'start' !== $at['mode'];
+			if ( null !== $edge && ( ! $at || ! self::is_zero( $edge ) || $from_edge ) ) {
 				$axis['start'] = $edge;
 			}
 			$wide = $at ? ( $at['size'] ?? null ) : $size;
