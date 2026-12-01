@@ -271,9 +271,11 @@ final class Svg {
 		}
 		foreach ( $children as $i => $child ) {
 			$type = $child['type'] ?? '';
-			// A drawing takes only the color (the one its paths that say currentColor are).
-			if ( 'svg' === $type ) {
-				if ( isset( $given['color'] ) && ( ! array_key_exists( 'color', $child ) || null === $child['color'] ) ) {
+			// A drawing (an svg, a signature) takes only the color (the one its paths that say currentColor are), when it has none of its own: none, empty or currentColor. An explicit none (#00000000) is its own.
+			if ( 'svg' === $type || 'signature' === $type ) {
+				$own   = $child['color'] ?? null;
+				$unset = null === $own || '' === $own || ( is_string( $own ) && 0 === strcasecmp( $own, 'currentColor' ) );
+				if ( isset( $given['color'] ) && $unset ) {
 					$children[ $i ]['color'] = $given['color'];
 				}
 				continue;

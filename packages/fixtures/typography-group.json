@@ -295,6 +295,145 @@
 					"color": "#000000"
 				}
 			]
+		},
+		{
+			"name": "a drawing with no color of its own takes its group's: an empty color and currentColor are none of its own, an explicit none stays",
+			"group": {
+				"type": "group",
+				"x": 0,
+				"y": 0,
+				"w": 400,
+				"h": 200,
+				"size": 24,
+				"color": "#3858e9"
+			},
+			"children": [
+				{
+					"id": "e",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": ""
+				},
+				{
+					"id": "c",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "currentColor"
+				},
+				{
+					"id": "u",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "CurrentColor"
+				},
+				{
+					"id": "n",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#00000000"
+				}
+			],
+			"resolved": [
+				{
+					"id": "e",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#3858e9"
+				},
+				{
+					"id": "c",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#3858e9"
+				},
+				{
+					"id": "u",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#3858e9"
+				},
+				{
+					"id": "n",
+					"type": "svg",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#00000000"
+				}
+			]
+		},
+		{
+			"name": "a signature takes the color of its group as a drawing does, and keeps its own",
+			"group": {
+				"type": "group",
+				"x": 0,
+				"y": 0,
+				"w": 400,
+				"h": 200,
+				"size": 24,
+				"color": "#3858e9"
+			},
+			"children": [
+				{
+					"id": "s",
+					"type": "signature",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50
+				},
+				{
+					"id": "o",
+					"type": "signature",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#000000"
+				}
+			],
+			"resolved": [
+				{
+					"id": "s",
+					"type": "signature",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#3858e9"
+				},
+				{
+					"id": "o",
+					"type": "signature",
+					"x": 0,
+					"y": 0,
+					"w": 50,
+					"h": 50,
+					"color": "#000000"
+				}
+			]
 		}
 	]
 }
