@@ -116,7 +116,7 @@ final class Clean {
 		}
 		// No markup, but the spaces and line breaks stay: a run of a text is ", " or a new line, and that is part of the design.
 		$value = (string) preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $value );
-		$value = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', strip_tags( $value ) );
+		$value = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', strip_tags( $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- no WordPress here; script and style are removed on the line above, as wp_strip_all_tags() does.
 
 		return mb_substr( $value, 0, $length );
 	}
