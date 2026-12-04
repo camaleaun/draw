@@ -143,6 +143,11 @@
   }
 
   // packages/js/src/geometry.ts
+  var CORNER_NAMES = ["topLeft", "topRight", "bottomRight", "bottomLeft"];
+  var cornerShapeAt = (shape, i) => {
+    var _a;
+    return typeof shape === "string" ? shape : (_a = shape == null ? void 0 : shape[CORNER_NAMES[i]]) != null ? _a : "round";
+  };
   var UNITS = { pt: 1, px: 1, mm: 2.83465, cm: 28.3465, in: 72 };
   function parseLen(value, total) {
     if (value === void 0 || value === "") {
@@ -167,10 +172,14 @@
     }
     return matched ? sum : 0;
   }
+  var REM = 16;
   function radiusPt(value, w, h) {
     if (typeof value === "string") {
-      const m = /^\s*(-?\d*\.?\d+)\s*%\s*$/.exec(value);
-      return m ? Math.max(0, Math.min(Number(m[1]), 50)) / 100 * Math.min(w, h) : 0;
+      const m = /^\s*(-?\d*\.?\d+)\s*(%|rem)\s*$/i.exec(value);
+      if (!m) {
+        return 0;
+      }
+      return m[2] === "%" ? Math.max(0, Math.min(Number(m[1]), 50)) / 100 * Math.min(w, h) : Math.max(0, Number(m[1])) * REM;
     }
     return typeof value === "number" && Number.isFinite(value) ? value : 0;
   }
@@ -193,7 +202,7 @@
       if (!rr) {
         return;
       }
-      switch (shape) {
+      switch (cornerShapeAt(shape, i)) {
         case "scoop":
           d += `A${f(rr)} ${f(rr)} 0 0 0 ${f(end[0])} ${f(end[1])}`;
           break;
