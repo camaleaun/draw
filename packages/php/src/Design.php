@@ -2,14 +2,14 @@
 /**
  * A design (the array the editor and the PDF read: page, colors, palette, elements, back…) as blocks, and back.
  *
- * The root is `events-certificates/certificate` and the declaration sheet is `events-certificates/certificate-back`; each element is a
+ * The root is `evcert/certificate` and the declaration sheet is `evcert/certificate-back`; each element is a
  * block of its type (`draw/rect`, `draw/text`…), an SVG's paths are `draw/svg-path` inner blocks. Every key an element has is an attribute
  * of its block, so what goes in comes out the same.
  *
  * A text is written as text (`text`: `Dear [name], *welcome*`; `Runs`), and read back as runs: the keys that are fields come as the `fields` option.
  *
  * That is the default, the native way of the blocks. A second argument changes it (the same for both directions):
- *   - `blocks`:   the block of a type, over the defaults (`array( 'svg' => 'events-certificates/certificate-svg' )`); `svg-path` is the block of the paths of an SVG (`draw/svg-path`);
+ *   - `blocks`:   the block of a type, over the defaults (`array( 'svg' => 'evcert/certificate-svg' )`); `svg-path` is the block of the paths of an SVG (`draw/svg-path`);
  *   - `fallback`: the block that keeps the elements of a type this version does not know (`draw/element` by default);
  *   - `paths`:    `inner` (default: one `draw/svg-path` inner block for each path) or `attribute` (the SVG is one block with the
  *   - `names`:    the default names a host adds (by type or `type:slot`), not written in a file (`array( 'signature' => 'Signature' )`);
@@ -25,8 +25,8 @@ namespace Camaleaun\Draw;
  */
 final class Design {
 
-	const ROOT = 'events-certificates/certificate';
-	const BACK = 'events-certificates/certificate-back';
+	const ROOT = 'evcert/certificate';
+	const BACK = 'evcert/certificate-back';
 	const PATH = 'draw/svg-path';
 
 	/**
@@ -46,8 +46,8 @@ final class Design {
 		'image'        => 'draw/image',
 		'svg'          => 'draw/svg',
 		'group'        => 'draw/group',
-		'qr'           => 'events-certificates/certificate-qr',
-		'verification' => 'events-certificates/certificate-verification',
+		'qr'           => 'evcert/certificate-qr',
+		'verification' => 'evcert/certificate-verification',
 	);
 
 	/**

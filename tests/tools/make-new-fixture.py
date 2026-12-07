@@ -2,7 +2,7 @@
 """Writes tests/golden/markup/<name>.new.html from tests/golden/<name>.json by the table of docs/block-markup.md (the oracle of the format: it does not use the package)."""
 import json, sys
 
-BLOCKS = {'text': 'draw/text', 'rect': 'draw/rect', 'ellipse': 'draw/ellipse', 'line': 'draw/line', 'image': 'draw/image', 'group': 'draw/group', 'verification': 'events-certificates/certificate-verification'}
+BLOCKS = {'text': 'draw/text', 'rect': 'draw/rect', 'ellipse': 'draw/ellipse', 'line': 'draw/line', 'image': 'draw/image', 'group': 'draw/group', 'verification': 'evcert/certificate-verification'}
 H = {'start': 'left', 'center': 'center', 'end': 'right', 'between': 'space-between'}
 V = {'start': 'top', 'center': 'center', 'end': 'bottom', 'between': 'space-between'}
 
@@ -192,4 +192,4 @@ design = json.load(open(f'tests/golden/{name}.json'))
 root = {k: v for k, v in design.items() if k != 'elements'}
 body = '\n'.join(block(e, 1) for e in design['elements'])
 open(f'tests/golden/markup/{name}.new.html', 'w').write(
-    '<!-- wp:events-certificates/certificate ' + json.dumps(root, separators=(',', ':'), ensure_ascii=False) + ' -->\n' + body + '\n<!-- /wp:events-certificates/certificate -->\n')
+    '<!-- wp:evcert/certificate ' + json.dumps(root, separators=(',', ':'), ensure_ascii=False) + ' -->\n' + body + '\n<!-- /wp:evcert/certificate -->\n')

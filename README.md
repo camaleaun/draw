@@ -9,7 +9,7 @@ A drawing as blocks: pages made of rectangles, ellipses, lines, paths, SVG group
 - `plugins/draw` — the WordPress plugin that registers the `draw/*` blocks (`npm run build:plugin` makes its `assets/editor.js`).
 - `tests/golden` — designs used by the PHP and the JS tests, so both read the same.
 
-Used by [Events Certificates](https://github.com/camaleaun/events-certificates), whose certificate is the `events-certificates/certificate` block.
+Used by [Evcert](https://github.com/wpbrasil/evcert), whose certificate is the `evcert/certificate` block.
 
 ## Install
 

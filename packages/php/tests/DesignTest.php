@@ -194,7 +194,7 @@ final class DesignTest extends TestCase {
 	 */
 	public function test_the_attributes_of_a_core_block_one_by_one() {
 		$read = static function ( $attrs, $options = array() ) {
-			return Design::from_markup( '<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text ' . json_encode( $attrs ) . ' /--><!-- /wp:events-certificates/certificate -->', $options )['elements'][0];
+			return Design::from_markup( '<!-- wp:evcert/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text ' . json_encode( $attrs ) . ' /--><!-- /wp:evcert/certificate -->', $options )['elements'][0];
 		};
 		$this->assertSame( 13, $read( array( 'style' => array( 'typography' => array( 'fontSize' => '13px' ) ) ) )['size'] );
 		$this->assertSame( 13, $read( array( 'style' => array( 'typography' => array( 'fontSize' => '13pt' ) ) ) )['size'] );
@@ -226,7 +226,7 @@ final class DesignTest extends TestCase {
 			array( 'id' => 'group-2', 'type' => 'group', 'x' => 0, 'y' => 0, 'w' => 50, 'h' => 50, 'children' => array( array( 'id' => 'group-2-rect-1', 'type' => 'rect', 'x' => 0, 'y' => 0, 'w' => 5, 'h' => 5 ) ) ),
 		);
 		$markup = Design::elements_to_markup( $elements );
-		$this->assertStringNotContainsString( 'wp:events-certificates/certificate', $markup );
+		$this->assertStringNotContainsString( 'wp:evcert/certificate', $markup );
 		$this->assertCount( 2, Markup::parse( $markup ) );
 		$this->assertEquals( $elements, Design::elements_from_markup( $markup ) );
 		$design = array( 'page' => array( 'w' => 100, 'h' => 100 ), 'elements' => $elements, 'back' => array( 'elements' => array( array( 'id' => 'x', 'type' => 'rect' ) ) ) );
@@ -260,10 +260,10 @@ final class DesignTest extends TestCase {
 	private function certificate_options() {
 		return array(
 			'blocks'   => array(
-				'text' => 'events-certificates/certificate-text',
-				'svg'  => 'events-certificates/certificate-svg',
+				'text' => 'evcert/certificate-text',
+				'svg'  => 'evcert/certificate-svg',
 			),
-			'fallback' => 'events-certificates/certificate-element',
+			'fallback' => 'evcert/certificate-element',
 			'paths'    => 'attribute',
 		);
 	}
@@ -280,10 +280,10 @@ final class DesignTest extends TestCase {
 		);
 		$options = $this->certificate_options();
 		$markup  = Design::to_markup( $design, $options );
-		$this->assertStringContainsString( '<!-- wp:events-certificates/certificate-svg {', $markup );
+		$this->assertStringContainsString( '<!-- wp:evcert/certificate-svg {', $markup );
 		$this->assertStringContainsString( '"paths":[{"d":"M0 0L1 1Z","fill":"$text"},{"d":"M2 2L3 3Z"}]', $markup );
-		$this->assertStringContainsString( '<!-- wp:events-certificates/certificate-text {', $markup );
-		$this->assertStringContainsString( '<!-- wp:events-certificates/certificate-element {', $markup );
+		$this->assertStringContainsString( '<!-- wp:evcert/certificate-text {', $markup );
+		$this->assertStringContainsString( '<!-- wp:evcert/certificate-element {', $markup );
 		// What is not named in the options keeps its default block.
 		$this->assertStringContainsString( '<!-- wp:draw/rect {', $markup );
 		$this->assertStringNotContainsString( 'wp:draw/svg', $markup );
@@ -327,7 +327,7 @@ final class DesignTest extends TestCase {
 	}
 
 	public function test_only_the_fields_the_host_says_are_fields() {
-		$markup = '<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text {"id":"t","text":"[[name]] [[other]]"} /--><!-- /wp:events-certificates/certificate -->';
+		$markup = '<!-- wp:evcert/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text {"id":"t","text":"[[name]] [[other]]"} /--><!-- /wp:evcert/certificate -->';
 		$design = Design::from_markup( $markup, array( 'fields' => array( 'name' ) ) );
 		$this->assertSame( array( array( 'field' => 'name' ), array( 'text' => ' [[other]]' ) ), $design['elements'][0]['runs'] );
 	}
@@ -505,9 +505,9 @@ final class DesignTest extends TestCase {
 			'page'     => array( 'w' => 100, 'h' => 100 ),
 			'elements' => array( array( 'type' => 'svg', 'id' => 's', 'x' => 0, 'y' => 0, 'w' => 24, 'h' => 24, 'vw' => 24, 'vh' => 24, 'paths' => array( array( 'd' => 'M0 0L10 10Z' ), array( 'd' => 'M1 1L5 5Z' ) ) ) ),
 		);
-		$options = array( 'blocks' => array( 'svg-path' => 'events-certificates/certificate-path' ) );
+		$options = array( 'blocks' => array( 'svg-path' => 'evcert/certificate-path' ) );
 		$markup  = Design::to_markup( $design, $options );
-		$this->assertSame( 2, substr_count( $markup, 'wp:events-certificates/certificate-path' ) );
+		$this->assertSame( 2, substr_count( $markup, 'wp:evcert/certificate-path' ) );
 		$this->assertStringNotContainsString( 'draw/svg-path', $markup );
 		$back = Design::from_markup( $markup, $options );
 		$this->assertSame( array( 'M0 0L10 10Z', 'M1 1L5 5Z' ), array_column( $back['elements'][0]['paths'], 'd' ) );

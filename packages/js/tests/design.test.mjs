@@ -86,7 +86,7 @@ test( 'the default name of a group follows its layout (Group, Row, Stack, Grid);
 } );
 
 test( 'the attributes of a core block, one by one', () => {
-	const read = ( attrs, options ) => fromMarkup( `<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text ${ JSON.stringify( attrs ) } /--><!-- /wp:events-certificates/certificate -->`, options ).elements[ 0 ];
+	const read = ( attrs, options ) => fromMarkup( `<!-- wp:evcert/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text ${ JSON.stringify( attrs ) } /--><!-- /wp:evcert/certificate -->`, options ).elements[ 0 ];
 	assert.equal( read( { style: { typography: { fontSize: '13px' } } } ).size, 13, 'px is the point' );
 	assert.equal( read( { style: { typography: { fontSize: '13pt' } } } ).size, 13 );
 	assert.equal( read( { style: { typography: { fontSize: '4.4mm' } } } ).size, '4.4mm', 'another unit is kept as a length' );
@@ -115,7 +115,7 @@ test( 'some elements are block markup with no root, and read back', () => {
 		{ id: 'group-2', type: 'group', x: 0, y: 0, w: 50, h: 50, children: [ { id: 'group-2-rect-1', type: 'rect', x: 0, y: 0, w: 5, h: 5 } ] },
 	];
 	const markup = elementsToMarkup( elements );
-	assert.ok( ! markup.includes( 'wp:events-certificates/certificate' ), 'no root block' );
+	assert.ok( ! markup.includes( 'wp:evcert/certificate' ), 'no root block' );
 	assert.equal( ( parse( markup ) || [] ).length, 2, 'a block for each element' );
 	const back = elementsFromMarkup( markup );
 	assert.deepEqual( back, elements );
@@ -160,12 +160,12 @@ test( 'markup that is not balanced or too deep is refused', () => {
 } );
 
 test( 'markup written by PHP is read the same (the escaping of -- and < is understood)', () => {
-	const markup = '<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} -->\n\t<!-- wp:draw/text {"id":"t","runs":[{"text":"\\u002d\\u002d\\u003e \\u003cb\\u003e"}]} /-->\n<!-- /wp:events-certificates/certificate -->\n';
+	const markup = '<!-- wp:evcert/certificate {"page":{"w":1,"h":1}} -->\n\t<!-- wp:draw/text {"id":"t","runs":[{"text":"\\u002d\\u002d\\u003e \\u003cb\\u003e"}]} /-->\n<!-- /wp:evcert/certificate -->\n';
 	assert.equal( fromMarkup( markup ).elements[ 0 ].runs[ 0 ].text, '--> <b>' );
 } );
 
 test( 'the options make an svg one block with its paths as an attribute, and give the types their own blocks', () => {
-	const options = { blocks: { text: 'events-certificates/certificate-text', svg: 'events-certificates/certificate-svg' }, fallback: 'events-certificates/certificate-element', paths: 'attribute' };
+	const options = { blocks: { text: 'evcert/certificate-text', svg: 'evcert/certificate-svg' }, fallback: 'evcert/certificate-element', paths: 'attribute' };
 	const design = { page: { width: '10px' }, elements: [
 		{ type: 'svg', id: 's', vw: 24, vh: 24, paths: [ { d: 'M0 0L1 1Z', fill: '$text' }, { d: 'M2 2L3 3Z' } ] },
 		{ type: 'text', id: 't', x: 1 },
@@ -173,10 +173,10 @@ test( 'the options make an svg one block with its paths as an attribute, and giv
 		{ type: 'star', id: 'x' },
 	] };
 	const markup = toMarkup( design, options );
-	assert.ok( markup.includes( '<!-- wp:events-certificates/certificate-svg {' ) );
+	assert.ok( markup.includes( '<!-- wp:evcert/certificate-svg {' ) );
 	assert.ok( markup.includes( '"paths":[{"d":"M0 0L1 1Z","fill":"$text"},{"d":"M2 2L3 3Z"}]' ) );
-	assert.ok( markup.includes( '<!-- wp:events-certificates/certificate-text {' ) );
-	assert.ok( markup.includes( '<!-- wp:events-certificates/certificate-element {' ) );
+	assert.ok( markup.includes( '<!-- wp:evcert/certificate-text {' ) );
+	assert.ok( markup.includes( '<!-- wp:evcert/certificate-element {' ) );
 	assert.ok( markup.includes( '<!-- wp:draw/rect {' ) );
 	assert.ok( ! markup.includes( 'wp:draw/svg' ) );
 	assert.deepEqual( canon( fromMarkup( markup, options ) ), canon( design ) );
@@ -257,7 +257,7 @@ test( 'a text is written as text and read as runs, in every language', () => {
 } );
 
 test( 'only the fields the host says are fields', () => {
-	const markup = '<!-- wp:events-certificates/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text {"id":"t","text":"[[name]] [[other]]"} /--><!-- /wp:events-certificates/certificate -->';
+	const markup = '<!-- wp:evcert/certificate {"page":{"w":1,"h":1}} --><!-- wp:draw/text {"id":"t","text":"[[name]] [[other]]"} /--><!-- /wp:evcert/certificate -->';
 	assert.deepEqual( fromMarkup( markup, { fields: [ 'name' ] } ).elements[ 0 ].runs, [ { field: 'name' }, { text: ' [[other]]' } ] );
 } );
 
@@ -309,9 +309,9 @@ test( 'the same design written with its keys in another order gives the same byt
 
 test( 'the block of the paths of an svg is the one the host says (`blocks["svg-path"]`), and the draw one by default', () => {
 	const design = { page: { w: 100, h: 100 }, elements: [ { type: 'svg', id: 's', x: 0, y: 0, w: 24, h: 24, vw: 24, vh: 24, paths: [ { d: 'M0 0L10 10Z' }, { d: 'M1 1L5 5Z' } ] } ] };
-	const options = { blocks: { 'svg-path': 'events-certificates/certificate-path' } };
+	const options = { blocks: { 'svg-path': 'evcert/certificate-path' } };
 	const markup = toMarkup( design, options );
-	assert.equal( ( markup.match( /wp:events-certificates\/certificate-path/g ) || [] ).length, 2 );
+	assert.equal( ( markup.match( /wp:evcert\/certificate-path/g ) || [] ).length, 2 );
 	assert.ok( ! markup.includes( 'draw/svg-path' ) );
 	const back = fromMarkup( markup, options );
 	assert.deepEqual( back.elements[ 0 ].paths.map( ( p ) => p.d ), [ 'M0 0L10 10Z', 'M1 1L5 5Z' ] );

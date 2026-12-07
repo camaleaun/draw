@@ -4,10 +4,10 @@
 |---|---|---|
 | `draw/frame` | The drawing: `width`, `height` (lengths) and `colors` (variable → color) | the shapes |
 | `draw/rect` `draw/ellipse` `draw/line` `draw/path` `draw/image` `draw/text` | a shape, with `x y w h` in points and its own attributes (`fill`, `stroke`, `text`, `src`…) | — |
-| `draw/svg` | a group drawn as a nested SVG (`vw`, `vh`, and `w`, `h` when it prefers a size) | `draw/svg-path` (or the block the host says: `blocks: { 'svg-path': 'events-certificates/certificate-path' }`) |
+| `draw/svg` | a group drawn as a nested SVG (`vw`, `vh`, and `w`, `h` when it prefers a size) | `draw/svg-path` (or the block the host says: `blocks: { 'svg-path': 'evcert/certificate-path' }`) |
 | `draw/group` | a box like `draw/rect` (`fill`, `stroke`, `strokeWidth`, `radius`, `corner`: one shape for all the corners, or one for each, `{ topLeft, topRight, bottomRight, bottomLeft }`, 0015) that holds other shapes; they are placed from its top-left corner, and clipped to it only when `clip` is `true` | the shapes (any, but `-qr`, `-verification` and a signature; up to 3 groups deep, 300 elements in all) |
 | `draw/svg-path` | one filled path: `d`, `fill`, `rule` (written in that order; a stroke, or any other attribute, is not drawn and not written) | — |
-| `events-certificates/certificate` | the root of a certificate (page, colors, palette, sample…) | the shapes, `-qr`, `-verification`, `-back` |
+| `evcert/certificate` | the root of a certificate (page, colors, palette, sample…) | the shapes, `-qr`, `-verification`, `-back` |
 
 A shape can only be inside a frame, or a group in one (the editor enforces it, and the plugin draws nothing for a shape that is not in one).
 
@@ -31,15 +31,15 @@ The default above is the native way of the blocks. A second argument to `Design:
 
 | Option | What it does | Default |
 |---|---|---|
-| `blocks` | the block of a type, over the default ones: `{ svg: 'events-certificates/certificate-svg' }` | `draw/*` |
+| `blocks` | the block of a type, over the default ones: `{ svg: 'evcert/certificate-svg' }` | `draw/*` |
 | `fallback` | the block that keeps the elements of a type this version does not know | `draw/element` |
 | `paths` | `inner`: one `draw/svg-path` inner block for each path; `attribute`: the SVG is **one block** with its paths in the attribute, `{"paths":[{"d":"…"},{"d":"…"}]}`, and no inner blocks | `inner` |
 
-Events Certificates uses `events-certificates/certificate-*` for every shape and `paths: attribute`; the Draw plugin keeps the defaults.
+Evcert uses `evcert/certificate-*` for every shape and `paths: attribute`; the Draw plugin keeps the defaults.
 
 ### Element types of the host
 
-The element types a design may have are the shapes above, `qr` and `verification`. A host that has more (Events Certificates has `signature`, the
+The element types a design may have are the shapes above, `qr` and `verification`. A host that has more (Evcert has `signature`, the
 place of the signer's signature) gives them to the cleaning, with the keys of their colors: `new Clean( array( 'types' => array( 'signature' =>
 array( 'color' ) ) ) )`; what an element has beside those keys is what every element has (`id`, `name`, `x y w h`, `layout`, `views`, `rotation`,
 `opacity`, `lock`, `slot`). And the block of the type is given in the `blocks` option of `Design` (see Options). Without `types` there are none.

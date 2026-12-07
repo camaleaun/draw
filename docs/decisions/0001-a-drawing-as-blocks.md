@@ -5,7 +5,7 @@ Status: accepted (0.x).
 ## Context
 
 A drawing used to be a JSON of its own: a page and a list of elements (rectangles, ellipses, lines, paths, SVG, pictures, text), read by an
-editor, a renderer and the code that cleans what is saved or imported. The Events Certificates plugin keeps its certificate templates that
+editor, a renderer and the code that cleans what is saved or imported. The Evcert plugin keeps its certificate templates that
 way, and wanted them to be blocks, with inner blocks, like the block editor's; and a plugin that has only the drawing block.
 
 ## Decision
@@ -19,11 +19,11 @@ way, and wanted them to be blocks, with inner blocks, like the block editor's; a
 - **The library needs no WordPress** (`Markup` reads and writes the block comments itself). What WordPress decides is given to it: which
   addresses are pictures of the site (`Clean`'s `upload_url`), which font names are safe, which numbers are attachments that are pictures.
 - **The output is SVG only.** `Svg` draws a frame and its shapes as one SVG, every value escaped, with no markup an attribute could bring in.
-  Paper (a PDF) is the business of whoever uses the library (Events Certificates draws its certificates with dompdf); nothing of it is here.
+  Paper (a PDF) is the business of whoever uses the library (Evcert draws its certificates with dompdf); nothing of it is here.
 - **Strict entry.** `Clean` keeps only the blocks, attributes and values a drawing may have (numbers in ranges, colors that are a color or a
   variable, texts with no markup, drawings as paths of commands and numbers), at most 300 blocks and 2 MB; `Paths::is_data()` reads a path
   command by command.
-- **Two plugins can carry the library**: a plugin that takes it with Composer moves it under its own namespace (Events Certificates does,
+- **Two plugins can carry the library**: a plugin that takes it with Composer moves it under its own namespace (Evcert does,
   with `evcert deps`), so two plugins with different versions of it do not clash.
 
 ## Consequences

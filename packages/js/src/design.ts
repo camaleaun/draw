@@ -1,6 +1,6 @@
 /**
  * A design (page, colors, palette, elements, back…) as blocks, and back. The same as the PHP package (Camaleaun\Draw\Design):
- * the root is `events-certificates/certificate`, the declaration sheet `events-certificates/certificate-back`, each element a block of
+ * the root is `evcert/certificate`, the declaration sheet `evcert/certificate-back`, each element a block of
  * its type, each path of an SVG a `draw/svg-path` inner block. Every key of an element is an attribute of its block, with the names a block says
  * (width, height, viewBox, lineHeight, horizontal…: `names.ts`).
  *
@@ -16,8 +16,8 @@ import { fromAttrs, toAttrs, withIds } from './names';
 export type Attrs = Record< string, unknown >;
 export type Design = Attrs & { elements?: Attrs[]; back?: Attrs & { elements?: Attrs[] } };
 
-export const ROOT = 'events-certificates/certificate';
-export const BACK = 'events-certificates/certificate-back';
+export const ROOT = 'evcert/certificate';
+export const BACK = 'evcert/certificate-back';
 export const PATH = 'draw/svg-path';
 export const FALLBACK = 'draw/element';
 
@@ -30,8 +30,8 @@ export const BLOCKS: Record< string, string > = {
 	image: 'draw/image',
 	svg: 'draw/svg',
 	group: 'draw/group',
-	qr: 'events-certificates/certificate-qr',
-	verification: 'events-certificates/certificate-verification',
+	qr: 'evcert/certificate-qr',
+	verification: 'evcert/certificate-verification',
 };
 
 export type Options = { fields?: string[]; fonts?: string[]; defaultFont?: string; blocks?: Record< string, string >; fallback?: string; paths?: 'inner' | 'attribute'; names?: Record< string, string > };
